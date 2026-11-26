@@ -356,3 +356,49 @@ def test_safe_page_names():
     from trailsbi.cli import _safe_name
 
     assert _safe_name('Finance/Monthly: "Q1"') == "Finance-Monthly- -Q1"
+
+
+# ---------------------------------------------------------------- the name a page shows
+
+
+def _shown_names(path):
+    """The page's name in the browser title, the loading screen, the header and the page data."""
+    text = path.read_text(encoding="utf-8")
+    return {
+        re.search(r"<title>(.*?) – Trails for Power BI</title>", text).group(1),
+        re.search(r'<div id="boot".*?<h2>(.*?)</h2>', text, re.S).group(1),
+        re.search(r"<h1 [^>]*>(.*?)</h1>", text).group(1),
+        _page_meta(path)["name"],
+    }
+
+
+@pytest.mark.parametrize("extra", [[], ["--with-reports"]])
+def test_one_chosen_model_names_the_page(fixtures, tmp_path, extra):
+    out = tmp_path / "out"
+    out.mkdir()
+    assert main([str(_workspace(fixtures, tmp_path)), "-m", "Shop", *extra, "-o", str(out)]) == 0
+    [page] = out.glob("*.html")
+    assert re.fullmatch(r"TrailsBI Report - Shop - \d{4}-\d{2}-\d{2} \d{2}-\d{2}\.html", page.name)
+    assert _shown_names(page) == {"Shop"}
+
+
+def test_several_chosen_models_keep_the_workspace_name(fixtures, tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    assert main([str(_workspace(fixtures, tmp_path)), "-m", "Shop,Spare", "-o", str(out)]) == 0
+    [page] = out.glob("TrailsBI Report - Workspace - *.html")
+    assert _shown_names(page) == {"Workspace"}
+
+
+def test_split_pages_show_their_model_name(fixtures, tmp_path):
+    out = tmp_path / "pages"
+    assert main([str(_workspace(fixtures, tmp_path)), "--split", "-o", str(out)]) == 0
+    assert _shown_names(out / "Shop.html") == {"Shop"}
+    assert _shown_names(out / "Spare.html") == {"Spare"}
+    assert _shown_names(out / "Finance Model (published).html") == {"Finance Model (published)"}
+
+
+def test_output_name_names_a_workspace_page(fixtures, tmp_path):
+    page = tmp_path / "Sales Q1.html"
+    assert main([str(_workspace(fixtures, tmp_path)), "-m", "Shop", "-o", str(page)]) == 0
+    assert _shown_names(page) == {"Sales Q1"}

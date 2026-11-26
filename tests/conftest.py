@@ -30,7 +30,10 @@ def build(tmp_path, capsys):
     from trailsbi.cli import run
 
     def _build(project, **kw):
-        out = run(project, output=tmp_path / "out.html", **kw)
+        # Into a folder, so the page keeps the project's name (an -o file name would rename it).
+        folder = tmp_path / "out"
+        folder.mkdir(exist_ok=True)
+        out = run(project, output=folder, **kw)
         capsys.readouterr()
         return out, page_data(out.read_text(encoding="utf-8"))
 

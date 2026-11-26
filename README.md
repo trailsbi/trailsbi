@@ -89,7 +89,7 @@ trailsbi [PROJECT ...] [-o OUTPUT] [--open] [--embed]
          [--list] [-w NAME] [-m NAME] [-r NAME] [--with-reports] [--include FILE] [--split]
 
   PROJECT       a .pbip file, the folder that holds it, a .Report folder, or a folder with several projects for a workspace page; give several folders to read several workspaces together (default: the current folder, so `trailsbi` alone works inside a project)
-  -o, --output  where to write the page: a file name, or a folder for the default name (default: "TrailsBI Report - <project> - <date time>.html" here)
+  -o, --output  where to write the page: a file name, which is also the name the page shows, or a folder for the default name (default: "TrailsBI Report - <project> - <date time>.html" here, named after the semantic model when you build just one)
   --open        open the page in your browser when it is ready
   --embed       show the report inside Power BI: adds a hidden TrailsBI table to the model and a TrailsBI page with the visual to the report (see below). Writes the HTML page only with -o or --open
 

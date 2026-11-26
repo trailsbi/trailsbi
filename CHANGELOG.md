@@ -4,6 +4,8 @@ All notable changes to Trails for Power BI.
 
 ## Unreleased
 
+- **The page is named after what you built.** With `-o`, the file name is also the name in the browser tab, the loading screen and the page header, not just the file's. When `--model` (or `--include`) picks one semantic model in a workspace, the page and its default file name use that model's name instead of the workspace's. `--split` pages already did this. With `--embed`, the page keeps the project's name so that it matches the TrailsBI visual.
+
 AI Readiness now follows Microsoft's current Copilot guidance.
 
 - **Structural readiness.** The score is now called structural readiness. A note on the page explains that it checks how the model and its Prep data for AI files are set up, not whether Copilot answers correctly, and that Approved for Copilot is set in the service.

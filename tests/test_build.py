@@ -93,7 +93,8 @@ def test_same_project_gives_the_same_page(fixtures, tmp_path):
     """Set iteration order changes with the hash seed; the page must not."""
     pages = []
     for seed in ("1", "2"):
-        out = tmp_path / f"run{seed}.html"
+        out = tmp_path / f"run{seed}" / "page.html"  # the same file name: it is the page's name too
+        out.parent.mkdir()
         env = dict(os.environ, PYTHONHASHSEED=seed, PYTHONPATH=str(SRC))
         subprocess.run(
             [sys.executable, "-m", "trailsbi", str(fixtures / "Shop"), "-o", str(out)],
@@ -250,6 +251,18 @@ def test_output_into_a_folder(fixtures, tmp_path, capsys):
     assert main([str(fixtures / "Shop"), "-o", str(tmp_path)]) == 0
     [page] = tmp_path.glob("TrailsBI Report - Shop - *.html")
     assert re.fullmatch(r"TrailsBI Report - Shop - \d{4}-\d{2}-\d{2} \d{2}-\d{2}\.html", page.name)
+
+
+def test_output_name_names_the_page(fixtures, tmp_path, capsys):
+    """-o's file name is also the name in the browser title, the loading screen and the header."""
+    page = tmp_path / "Sales & Returns.html"
+    assert main([str(fixtures / "Shop"), "-o", str(page)]) == 0
+    html = page.read_text(encoding="utf-8")
+    assert "<title>Sales &amp; Returns – Trails for Power BI</title>" in html
+    assert re.search(r'<div id="boot".*?<h2>Sales &amp; Returns</h2>', html, re.S)
+    assert '<h1 title="Sales &amp; Returns">Sales &amp; Returns</h1>' in html
+    blob = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1)
+    assert json.loads(blob)["meta"]["name"] == "Sales & Returns"
 
 
 def test_page_script_is_valid_javascript(tmp_path):

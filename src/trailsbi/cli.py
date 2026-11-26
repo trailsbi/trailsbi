@@ -65,8 +65,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "-o",
         "--output",
-        help='where to write the HTML page (default: "TrailsBI Report - <project> - <date time>.html" '
-        "in the current folder)",
+        help="where to write the HTML page; a file name is also the name the page shows (default: "
+        '"TrailsBI Report - <project> - <date time>.html" in the current folder, named after the '
+        "semantic model when you build just one)",
     )
     ap.add_argument("--open", action="store_true", help="open the page in your browser")
     ap.add_argument(
@@ -291,7 +292,28 @@ def run(
         adopt(project.model_dir)  # an unmarked TrailsBI table from the preview: leave it out from now on
     if split:
         return _split(project, chosen, started, output, open_page)
-    return _build(project, workspace, chosen, started, output, open_page, embed_data, no_page)
+    return _build(
+        project,
+        workspace,
+        chosen,
+        started,
+        output,
+        open_page,
+        embed_data,
+        no_page,
+        title=_page_name(project, chosen, output, embed_data),
+    )
+
+
+def _page_name(project, chosen, output, embed_data) -> str | None:
+    """The name the page shows, when it is not the project's or workspace's: the file name -o
+    gives, else the semantic model when the selection is one model. With --embed the page keeps
+    the project's name, so it shows the same data as the TrailsBI visual."""
+    if output and not embed_data and not Path(output).expanduser().is_dir():
+        return Path(output).expanduser().stem or None
+    if chosen and len(project.models) == 1:
+        return project.label(project.models[0])[0]
+    return None
 
 
 def _groups(ws: Workspace) -> list:
@@ -350,9 +372,13 @@ def _safe_name(name: str) -> str:
 
 
 def _build(
-    project, workspace, chosen, started, output, open_page, embed_data, no_page, scope_all=False
+    project, workspace, chosen, started, output, open_page, embed_data, no_page, scope_all=False, title=None
 ) -> Path | None:
-    """Reads the chosen reports and models and writes the page (or, with embed_data, the table)."""
+    """Reads the chosen reports and models and writes the page (or, with embed_data, the table).
+
+    `title` is the name the page shows and the default file name uses (the project's otherwise).
+    """
+    name = title or project.name
     WARNINGS.clear()
     if workspace:
         print(
@@ -378,7 +404,7 @@ def _build(
     counts["model"] = len(models)
     counts["report"] = len(reports)
     meta = {
-        "name": project.name,
+        "name": name,
         "workspace": workspace,
         "spaces": [sp[0] for sp in project.spaces] if workspace and len(project.spaces) > 1 else [],
         "generated": started.strftime("%Y-%m-%d %H:%M"),
@@ -450,7 +476,7 @@ def _build(
         if not (output or open_page):
             return None
 
-    out = _output_path(output, project.name, started)
+    out = _output_path(output, name, started)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_html(graph, pages, sections, meta, ai_rules, blob), encoding="utf-8")
     print(f"\nWrote {out}")
