@@ -51,7 +51,7 @@ no sign-in, no upload, no telemetry.
 <img src="docs/images/view-health.jpg" width="100%" alt="TrailsBI Health view on Microsoft's Store Sales sample">
 </td>
 <td width="50%" valign="top">
-<h3>AI Readiness - How well Copilot will understand the model</h3>
+<h3>AI Readiness - Is the model set up the way Copilot needs?</h3>
 <img src="docs/images/view-ai-readiness.jpg" width="100%" alt="TrailsBI AI Readiness view on Microsoft's Competitive Marketing Analysis sample">
 </td>
 </tr>

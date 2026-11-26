@@ -1,10 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
-"""AI readiness checks: how well Copilot and data agents will understand the model.
+"""AI readiness checks: how ready the model's structure is for Copilot and data agents.
 
-The checks draw on Tabular Editor's "AI readiness and best practices for
-semantic models" and Microsoft's Copilot readiness checklist. Everything is
-read from the project files: TMDL or model.bim, definition.pbism, the Copilot/
-folder that "Prep data for AI" writes in a PBIP project, and the report.
+The checks draw on Microsoft's Copilot guidance ("Prepare your data for AI" and
+"Optimize your semantic model for Copilot") and Tabular Editor's "AI readiness
+and best practices for semantic models". Everything is read from the project
+files: TMDL or model.bim, definition.pbism, the Copilot/ folder that "Prep data
+for AI" writes in a PBIP project, and the report.
+
+The score is structural: it says whether the model is set up the way Microsoft
+recommends, not whether Copilot answers correctly. The categories follow
+Microsoft's order: AI data schema, verified answers, AI instructions, then
+descriptions. Copilot uses descriptions only for DAX queries and search, not to
+answer questions about the model, so they are reported but not scored.
 """
 
 from __future__ import annotations
@@ -14,20 +21,37 @@ import re
 from collections import defaultdict
 
 from .bpa import _on_auto_date, _refs
+from .dax_functions import DAX_FUNCTIONS
 from .graph import NS_SEP, Graph, cid, id_namespace, mid, tid
 from .utils import is_auto_table, read_json, read_text, warn
 
-AI_CATEGORIES = ["Foundation", "Naming", "Descriptions", "Prep data for AI", "What AI can see"]
+AI_CATEGORIES = [
+    "Foundation",
+    "Naming",
+    "AI data schema",
+    "Verified answers",
+    "AI instructions",
+    "Descriptions",
+]
+# Reported but left out of the readiness score: Copilot doesn't use descriptions to
+# answer questions about the semantic model, only for DAX queries and search.
+UNSCORED_CATEGORIES = {"Descriptions"}
+
+# Copilot indexes up to 1,000 model entities (tables and columns); warn as a model nears it.
+ENTITY_WARN = 800
 
 _FILLER_WORDS = {"the", "a", "an", "of", "for", "in", "is", "this"}
+_DAX_CALL = re.compile(r"\b([A-Z][A-Z0-9.]*)\s*\(")
 
 AI_RULES = [
     (
         "AI_QNA_DISABLED",
         "Foundation",
         3,
-        "Q&A must be enabled for Copilot",
-        "Copilot needs Q&A enabled on the semantic model (settings.qnaEnabled in definition.pbism).",
+        "Q&A is off, so Copilot can't index values",
+        "Copilot indexes the model's text values only when Q&A is on (settings.qnaEnabled in definition.pbism). "
+        "Microsoft is retiring the Q&A experiences in February 2027, but today this setting still controls "
+        "Copilot's indexing.",
     ),
     (
         "AI_NO_MEASURES",
@@ -62,7 +86,8 @@ AI_RULES = [
         "Foundation",
         2,
         "Bi-directional or many-to-many relationships",
-        "These can create ambiguous filter paths that lead AI to wrong totals. Keep them only where needed.",
+        "These can create ambiguous filter paths that lead AI to wrong totals. AI instructions can't correct them. "
+        "Keep them only where needed.",
     ),
     (
         "AI_NO_DATE_TABLE",
@@ -121,6 +146,94 @@ AI_RULES = [
         "Put YTD, MTD, PY and similar in the same position everywhere (for example always a suffix) so searches for them find every variant.",
     ),
     (
+        "AI_NO_SCHEMA",
+        "AI data schema",
+        2,
+        "No AI data schema",
+        "Microsoft recommends setting the AI data schema first: it limits Copilot to the tables, columns and measures "
+        "a business user would ask about (Copilot/schema.json).",
+    ),
+    (
+        "AI_INDEXING_DISABLED",
+        "AI data schema",
+        2,
+        "Copilot indexing is turned off",
+        "Copilot/settings.json sets indexingEnabled to false. Copilot uses the index to match the values people type, "
+        "such as a product or customer name, to the right column.",
+    ),
+    (
+        "AI_ENTITY_LIMIT",
+        "AI data schema",
+        2,
+        "Close to Copilot's 1,000-entity limit",
+        "Copilot indexes up to 1,000 model entities (tables and columns) and reduces schemas that are too large. "
+        "Hide what users don't ask about, or set it to Hidden in the AI data schema.",
+    ),
+    (
+        "AI_VISIBLE_KEYS",
+        "AI data schema",
+        2,
+        "Visible key and ID columns",
+        "Keys and IDs invite meaningless aggregations and wrong field choices. Hide them or set them to Hidden in the AI data schema.",
+    ),
+    (
+        "AI_VISIBLE_SORT_HELPERS",
+        "AI data schema",
+        2,
+        "Visible sort-order helper columns",
+        "Columns used only to sort other columns (Month Number and so on) add noise for AI. Hide them.",
+    ),
+    (
+        "AI_HELPER_MEASURES",
+        "AI data schema",
+        1,
+        "Visible helper measures",
+        "Measures used only inside other measures are intermediate steps; hide them so AI picks the final measure.",
+    ),
+    (
+        "AI_UNUSED_VISIBLE",
+        "AI data schema",
+        2,
+        "Visible objects nothing uses",
+        "Unused tables and columns crowd the schema AI searches and raise the chance of a wrong pick.",
+    ),
+    (
+        "AI_NO_VERIFIED_ANSWERS",
+        "Verified answers",
+        2,
+        "No verified answers",
+        "Verified answers ground the most frequent, important questions in a known-correct visual (Copilot/VerifiedAnswers).",
+    ),
+    (
+        "AI_NO_EXAMPLE_PROMPTS",
+        "Verified answers",
+        1,
+        "No example prompts",
+        "Example prompts show users what they can ask (Copilot/examplePrompts.json).",
+    ),
+    (
+        "AI_NO_INSTRUCTIONS",
+        "AI instructions",
+        2,
+        "No AI instructions",
+        "AI instructions route ambiguous terms to the right measures and set time, polarity and clarification rules "
+        "(Copilot/Instructions/instructions.md).",
+    ),
+    (
+        "AI_INSTRUCTIONS_TOO_LONG",
+        "AI instructions",
+        3,
+        "AI instructions longer than 10,000 characters",
+        "Keep instructions concise; longer instructions exceed the supported size and dilute the context.",
+    ),
+    (
+        "AI_INSTRUCTIONS_UNKNOWN_FIELDS",
+        "AI instructions",
+        2,
+        "AI instructions refer to fields that don't exist",
+        "Bracketed names in the instructions should match measures or columns in the model.",
+    ),
+    (
         "AI_NO_MODEL_DESCRIPTION",
         "Descriptions",
         1,
@@ -149,11 +262,19 @@ AI_RULES = [
         "Columns whose names appear in more than one table need a description that tells them apart.",
     ),
     (
+        "AI_CALC_ITEMS_NOT_LISTED",
+        "Descriptions",
+        2,
+        "Calculation group column doesn't list its items",
+        "Copilot's model metadata doesn't include calculation items. List them and how to use them in the "
+        "calculation group column's description, within its first 200 characters.",
+    ),
+    (
         "AI_DESCRIPTION_TOO_LONG",
         "Descriptions",
         2,
         "Descriptions longer than 200 characters",
-        "Copilot reads only the first 200 characters. Put usage, disambiguation and units first.",
+        "Copilot reads only the first 200 characters. Put business meaning, units and exclusions first.",
     ),
     (
         "AI_DESCRIPTION_RESTATES_NAME",
@@ -163,11 +284,19 @@ AI_RULES = [
         "A description should add what the name and DAX don't already say.",
     ),
     (
-        "AI_CALC_GROUP_NO_DESCRIPTION",
+        "AI_DESCRIPTION_RESTATES_DAX",
         "Descriptions",
-        2,
-        "Calculation groups with no description",
-        "Calculation items aren't surfaced to Copilot; the calculation group's description should list the items and how to use them.",
+        1,
+        "Descriptions that repeat the DAX",
+        "Agents can already read the formula. Say what the number means for the business, its unit and what it leaves out.",
+    ),
+    (
+        "AI_DUPLICATE_DESCRIPTIONS",
+        "Descriptions",
+        1,
+        "Same description on several objects",
+        "Identical text on many objects is usually copied or generated and doesn't tell them apart. "
+        "Describe objects where ambiguity actually exists.",
     ),
     (
         "AI_DAX_NO_COMMENTS",
@@ -175,76 +304,6 @@ AI_RULES = [
         1,
         "Long measures with no comments",
         "Inline comments explain non-obvious logic to agents reading or editing the DAX.",
-    ),
-    (
-        "AI_NO_INSTRUCTIONS",
-        "Prep data for AI",
-        2,
-        "No AI instructions",
-        "AI instructions route ambiguous terms to the right measures and set time, polarity and clarification rules (Copilot/Instructions/instructions.md).",
-    ),
-    (
-        "AI_INSTRUCTIONS_TOO_LONG",
-        "Prep data for AI",
-        3,
-        "AI instructions longer than 10,000 characters",
-        "Keep instructions concise; longer instructions exceed the supported size and dilute the context.",
-    ),
-    (
-        "AI_INSTRUCTIONS_UNKNOWN_FIELDS",
-        "Prep data for AI",
-        2,
-        "AI instructions refer to fields that don't exist",
-        "Bracketed names in the instructions should match measures or columns in the model.",
-    ),
-    (
-        "AI_NO_SCHEMA",
-        "Prep data for AI",
-        2,
-        "No AI data schema",
-        "Without an AI data schema Copilot sees every object. Choose the tables, columns and measures a business user would ask about (Copilot/schema.json).",
-    ),
-    (
-        "AI_NO_VERIFIED_ANSWERS",
-        "Prep data for AI",
-        1,
-        "No verified answers",
-        "Verified answers ground the most frequent, important questions in a known-correct visual.",
-    ),
-    (
-        "AI_NO_EXAMPLE_PROMPTS",
-        "Prep data for AI",
-        1,
-        "No example prompts",
-        "Example prompts show users what they can ask and give agents a pattern to follow.",
-    ),
-    (
-        "AI_VISIBLE_KEYS",
-        "What AI can see",
-        2,
-        "Visible key and ID columns",
-        "Keys and IDs invite meaningless aggregations and wrong field choices. Hide them or leave them out of the AI data schema.",
-    ),
-    (
-        "AI_VISIBLE_SORT_HELPERS",
-        "What AI can see",
-        2,
-        "Visible sort-order helper columns",
-        "Columns used only to sort other columns (Month Number and so on) add noise for AI. Hide them.",
-    ),
-    (
-        "AI_HELPER_MEASURES",
-        "What AI can see",
-        1,
-        "Visible helper measures",
-        "Measures used only inside other measures are intermediate steps; hide them so AI picks the final measure.",
-    ),
-    (
-        "AI_UNUSED_VISIBLE",
-        "What AI can see",
-        2,
-        "Visible objects nothing uses",
-        "Unused tables and columns crowd the schema AI searches and raise the chance of a wrong pick.",
     ),
 ]
 
@@ -365,7 +424,22 @@ def _technical(name):
 
 
 def _copilot_folder(model_dir):
-    info = {"exists": False, "instructions": None, "schema": False, "verified": 0, "examples": 0}
+    """What "Prep data for AI" saved in the semantic model's Copilot/ folder.
+
+    Layout (PBIP): Instructions/instructions.md, schema.json (every table, column and
+    measure with a visibility of Auto, Visible or Hidden), VerifiedAnswers/definitions/
+    <id>/definition.json, examplePrompts.json ({"prompts": [...]}) and settings.json
+    ({"indexingEnabled": bool}). Each folder also has a version.json.
+    """
+    info = {
+        "exists": False,
+        "instructions": None,
+        "schema": False,
+        "hidden": set(),
+        "verified": 0,
+        "examples": 0,
+        "indexing": None,
+    }
     if not model_dir:
         return info
     cp = model_dir / "Copilot"
@@ -375,17 +449,40 @@ def _copilot_folder(model_dir):
     ins = cp / "Instructions" / "instructions.md"
     if ins.exists():
         info["instructions"] = read_text(ins)
-    info["schema"] = (cp / "schema.json").exists()
+    sch = cp / "schema.json"
+    if sch.exists():
+        info["schema"] = True
+        data = read_json(sch)
+        for t in (data.get("tables") if isinstance(data, dict) else None) or []:
+            if not isinstance(t, dict):
+                continue
+            tn = str(t.get("name") or "").lower()
+            if t.get("visibility") == "Hidden":
+                info["hidden"].add((tn, ""))
+            for key in ("columns", "measures", "hierarchies"):
+                for o in t.get(key) or []:
+                    if isinstance(o, dict) and o.get("visibility") == "Hidden":
+                        info["hidden"].add((tn, str(o.get("name") or "").lower()))
     va = cp / "VerifiedAnswers"
     if va.is_dir():
-        info["verified"] = sum(1 for f in va.rglob("*") if f.is_file() and f.suffix.lower() == ".json")
+        # one folder per answer; version.json alone means there are none
+        info["verified"] = sum(1 for f in va.rglob("definition.json") if f.is_file())
     ex = cp / "examplePrompts.json"
     if ex.exists():
         data = read_json(ex)
+        if isinstance(data, dict):
+            data = (
+                data.get("prompts")
+                if "prompts" in data
+                else [v for x in data.values() if isinstance(x, list) for v in x]
+            )
         if isinstance(data, list):
-            info["examples"] = len(data)
-        elif isinstance(data, dict):
-            info["examples"] = sum(len(v) for v in data.values() if isinstance(v, list)) or (1 if data else 0)
+            info["examples"] = sum(1 for p in data if p and (not isinstance(p, str) or p.strip()))
+    st = cp / "settings.json"
+    if st.exists():
+        data = read_json(st)
+        if isinstance(data, dict) and isinstance(data.get("indexingEnabled"), bool):
+            info["indexing"] = data["indexingEnabled"]
     return info
 
 
@@ -443,8 +540,26 @@ def ai_evaluate(inv, model_dir, report_dirs, graph_info):
             return
         out[rule].append({"kind": kind, "name": name, "table": table, "note": note})
 
-    visible_cols = [(t, c) for t in T for c in t["columns"] if not (c["hidden"] or t["hidden"])]
-    visible_meas = [(t, m) for t in T for m in t["measures"] if not (m["hidden"] or t["hidden"])]
+    cp = _copilot_folder(model_dir)
+    mname = inv["model"].get("name") or "Model"
+
+    def ai_hidden(table, name=""):
+        """Set to Hidden in the AI data schema (Copilot/schema.json), so Copilot doesn't see it."""
+        tl = table.lower()
+        return (tl, "") in cp["hidden"] or bool(name and (tl, name.lower()) in cp["hidden"])
+
+    visible_cols = [
+        (t, c)
+        for t in T
+        for c in t["columns"]
+        if not (c["hidden"] or t["hidden"] or ai_hidden(t["name"], c["name"]))
+    ]
+    visible_meas = [
+        (t, m)
+        for t in T
+        for m in t["measures"]
+        if not (m["hidden"] or t["hidden"] or ai_hidden(t["name"], m["name"]))
+    ]
 
     def auto(t):
         return is_auto_table(t["name"])
@@ -531,7 +646,7 @@ def ai_evaluate(inv, model_dir, report_dirs, graph_info):
 
     # ---------------- Naming ----------------
     visible_objs = (
-        [("table", t["name"], "") for t in T if not t["hidden"] and not auto(t)]
+        [("table", t["name"], "") for t in T if not (t["hidden"] or auto(t) or ai_hidden(t["name"]))]
         + [("column", c["name"], t["name"]) for t, c in visible_cols]
         + [("measure", m["name"], t["name"]) for t, m in visible_meas]
     )
@@ -579,8 +694,26 @@ def ai_evaluate(inv, model_dir, report_dirs, graph_info):
     for t in T:
         if not t["hidden"] and not auto(t) and not t["desc"].strip():
             add("AI_TABLE_NO_DESCRIPTION", "table", t["name"])
-        if t["calcGroup"] and not t["desc"].strip() and not any(c["desc"].strip() for c in t["columns"]):
-            add("AI_CALC_GROUP_NO_DESCRIPTION", "table", t["name"])
+        items = [ci["name"] for ci in t.get("calcItems") or []]
+        if t["calcGroup"] and items and not (t["hidden"] or ai_hidden(t["name"])):
+            # Copilot doesn't get calculation items, so the group column's description must name them.
+            cols = [c for c in t["columns"] if not c["hidden"]] or t["columns"]
+            col = next(
+                (c for c in cols if (c.get("sourceColumn") or "").lower() == "name"),
+                cols[0] if cols else None,
+            )
+            if col is not None:
+                head = col["desc"].strip()[:200].lower()
+                missing = [x for x in items if x.lower() not in head]
+                if missing:
+                    lead = "doesn't name " if head else "no description; items "
+                    add(
+                        "AI_CALC_ITEMS_NOT_LISTED",
+                        "column",
+                        col["name"],
+                        t["name"],
+                        lead + ", ".join(missing),
+                    )
     for t, m in visible_meas:
         if not m["desc"].strip():
             add("AI_MEASURE_NO_DESCRIPTION", "measure", m["name"], t["name"])
@@ -588,18 +721,23 @@ def ai_evaluate(inv, model_dir, report_dirs, graph_info):
         if (t["name"], c["name"]) in dup_cols and not c["desc"].strip():
             add("AI_AMBIGUOUS_NO_DESCRIPTION", "column", c["name"], t["name"])
     described = (
-        [("table", t["name"], "", t["desc"]) for t in T]
-        + [("column", c["name"], t["name"], c["desc"]) for t in T for c in t["columns"]]
-        + [("measure", m["name"], t["name"], m["desc"]) for t in T for m in t["measures"]]
+        [("table", t["name"], "", t["desc"], "") for t in T]
+        + [("column", c["name"], t["name"], c["desc"], c.get("expr") or "") for t in T for c in t["columns"]]
+        + [("measure", m["name"], t["name"], m["desc"], m["expr"] or "") for t in T for m in t["measures"]]
     )
 
     def norm_words(x):
         return {w for w in re.findall(r"[a-z0-9]+", x.lower()) if w not in _FILLER_WORDS}
 
-    for kind, name, tname, desc in described:
+    def squash(x):
+        return " ".join(x.lower().split())
+
+    same_text = defaultdict(list)
+    for kind, name, tname, desc, expr in described:
         d = (desc or "").strip()
         if not d:
             continue
+        same_text[squash(d)].append((kind, name, tname))
         if len(d) > 200:
             add("AI_DESCRIPTION_TOO_LONG", kind, name, tname, f"{len(d)} characters")
         dw, nw = (
@@ -608,15 +746,42 @@ def ai_evaluate(inv, model_dir, report_dirs, graph_info):
         )
         if dw and dw <= nw:
             add("AI_DESCRIPTION_RESTATES_NAME", kind, name, tname, "“" + d[:60] + "”")
+        calls = [f for f in dict.fromkeys(_DAX_CALL.findall(d)) if f in DAX_FUNCTIONS]
+        e = squash(expr)
+        if calls or (len(e) >= 15 and e in squash(d)):
+            add(
+                "AI_DESCRIPTION_RESTATES_DAX",
+                kind,
+                name,
+                tname,
+                ", ".join(calls) or "contains the expression",
+            )
+    for objs in same_text.values():
+        if len(objs) >= 3:
+            for kind, name, tname in objs:
+                add("AI_DUPLICATE_DESCRIPTIONS", kind, name, tname, f"same text on {len(objs)} objects")
     for t, m in measures:
         e = m["expr"] or ""
         if (len(e) > 250 or len(re.findall(r"(?i)\bVAR\b", e)) >= 3) and not re.search(r"//|--|/\*", e):
             add("AI_DAX_NO_COMMENTS", "measure", m["name"], t["name"], f"{len(e)} characters")
 
-    # ---------------- Prep data for AI ----------------
-    cp = _copilot_folder(model_dir)
+    # ---------------- AI data schema, verified answers, AI instructions ----------------
+    if not cp["schema"]:
+        add("AI_NO_SCHEMA", "model", mname, note="Copilot/schema.json not found")
+    elif not cp["hidden"]:
+        add("AI_NO_SCHEMA", "model", mname, note="schema.json hides nothing, so Copilot sees every object")
+    if cp["indexing"] is None:
+        skipped.add("AI_INDEXING_DISABLED")
+    elif not cp["indexing"]:
+        add("AI_INDEXING_DISABLED", "model", mname, note="indexingEnabled is false")
+    entities = sum(1 for kind, _n, _t in visible_objs if kind in ("table", "column"))
+    if entities > ENTITY_WARN:
+        add("AI_ENTITY_LIMIT", "model", mname, note=f"{entities:,} visible tables and columns")
+    if not cp["verified"]:
+        add("AI_NO_VERIFIED_ANSWERS", "model", mname)
+    if not cp["examples"]:
+        add("AI_NO_EXAMPLE_PROMPTS", "model", mname)
     ins = (cp["instructions"] or "").strip()
-    mname = inv["model"].get("name") or "Model"
     if not ins:
         add(
             "AI_NO_INSTRUCTIONS",
@@ -640,14 +805,8 @@ def ai_evaluate(inv, model_dir, report_dirs, graph_info):
                     "[" + ref + "]",
                     note="not a measure, column or table",
                 )
-    if not cp["schema"]:
-        add("AI_NO_SCHEMA", "model", mname, note="Copilot/schema.json not found")
-    if not cp["verified"]:
-        add("AI_NO_VERIFIED_ANSWERS", "model", mname)
-    if not cp["examples"]:
-        add("AI_NO_EXAMPLE_PROMPTS", "model", mname)
 
-    # ---------------- What AI can see ----------------
+    # ---------------- What the AI data schema leaves visible ----------------
     rel_cols = {(r["fromTable"], r["fromColumn"]) for r in rels} | {
         (r["toTable"], r["toColumn"]) for r in rels
     }
@@ -762,6 +921,7 @@ def ai_readiness(G: Graph, models: list, reports: list) -> list:
                 "name": name,
                 "desc": desc,
                 "source": "ai",
+                "scored": category not in UNSCORED_CATEGORIES,
                 "checked": (ran and bool(results)) or (rid == "AI_REPORT_MEASURES" and bool(items)),
                 "items": items,
             }

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/copilot/schema/1.0.0/schema.json",
+  "tables": [
+    {
+      "name": "Product",
+      "visibility": "Visible",
+      "columns": [
+        { "name": "Category", "visibility": "Visible" },
+        { "name": "prod_name", "visibility": "Hidden", "index": "None" }
+      ]
+    },
+    {
+      "name": "Sales",
+      "visibility": "Auto",
+      "measures": [
+        { "name": "Total Sales", "visibility": "Visible", "synonyms": ["Revenue"] }
+      ]
+    }
+  ]
+}

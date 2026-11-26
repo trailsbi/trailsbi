@@ -84,24 +84,27 @@ function ruleItemsInView(r) {
     return true;
   });
 }
-function buildRuleView(docId, rules, cats, sevSet, withScore) {
+function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
   rules = rules.filter(function (r) { return r.checked; }).map(function (r) {
     var kept = ruleItemsInView(r);
     return kept.length === r.items.length ? r : Object.assign({}, r, {items: kept});
   });
-  var tally = {1: 0, 2: 0, 3: 0}, passed = 0, checked = 0;
+  var tally = {1: 0, 2: 0, 3: 0}, passed = 0, scored = 0, scoredPassed = 0;
   rules.forEach(function (r) {
     tally[r.severity] += r.items.length;
-    checked++;
     if (!r.items.length) passed++;
+    if (r.scored === false) return;
+    scored++;
+    if (!r.items.length) scoredPassed++;
   });
   var cols = (withScore ? 1 : 0) + 3 + (state.issueEntity ? 0 : 1);
   var stats = [];
   if (withScore) {
-    var score = checked ? Math.round(100 * passed / checked) : 0;
+    var score = scored ? Math.round(100 * scoredPassed / scored) : 0;
     var sc = score >= 75 ? "var(--column)" : score >= 50 ? "#b7791f" : "var(--bad)";
-    stats.push(h("div", {"class": "hstat card plain", style: "--c:" + sc, title: "Share of checked rules with no findings"},
-      [h("span", {"class": "bar"}), h("b", null, score + "%"), h("small", null, "readiness score")]));
+    stats.push(h("div", {"class": "hstat card plain", style: "--c:" + sc,
+                         title: "Share of scored rules with no findings. It checks how the model is set up, not whether Copilot answers correctly."},
+      [h("span", {"class": "bar"}), h("b", null, score + "%"), h("small", null, "structural readiness")]));
   }
   [[3, "error"], [2, "warning"], [1, "info"]].forEach(function (x) {
     var sv = HSEV[x[0]], n = tally[x[0]];
@@ -112,6 +115,7 @@ function buildRuleView(docId, rules, cats, sevSet, withScore) {
     stats.push(h("div", {"class": "hstat card plain", style: "--c:var(--column)"},
       [h("span", {"class": "bar"}), h("b", null, passed), h("small", null, "rule" + (passed === 1 ? "" : "s") + " passed")]));
   var out = [h("div", {"class": "hstats", style: "grid-template-columns:repeat(" + cols + ",minmax(0,1fr))"}, stats)];
+  if (withScore && catNotes && catNotes[""]) out.push(h("p", {"class": "muted pnote"}, catNotes[""]));
   cats.forEach(function (cat) {
     var inCat = rules.filter(function (r) { return r.category === cat; });
     if (!inCat.length) return;
@@ -131,6 +135,7 @@ function buildRuleView(docId, rules, cats, sevSet, withScore) {
         h("span", {"class": "rep-chev"})
       ]),
       h("div", {"class": "hbodywrap"}, [
+        catNotes && catNotes[cat] ? h("p", {"class": "muted pnote"}, catNotes[cat]) : null,
         failing.map(healthRule),
         ok.length && !filtering ? h("details", {"class": "hpass"}, [
           h("summary", null, ok.length + " rule" + (ok.length === 1 ? "" : "s") + " passed"),
@@ -146,16 +151,24 @@ function buildRuleView(docId, rules, cats, sevSet, withScore) {
 function buildHealth() {
   buildRuleView("healthDoc", D.health || [], HCATS, state.hSev, false);
 }
-var AICATS = ["Foundation", "Naming", "Descriptions", "Prep data for AI", "What AI can see"];
+// Microsoft's order: fix the model, then the AI data schema, verified answers, AI instructions, descriptions.
+var AICATS = ["Foundation", "Naming", "AI data schema", "Verified answers", "AI instructions", "Descriptions"];
+var AINOTES = {
+  "": "Structural readiness: whether the model and its Prep data for AI files are set up the way Microsoft " +
+      "recommends. It doesn't test Copilot's answers, so try real questions in the Power BI service before release. " +
+      "Approved for Copilot is set in the service and isn't in the project files.",
+  "Descriptions": "Not in the score. Copilot uses descriptions for DAX queries and search, not to answer questions " +
+      "about the semantic model; Microsoft says they will matter more in future."
+};
 state.aiSev = new Set();
 function buildAI() {
   var ai = D.ai || [];
   // With no semantic model in the project, only the report measures are checked: no score.
   var modelChecked = ai.some(function (r) { return r.checked && r.id !== "AI_REPORT_MEASURES"; });
-  buildRuleView("aiDoc", ai, AICATS, state.aiSev, modelChecked);
+  buildRuleView("aiDoc", ai, AICATS, state.aiSev, modelChecked, AINOTES);
   if (!modelChecked && ai.some(function (r) { return r.checked; }))
     $("aiDoc").insertBefore(h("p", {"class": "muted pnote"}, "The semantic model is not in this project, so only the " +
-      "measures the reports add were checked. Scan the model's project too for a readiness score."), $("aiDoc").firstChild);
+      "measures the reports add were checked. Scan the model's project too for a structural readiness score."), $("aiDoc").firstChild);
 }
 function ruleViewClick(sevSet, rebuild) { return function (e) {
   if (e.target.closest && e.target.closest(".hclear")) {

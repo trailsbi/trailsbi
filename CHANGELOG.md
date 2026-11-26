@@ -2,6 +2,23 @@
 
 All notable changes to Trails for Power BI.
 
+## Unreleased
+
+AI Readiness now follows Microsoft's current Copilot guidance.
+
+- **Structural readiness.** The score is now called structural readiness. A note on the page explains that it checks how the model and its Prep data for AI files are set up, not whether Copilot answers correctly, and that Approved for Copilot is set in the service.
+- **Descriptions aren't scored.** Copilot uses descriptions for DAX queries and search, not to answer questions about the semantic model. Description findings are still listed, but they no longer count toward the score.
+- **Microsoft's order.** The categories are now Foundation, Naming, AI data schema, Verified answers, AI instructions and Descriptions. "Prep data for AI" and "What AI can see" are gone. No verified answers is now a warning.
+- **AI data schema.** Objects set to Hidden in `Copilot/schema.json` count as hidden from Copilot, so the naming, key, sort-helper, unused and entity-count checks skip them. No AI data schema also fires when `schema.json` hides nothing.
+- New checks:
+  - **Close to Copilot's 1,000-entity limit:** more than 800 visible tables and columns.
+  - **Copilot indexing is turned off:** `indexingEnabled: false` in `Copilot/settings.json`.
+  - **Descriptions that repeat the DAX.**
+  - **Same description on several objects:** three or more.
+- **Calculation group column doesn't list its items** (`AI_CALC_ITEMS_NOT_LISTED`) replaces `AI_CALC_GROUP_NO_DESCRIPTION`. Copilot doesn't get calculation items, so the group column's description must name them within its first 200 characters. The finding lists the items it misses.
+- The Q&A check explains that Copilot indexes values only while Q&A is on, and that Microsoft retires the Q&A experiences in February 2027.
+- Fixed: a `VerifiedAnswers/version.json` with no answers no longer counts as a verified answer, and an empty `prompts` list in `examplePrompts.json` no longer counts as an example prompt.
+
 ## 1.6.0 - 2026-11-13
 
 - `--split` writes one page per semantic model, with every report that uses it, into one folder, so each model's owner gets a page of their own. Reports on models the folders don't hold get a page per published model. It works with several workspaces and with `--model`, `--report`, `--workspace` and `--include`.
