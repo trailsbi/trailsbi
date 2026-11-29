@@ -192,7 +192,7 @@ function buildScopePop() {
           h("button", {"class": "tbtn", id: "scopeAll", "data-sc": "all"}, "Select all"),
           h("button", {"class": "tbtn", id: "scopeNone", "data-sc": "none"}, "Clear"),
           h("button", {"class": "tbtn", id: "scopeSave",
-                       title: "Save this scope as JSON, to build just these with trailsbi --include"}, "Save as JSON"),
+                       title: "Save this scope as a filter file, to build just these with trailsbi --filter"}, "Save Scope"),
           h("span", {"class": "muted", id: "scopeCount"})
         ])
       ]),
@@ -202,14 +202,9 @@ function buildScopePop() {
   $("scopeFind").value = state.scopeFind || "";
   fillScopeList();
 }
-/* The scope in the shape --include reads, so a scope worked out here can
-   become a smaller build. */
-function scopeJson() {
-  var keep = function (list, set) {
-    return list.filter(function (x) { return set.has(x.key); }).map(function (x) { return x.key; });
-  };
-  return JSON.stringify({models: keep(MODELS, state.scopeModels), reports: keep(REPORTS, state.scopeReports)}, null, 2) + "\n";
-}
+/* The scope as a --filter file, so a scope worked out here can become a smaller
+   build. The same file holds Cleanup's marks when there are any (see fileJson). */
+function scopeJson() { return fileJson(true); }
 function syncScope() {
   if (!WORKSPACE) return;
   fill($("scopeBtn"), [icon("ui_scope", 15), h("span", null, "Scope: " + scopeShort()), icon("ui_chev", 14, "chev")]);
@@ -224,6 +219,7 @@ function applyScopeToDocs() {
   });
   document.querySelectorAll("#reportDoc section.rep[data-rkey]").forEach(function (sec) {
     var k = sec.getAttribute("data-rkey");
+    if (sec.classList.contains("gone")) return;          // left out by the filter: cleanup shows it
     sec.classList.toggle("out-scope", !!k && !state.scopeReports.has(k));
   });
 }
@@ -254,9 +250,9 @@ $("scopeBtn").addEventListener("click", function (e) {
 $("scopePop").addEventListener("click", function (e) {
   e.stopPropagation();
   if (e.target.closest("#scopeSave")) {
-    dxDownload((D.meta.name || "workspace").replace(/[\\/:*?"<>|]+/g, "-") + " scope.json",
-               new Blob([scopeJson()], {type: "application/json"}));
-    toast("Saved. Build just these with:  trailsbi <folder> --include \"<file>\"");
+    var name = cleanFileName();
+    dxDownload(name, new Blob([scopeJson()], {type: "application/json"}));
+    toast("Saved. Build just these with:  " + cleanCommand(name));
     return;
   }
   var b = e.target.closest("button[data-sc]");

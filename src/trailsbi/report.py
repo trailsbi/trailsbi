@@ -40,6 +40,22 @@ def pretty_visual(vtype):
     return words[:1].upper() + words[1:]
 
 
+def visual_labels(page: dict) -> dict:
+    """Visual id to the name TrailsBI shows: the title, or else the type, numbered per type for
+    visuals with data, in reading order. Worked out on the full page, so a --filter rule and the
+    lineage graph always agree on names."""
+    labels = {}
+    counter: dict = {}
+    for v in sorted(page["visuals"], key=lambda v: (v["y"], v["x"])):
+        vtype = pretty_visual(v["type"])
+        if not v["fields"]:
+            labels[v["id"]] = v["title"] or vtype
+            continue
+        counter[vtype] = counter.get(vtype, 0) + 1
+        labels[v["id"]] = v["title"] or f"{vtype} {counter[vtype]}"
+    return labels
+
+
 def _entity(expr, aliases):
     if not isinstance(expr, dict):
         return None

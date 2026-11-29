@@ -59,8 +59,7 @@ no sign-in, no upload, no telemetry.
 
 ## Get started
 
-1. In Power BI Desktop, save your report as a Power BI project: **File > Save as > Power BI
-   project (.pbip)**.
+1. In Power BI Desktop, save your report as a Power BI project: **File > Save as > Power BI project (.pbip)**.
 2. Install TrailsBI (Python 3.9 or later, no other dependencies):
 
    ```
@@ -79,19 +78,18 @@ no sign-in, no upload, no telemetry.
    trailsbi "D:\Reports\Sales\Sales.pbip"
    ```
 
-   This writes `TrailsBI Report - Sales - 2026-10-04 16-47.html` (with the current date and time)
-   to the current folder. Open it in any browser.
+   This writes `TrailsBI Report - Sales - 2026-10-04 16-47.html` (with the current date and time) to the current folder. Open it in any browser.
 
 Options:
 
 ```
-trailsbi [PROJECT ...] [-o OUTPUT] [--open] [--embed]
-         [--list] [-w NAME] [-m NAME] [-r NAME] [--with-reports] [--include FILE] [--split]
+trailsbi [PROJECT ...] [-o OUTPUT] [--open] [--embed] [--filter FILE] [--list] [-w NAME] [-m NAME] [-r NAME] [--with-reports] [--split]
 
   PROJECT       a .pbip file, the folder that holds it, a .Report folder, or a folder with several projects for a workspace page; give several folders to read several workspaces together (default: the current folder, so `trailsbi` alone works inside a project)
   -o, --output  where to write the page: a file name, which is also the name the page shows, or a folder for the default name (default: "TrailsBI Report - <project> - <date time>.html" here, named after the semantic model when you build just one)
   --open        open the page in your browser when it is ready
   --embed       show the report inside Power BI: adds a hidden TrailsBI table to the model and a TrailsBI page with the visual to the report (see below). Writes the HTML page only with -o or --open
+  --filter      a JSON file with "scope" (which semantic models and reports to build, as the Scope menu saves it) and "filter" (reports, pages and visuals to include or exclude, as Cleanup saves it); see Cleanup below
 
   In a workspace folder (several reports and models), without these the whole folder is built:
   --list        list the semantic models and reports in the folder, then stop
@@ -99,7 +97,6 @@ trailsbi [PROJECT ...] [-o OUTPUT] [--open] [--embed]
   -m, --model   build this semantic model
   -r, --report  build this report
   --with-reports  also build every report on the chosen semantic models
-  --include     a JSON file naming what to build: the file the page's Scope menu saves
   --split       write one page per semantic model with the reports that use it, into the folder -o names (default: a new folder in the current folder)
 ```
 
@@ -113,7 +110,7 @@ trailsbi "D:\Git\Sales workspace"
 
 - A **Workspace** map shows every data source, semantic model and report in the folder, in columns from data source to report, with lines for what feeds what. 
 - Reports live-connected to a model that the folder also holds are joined to it, so one change to a model shows everything it touches in every report.
-- **Scope** in the toolbar picks the semantic models and reports that the lineage, the model, the reports and the findings show. Save a scope as JSON and build just that with `--include`.
+- **Scope** in the toolbar picks the semantic models and reports that the lineage, the model, the reports and the findings show. **Save Scope** saves it as a filter file, so you can build just that with `--filter`.
 
 To build part of a folder, list what it holds and pick by name (wildcards work):
 
@@ -135,8 +132,7 @@ trailsbi "D:\Git\*"
 - A report finds its model by the model's name and the workspace its connection names (`powerbi://api.powerbi.com/v1.0/myorg/Sales Datasets`), so a Dev and a Prod copy of the same model are told apart.
 - `--list` groups by workspace too, and `--workspace NAME` builds one workspace (add `--with-reports` for the reports on its models from the other workspaces).
 
-To hand each model's owner their own page, split the workspace into one page per semantic model with the reports that use it, wherever those reports live. Reports on models the folders don't
-hold get a page per published model:
+To hand each model's owner their own page, split the workspace into one page per semantic model with the reports that use it, wherever those reports live. Reports on models the folders don't hold get a page per published model:
 
 ```
 trailsbi "D:\Git\Sales Reports" "D:\Git\Sales Datasets" --split -o "D:\Lineage pages"
@@ -144,38 +140,45 @@ trailsbi "D:\Git\Sales Reports" "D:\Git\Sales Datasets" --split -o "D:\Lineage p
 
 `--embed` still works on one report at a time.
 
-### See it inside Power BI
+### Cleanup: leave test or dev pages out
 
-The [TrailsBI visual](https://github.com/trailsbi/trailsbi-visual) (preview) shows the same five
-views inside a Power BI report. It reads them from a hidden `TrailsBI` table that `--embed` writes
-into the semantic model.
+Power BI projects collect throwaway work: test pages, copies of pages, scratch reports and debug visuals. Cleanup leaves them out of the whole analysis, so Lineage, Model, Reports, Health and AI Readiness cover only what is real. Tables, columns and measures that only the left-out items used then show in Health as unused, ready to remove from the model.
+
+1. Open the page, go to **Reports** and click **Cleanup**.
+2. Choose **Leave out marked** or **Keep only marked** (for example, "these four pages are live, everything else is a test").
+3. Mark reports, pages and visuals with their buttons, by clicking visuals on the canvas, or in **List View**, which has every report, page and visual with a search box.
+4. Click **Save Filters** and build again with it:
+
+   ```
+   trailsbi "D:\Git\Sales workspace" --filter "Sales workspace filter.json"
+   ```
+
+The page then has a **Filter** chip in its toolbar. It opens a summary: what was analysed, each rule and what it matched, and everything left out. Cleanup on that page starts from the same marks, so you can change them and save again.
+
+- Report names match the way `--report` does. Page names are the names Power BI shows. Visual names are the names TrailsBI shows: the visual's title, or its type and number on the page ("Card 2"). Case doesn't matter, and `*` and `?` are wildcards.
+- Leaving out a report leaves out its pages; leaving out a page leaves out its visuals. Keeping a visual keeps its page and report, but not the rest of the page. A report with every page left out is left out too.
+
+### Embed it in Power BI
+
+The [TrailsBI visual](https://github.com/trailsbi/trailsbi-visual) (preview) shows the same five views inside a Power BI report. It reads them from a hidden `TrailsBI` table that `--embed` writes into the semantic model.
 
 1. Close the project in Power BI Desktop, then run:
    `trailsbi "D:\Reports\Sales" --embed`
 2. Open the project and refresh (**Home > Refresh**) so the new table loads.
 
-It also adds a **TrailsBI** page to the report, hidden in view mode, with the visual on it and its
-fields already set. The visual is saved inside the report, so there is nothing to import.
+It also adds a **TrailsBI** page to the report, hidden in view mode, with the visual on it and its fields already set. The visual is saved inside the report, so there is nothing to import.
 
-The page needs a report saved in the PBIR format (Power BI Desktop's default for projects since
-2025). For an older report, `--embed` writes the table and says so; add the visual yourself:
+The page needs a report saved in the PBIR format (Power BI Desktop's default for projects since 2025). For an older report, `--embed` writes the table and says so; add the visual yourself:
 download `TrailsBI.pbiviz` from the visual's
-[latest release](https://github.com/trailsbi/trailsbi-visual/releases/latest), import it
-(Visualizations pane: **...** > **Import a visual from a file**) and add it to a page. In the Data
-pane, right-click and turn on **View hidden**, then drag **TrailsBI > Chunk** onto the visual.
+[latest release](https://github.com/trailsbi/trailsbi-visual/releases/latest), import it (Visualizations pane: **...** > **Import a visual from a file**) and add it to a page. In the Data pane, right-click and turn on **View hidden**, then drag **TrailsBI > Chunk** onto the visual.
 
-Run `--embed` again whenever the model or report changes, then refresh. It replaces the table
-(even if you renamed it) and never adds a second one. It keeps the TrailsBI page as you left it
-and brings the visual in the report up to date. TrailsBI leaves its own table, page
-and visual out of the analysis.
+Run `--embed` again whenever the model or report changes, then refresh. It replaces the table (even if you renamed it) and never adds a second one. It keeps the TrailsBI page as you left it and brings the visual in the report up to date. TrailsBI leaves its own table, page and visual out of the analysis.
 
-The table holds the model's names, DAX and data source addresses, so anyone who can open the
-report can read them in the visual. Embed it only where that is allowed.
+The table holds the model's names, DAX and data source addresses, so anyone who can open the report can read them in the visual. Embed it only where that is allowed.
 
 ### Single file
 
-Each [release](https://github.com/trailsbi/trailsbi/releases/latest) also has `trailsbi.pyz`, the whole
-tool in one file: `python trailsbi.pyz "D:\Reports\Sales"`.
+Each [release](https://github.com/trailsbi/trailsbi/releases/latest) also has `trailsbi.pyz`, the whole tool in one file: `python trailsbi.pyz "D:\Reports\Sales"`.
 
 ## Common Installation Issues
 
@@ -190,8 +193,7 @@ Fix:
 
 - Reads metadata files only. Never opens `cache.abf` or any imported data.
 - Makes no network calls and sends no telemetry.
-- Read-only: never writes to your project files, except the `TrailsBI` table when you ask for it
-  with `--embed`.
+- Read-only: never writes to your project files, except the `TrailsBI` table when you ask for it with `--embed`.
 - The page is one HTML file with no external scripts, fonts or images.
 
 See [SECURITY.md](SECURITY.md) for details.

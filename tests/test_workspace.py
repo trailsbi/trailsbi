@@ -161,27 +161,46 @@ def test_report_without_its_model_reads_it_as_published(fixtures, tmp_path, buil
     assert data["meta"]["reports"][0]["external"] == "Shop"
 
 
-def test_include_file_from_the_scope_menu(fixtures, tmp_path, build):
+def test_filter_scope_selects_like_the_model_and_report_flags(fixtures, tmp_path, build):
     ws = _workspace(fixtures, tmp_path)
     _, data = build(ws)
     keys = {r["name"]: r["key"] for r in data["meta"]["reports"]}
     mkeys = {m["name"]: m["key"] for m in data["meta"]["models"]}
-    inc = tmp_path / "scope.json"
-    inc.write_text(
-        json.dumps({"models": [mkeys["Shop"]], "reports": [keys["Margin Check"], keys["Finance"]]})
+    f = tmp_path / "scope.json"
+    f.write_text(
+        json.dumps({"scope": {"models": [mkeys["Shop"]], "reports": [keys["Margin Check"], keys["Finance"]]}})
     )
-    _, data = build(ws, include=str(inc))
+    _, data = build(ws, filter_file=str(f))
     assert _names(data) == (["Shop"], ["Finance", "Margin Check"])
+    _, flags = build(ws, models=[mkeys["Shop"]], reports=[keys["Margin Check"], keys["Finance"]])
+    assert _names(flags) == _names(data)
+    assert "filter" not in data["meta"]  # a scope alone filters nothing
 
 
 def test_bad_selection_fails_cleanly(fixtures, tmp_path, capsys):
     ws = str(_workspace(fixtures, tmp_path))
     bad = tmp_path / "bad.json"
     bad.write_text("[1, 2]")
-    assert main([ws, "--include", str(bad), "-o", str(tmp_path / "x.html")]) == 2
-    assert "selection file" in capsys.readouterr().err
+    assert main([ws, "--filter", str(bad), "-o", str(tmp_path / "x.html")]) == 2
+    assert "JSON object" in capsys.readouterr().err
     assert main([ws, "--model", "Nope*", "-o", str(tmp_path / "x.html")]) == 2
     assert "--list" in capsys.readouterr().err
+
+
+def test_split_with_filter_keeps_a_model_page_whose_reports_are_all_out(fixtures, tmp_path, capsys):
+    out = tmp_path / "pages"
+    f = tmp_path / "f.json"
+    f.write_text(
+        json.dumps({"filter": {"exclude": {"reports": ["Shop", "Sales Review", "Margin Check", "Nope"]}}})
+    )
+    assert main([str(_workspace(fixtures, tmp_path)), "--split", "--filter", str(f), "-o", str(out)]) == 0
+    shop = _page_meta(out / "Shop.html")
+    assert shop["reports"] == [] and shop["filter"]["mode"] == "exclude"
+    finance = _page_meta(out / "Finance Model (published).html")
+    assert [r["name"] for r in finance["reports"]] == ["Finance"] and finance["filter"]["part"] is True
+    err = capsys.readouterr().err
+    assert err.count("No report matches 'Nope' in the filter") == 1  # once for the run, not per page
+    assert "No report matches 'Shop'" not in err
 
 
 def test_same_display_name_is_told_apart_by_path(tmp_path):

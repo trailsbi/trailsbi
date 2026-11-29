@@ -9,6 +9,7 @@ dist/
 
 # Generated pages and exports
 TrailsBI Report - *.html
+* filter.json
 
 # Power BI projects other than the test fixtures: they hold your data and tenant details
 *.pbix
@@ -27,3 +28,6 @@ uv.lock
 # Node tools for the page lint and smoke test
 node_modules/
 package-lock.json
+
+# Plugins Files
+.superpowers/

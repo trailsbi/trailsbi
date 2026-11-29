@@ -17,9 +17,9 @@ function pagePreview(p) {
     sg("rect", {"class": "pv-page", width: W, height: H, filter: "url(#" + fid + ")"})
   ];
   boxes.forEach(function (b) {
-    var cls = "pv-box " + (b.id ? "t-visual" : "pv-other") + (b.hidden ? " pv-hidden" : "");
+    var cls = "pv-box " + (b.id ? "t-visual" : "pv-other") + (b.hidden ? " pv-hidden" : "") + (b.gone ? " gone" : "");
     var wpx = b.w / k, hpx = b.h / k;
-    var g = sg("g", {"class": cls, "data-vid": b.id || null},
+    var g = sg("g", {"class": cls, "data-vid": b.id || null, "data-cvis": b.label},
       sg("rect", {x: b.x, y: b.y, width: b.w, height: b.h, rx: 2 * k, "vector-effect": "non-scaling-stroke"}));
     if (wpx >= 30 && hpx >= 20) {
       // Labels are drawn in page units but rescaled to a fixed size, and clipped to the box.
@@ -112,25 +112,60 @@ function fieldChip(id) {
 }
 function pageCard(p, on) {
   var kind = p.kind ? p.kind + " page" : "";
-  return h("button", {"class": "pcard card" + (on ? " on" : ""), "data-p": p.id}, [
+  var what = p.gone ? "left out by the filter · " + plural(p.goneVisuals.length, "visual", "visuals")
+                    : plural(p.visuals.length, "data visual", "data visuals") + (kind ? " · " + kind : "");
+  return h("button", {"class": "pcard card" + (on ? " on" : ""), "data-p": p.id, "data-cpage": p.name}, [
     h("span", {"class": "bar"}), icon("page", 18, "t-page"),
     h("span", {"class": "ct"}, [
       h("b", {"class": p.hidden ? "hid" : null}, p.name),
-      h("small", null, Math.round(p.width || 1280) + " × " + Math.round(p.height || 720) + " · " +
-                       plural(p.visuals.length, "data visual", "data visuals") + (kind ? " · " + kind : ""))
+      h("small", null, Math.round(p.width || 1280) + " × " + Math.round(p.height || 720) + " · " + what)
     ]),
     p.hidden ? icon("hidden", 14, "is-muted") : null
   ]);
 }
-function visualRow(vid) {
+/* A page card with its cleanup mark beside it (a button can't hold another button). */
+function pageWrap(p, on, rkey) {
+  return h("div", {"class": "pwrap" + (p.gone ? " gone" : "")}, [pageCard(p, on), cleanMark("p", rkey, p.name)]);
+}
+/* A visual the filter left out: its name and type only, drawn while cleanup is on. */
+function goneRow(v, rkey, pname) {
+  return h("div", {"class": "vrow card gone", "data-cvis": v.label}, [
+    h("span", {"class": "bar"}),
+    h("div", {"class": "vname"}, [icon("v_generic", 18, "t-visual"), h("b", null, v.label), cleanMark("v", rkey, pname, v.label)]),
+    h("div", {"class": "vtype"}, v.type),
+    h("div", {"class": "vfields"}, h("span", {"class": "muted"}, "Left out by the filter"))
+  ]);
+}
+/* Pages and visuals the filter left out of this report, shaped like page rows, so
+   cleanup can draw them and unmark them. Outside cleanup they are hidden. */
+function gonePages(rkey) {
+  var o = typeof filterOutFor === "function" ? filterOutFor(rkey) : null;
+  if (!o) return {pages: [], visuals: {}, boxes: {}};
+  var extra = [], visuals = {}, byName = {};
+  o.pages.forEach(function (op) {
+    var boxes = op.visuals.map(function (v) {
+      return {x: v.x, y: v.y, w: v.w, h: v.h, z: 0, label: v.label, type: v.type, icon: "v_generic", id: null, gone: true};
+    });
+    if (op.whole) {
+      extra.push({id: "gone\u241f" + rkey + "\u241f" + op.id, name: op.name, width: op.width, height: op.height,
+                  visuals: [], filters: [], layout: boxes, gone: true, goneVisuals: op.visuals});
+    } else {
+      visuals[op.name] = op.visuals;
+      byName[op.name] = boxes;
+    }
+  });
+  return {pages: extra, visuals: visuals, boxes: byName};
+}
+function visualRow(vid, rkey, pname) {
   var v = byId.get(vid), d = v.detail, byRole = {};
   d.fields.forEach(function (f) { (byRole[f.role] = byRole[f.role] || []).push(f.id); });
   var vtype = (d.props.filter(function (x) { return x[0] === "Visual type"; })[0] || ["", ""])[1];
-  return h("div", {"class": "vrow card", "data-vid": vid, tabindex: 0, role: "button"}, [
+  return h("div", {"class": "vrow card", "data-vid": vid, "data-cvis": v.label, tabindex: 0, role: "button"}, [
     h("span", {"class": "bar"}),
     h("div", {"class": "vname"}, [
       icon(iconName(v), 18, "t-visual"), h("b", null, v.label),
       v.hidden ? h("span", {"class": "vhid", title: "Hidden visual"}, icon("hidden", 15)) : null,
+      cleanMark("v", rkey, pname, v.label),
       h("button", {"class": "rowact", "data-go-vid": vid, title: "Show in lineage",
                    "aria-label": "Show " + v.label + " in the lineage map"}, icon("nav_lineage", 14))
     ]),
@@ -142,26 +177,42 @@ function visualRow(vid) {
 }
 function fempty(text) { return h("p", {"class": "fempty"}, text); }
 function reportBlock(r, pages) {
-  var uses = r.key ? (r.model ? (MODEL_BY_KEY.get(r.model) || {}).name : r.external + " (published)") : null;
-  var sec = h("section", {"class": "rep", id: "rep-" + (r.key || ""), "data-rkey": r.key || ""},
+  var model = r.model ? (MODEL_BY_KEY.get(r.model) || {}).name : null;
+  var uses = r.key ? (model || (r.external ? r.external + " (published)" : null)) : null;
+  var rk = r.key || "";
+  var gone = gonePages(rk);
+  var kept = pages.map(function (p) {              // a kept page that lost visuals draws them too
+    var extra = gone.boxes[p.name];
+    if (!extra) return p;
+    var q = {};
+    Object.keys(p).forEach(function (k) { q[k] = p[k]; });
+    q.layout = (p.layout || []).concat(extra);
+    return q;
+  });
+  pages = kept.concat(gone.pages);
+  var sec = h("section", {"class": "rep" + (r.gone ? " gone" : ""), id: "rep-" + rk, "data-rkey": rk}, [
     h("button", {"class": "rep-h", "aria-expanded": "true", title: "Click to collapse this report"}, [
       icon("nav_report", 20, "k-report"), r.name,
       uses ? h("span", {"class": "muted"}, "uses " + uses) : null,
+      r.gone ? h("span", {"class": "muted"}, "left out by the filter") : null,
       h("span", {"class": "rep-chev"})
-    ]));
+    ]),
+    h("div", {"class": "rep-mark"}, cleanMark("r", rk))
+  ]);
+  if (r.key && !r.gone && typeof filterReportNote === "function") addKids(sec, filterReportNote(r.key, kept.length));
   if (!pages.length) return addKids(sec, h("p", {"class": "muted rep-empty"}, "This report has no pages."));
   var rfid = "pg:" + (r.key || "") + "\u241f__report__";
   var reportFilters = byId.has(rfid) ? (IN.get(rfid) || []) : [];
   var row1 = h("div", {"class": "row1"}, [
     h("div", {"class": "rside"}, [
       h("div", {"class": "pgroup"}, [
-        h("h5", {"class": "phead"}, ["Pages ", h("span", {"class": "cnt"}, pages.length)]),
-        pages.map(function (p, i) { return pageCard(p, i === 0); })
+        h("h5", {"class": "phead"}, ["Pages ", h("span", {"class": "cnt"}, kept.length)]),
+        pages.map(function (p, i) { return pageWrap(p, i === 0, rk); })
       ]),
       h("div", {"class": "fgroup narrow-only"})
     ]),
     h("div", {"class": "rcanvas"}, pages.map(function (p, i) {
-      return h("div", {"class": "pv-slot", "data-p": p.id, hidden: i > 0}, pagePreview(p));
+      return h("div", {"class": "pv-slot", "data-p": p.id, "data-cpn": p.name, hidden: i > 0}, pagePreview(p));
     })),
     h("div", {"class": "rfilters"}, [
       h("div", {"class": "fhead"}, [h("span", null, "Filters"), h("button", {"class": "fbtn", "aria-label": "Hide filters", title: "Hide filters"})]),
@@ -192,24 +243,34 @@ function reportBlock(r, pages) {
     ])
   ]);
   var row2 = h("div", {"class": "row2"}, pages.map(function (p, i) {
-    return h("div", {"class": "vrows", "data-p": p.id, hidden: i > 0}, [
+    var goneVis = p.gone ? p.goneVisuals : (gone.visuals[p.name] || []);
+    return h("div", {"class": "vrows", "data-p": p.id, "data-cpn": p.name, hidden: i > 0}, [
       h("div", {"class": "tbar"}, [
         h("h5", {"class": "phead"}, ["Visuals on this page ", h("span", {"class": "cnt"}, p.visuals.length)]),
         h("span", {"class": "tsearch"}, [icon("ui_search", 14),
           h("input", {type: "search", "class": "rowq", placeholder: "Search visuals and fields", "aria-label": "Search visuals and fields"})])
       ]),
-      p.visuals.length ? p.visuals.map(visualRow) : h("p", {"class": "muted"}, "No visual on this page uses data.")
+      p.visuals.length ? p.visuals.map(function (vid) { return visualRow(vid, rk, p.name); })
+        : p.gone ? null : h("p", {"class": "muted"}, "No visual on this page uses data."),
+      goneVis.map(function (v) { return goneRow(v, rk, p.name); })
     ]);
   }));
   return addKids(sec, [row1, row2]);
 }
 function buildReport() {
-  var reps = REPORTS.length ? REPORTS.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
-                            : [{key: "", name: D.meta.name, model: null}];
+  var goneReps = FILTER ? FILTER.out.filter(function (o) { return o.whole; }).map(function (o) {
+    return {key: o.key, name: o.name, model: o.model, external: o.external, gone: true};
+  }) : [];
+  var reps = REPORTS.length ? REPORTS.slice() : (D.pages.length ? [{key: "", name: D.meta.name, model: null}] : []);
+  reps = reps.concat(goneReps).sort(function (a, b) { return a.name.localeCompare(b.name); });
   var out = [];
-  if (!D.pages.length) out.push(h("p", {"class": "muted"}, "No report was found in this project."));
-  else reps.forEach(function (r) {
-    var pages = r.key ? D.pages.filter(function (p) { return p.rkey === r.key; }) : D.pages;
+  if (!D.pages.length) {
+    out.push(h("p", {"class": "muted rep-none"}, FILTER && FILTER.out.length
+      ? "The filter left out every report page. Open the Filter summary in the header to see what it left out."
+      : "No report was found in this project."));
+  }
+  reps.forEach(function (r) {
+    var pages = r.gone ? [] : r.key ? D.pages.filter(function (p) { return p.rkey === r.key; }) : D.pages;
     out.push(reportBlock(r, pages));
   });
   fill($("reportDoc"), out);
@@ -282,11 +343,14 @@ function reportSearch(q) {
   RHITS = [];
   $("reportDoc").querySelectorAll("section.rep").forEach(function (sec) {
     if (sec.classList.contains("out-scope")) return;      // a workspace report left out of scope
+    var cleaning = typeof CLEAN !== "undefined" && CLEAN.on;
+    if (sec.classList.contains("gone") && !cleaning) return;  // left out by the filter: shown only in cleanup
     var rk = sec.getAttribute("data-rkey");
     var repName = (sec.querySelector(".rep-h") || {}).textContent || "";
     var repHit = !!q && repName.toLowerCase().indexOf(q) >= 0;
     var any = false;
     sec.querySelectorAll(".pcard").forEach(function (card) {
+      if (!cleaning && card.closest(".gone")) return;
       var pid = card.getAttribute("data-p"), rows = null;
       sec.querySelectorAll(".vrows").forEach(function (x) { if (x.getAttribute("data-p") === pid) rows = x; });
       var pageHit = repHit || (!!q && card.textContent.toLowerCase().indexOf(q) >= 0);

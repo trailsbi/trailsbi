@@ -7,7 +7,7 @@ let chromium;
 try { ({ chromium } = require("playwright")); } catch (e) { ({ chromium } = require("playwright-core")); }
 
 async function check(browser, file) {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, acceptDownloads: true });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -46,6 +46,46 @@ async function check(browser, file) {
   for (const tab of ["model", "report", "health", "ai", "graph"].concat(ws ? ["ws"] : [])) {
     await step(`open ${tab}`, () => page.click(`.rail button[data-tab="${tab}"]`));
   }
+  if (await page.$("#filterChip:not([hidden])")) {
+    await step("filter summary", async () => {
+      await page.click("#filterChip");
+      await page.click("#filterPop details summary").catch(() => {});
+      await page.keyboard.press("Escape");
+    });
+  }
+  await step("cleanup", async () => {
+    await page.click('.rail button[data-tab="report"]');
+    await page.click("#cleanBtn");
+    await page.click("#reportDoc .pwrap .cmark");
+    await page.click("#cleanModeIn"); await page.click("#cleanModeEx");
+    await page.click("#cleanList"); await page.fill("#cleanFind", "a"); await page.keyboard.press("Escape");
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#cleanSave")]);
+    const text = require("fs").readFileSync(await dl.path(), "utf8");
+    const json = JSON.parse(text);
+    if (!json.filter || !json.filter.exclude || !(json.filter.exclude.pages || json.filter.exclude.reports)) {
+      throw new Error("save: " + text);
+    }
+    await page.click("#cleanDone");
+  });
+  await step("health row actions", async () => {
+    await page.click('.rail button[data-tab="health"]');
+    const problem = await page.evaluate(() => {
+      const rows = document.querySelectorAll("#healthDoc .hrow");
+      if (!rows.length) return "";
+      const b = document.querySelector("#healthDoc .hrow .mcodebtn");
+      if (b) {
+        b.click();
+        const pre = b.closest(".hrow").nextElementSibling;
+        if (!pre || pre.tagName !== "PRE" || pre.hidden) return "the code did not open";
+      }
+      const l = document.querySelector("#healthDoc .hrow .mlin");
+      if (!l) return "no lineage button";
+      l.click();
+      return document.getElementById("tab-graph").classList.contains("on") ? "" : "lineage did not open";
+    });
+    if (problem) throw new Error(problem);
+    if (!(await page.$("#healthDoc .hrow"))) throw new Error("no entity rows in Health");
+  });
   await step("model diagram", async () => {
     await page.click('.rail button[data-tab="model"]');
     await page.click("#mdDiag");

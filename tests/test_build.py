@@ -312,3 +312,40 @@ def test_page_has_the_graph_view():
         "function ringLayout(",
     ):
         assert part in page, part
+
+
+def test_filtered_page_has_the_chip_and_data(fixtures, tmp_path, build):
+    f = tmp_path / "f.json"
+    f.write_text('{"filter": {"exclude": {"pages": {"Shop": ["Detail"]}}}}', encoding="utf-8")
+    out, data = build(fixtures / "Shop", filter_file=str(f))
+    html = out.read_text(encoding="utf-8")
+    assert 'id="filterChip"' in html and 'id="filterPop"' in html
+    assert data["meta"]["filter"]["out"][0]["pages"][0]["name"] == "Detail"
+
+
+def test_filter_chip_sits_in_the_toolbar(fixtures, build):
+    out, _ = build(fixtures / "Shop")
+    html = out.read_text(encoding="utf-8")
+    toolbar = html.index('id="toolbar"')
+    chip = html.index('id="filterChip"')
+    assert html.index('id="cleanBtn"') < chip < html.index('class="spacer"', toolbar)
+
+
+def test_scope_comes_first_in_the_toolbar(fixtures, build):
+    out, _ = build(fixtures / "Shop")
+    html = out.read_text(encoding="utf-8")
+    scope = html.index('id="scopeBox"')
+    assert scope < html.index('id="types"') and scope < html.index('id="mdTypes"')
+    assert scope < html.index('id="wsTypes"')
+
+
+def test_cleanup_controls_are_in_the_page(fixtures, build):
+    out, _ = build(fixtures / "Shop")
+    html = out.read_text(encoding="utf-8")
+    assert 'id="cleanBtn"' in html and 'id="cleanBar"' in html and 'id="cleanPop"' in html
+    assert "var CAN_DOWNLOAD = true" in html
+
+
+def test_readme_documents_filter_not_include():
+    text = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    assert "--filter" in text and "--include" not in text

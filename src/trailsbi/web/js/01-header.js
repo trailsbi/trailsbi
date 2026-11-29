@@ -51,7 +51,9 @@ function switchTab(name) {
   var onRules = name === "health" || name === "ai";
   var ws = !!D.meta.workspace;
   var onWs = name === "ws";
-  $("toolbar").hidden = !(onGraph || onModel || onWs || (onRules && !!state.issueEntity) || (ws && (onRules || onRep)));
+  var canClean = onRep && typeof cleanAvailable === "function" && cleanAvailable();
+  $("toolbar").hidden = !(onGraph || onModel || onWs || (onRules && !!state.issueEntity) || (ws && (onRules || onRep)) || canClean || !!D.meta.filter);
+  if (typeof syncCleanBtn === "function") syncCleanBtn(onRep);
   $("scopeBox").hidden = !(ws && (onGraph || onWs || onModel || onRules || onRep));
   $("wsTypes").hidden = !onWs;
   $("types").hidden = !onGraph;

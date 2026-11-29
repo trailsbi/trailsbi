@@ -45,6 +45,19 @@
   </dl>
   <div class="ab-foot"><a href="https://trailsbi.com" target="_blank" rel="noopener noreferrer">trailsbi.com</a><a href="https://github.com/trailsbi" target="_blank" rel="noopener noreferrer">github.com/trailsbi</a><span>&copy; 2026 TrailsBI</span></div>
 </dialog>
+<dialog id="filterPop" aria-labelledby="filterTitle">
+  <div class="fp-head"><h2 id="filterTitle">Filter</h2><button class="ab-x" id="filterClose" aria-label="Close">&times;</button></div>
+  <div id="filterBody"></div>
+</dialog>
+
+<dialog id="cleanPop" aria-labelledby="cleanPopTitle">
+  <div class="fp-head"><h2 id="cleanPopTitle">Reports, pages and visuals</h2><button class="ab-x" id="cleanPopClose" aria-label="Close">&times;</button></div>
+  <div class="cp-top">
+    <div class="pop-find"><span id="cleanFindIc"></span><input id="cleanFind" type="text" placeholder="Find a report, page or visual" aria-label="Find a report, page or visual" autocomplete="off" spellcheck="false"></div>
+    <span class="muted" id="cleanPopCount"></span>
+  </div>
+  <div class="ctree" id="cleanTree"></div>
+</dialog>
 
 <div class="shell">
 <nav class="rail" aria-label="Views">
@@ -57,13 +70,15 @@
 </nav>
 <div class="views">
   <div class="toolbar" id="toolbar">
-    <div class="types" id="types" role="group" aria-label="Show types"></div>
-    <div class="types" id="mdTypes" role="group" aria-label="Show object kinds" hidden></div>
-    <div class="types" id="wsTypes" role="group" aria-label="Show item kinds" hidden></div>
     <div class="menu scope" id="scopeBox" hidden>
       <button class="tbtn" id="scopeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="scopePop"></button>
       <div class="pop scope-pop" id="scopePop" role="dialog" aria-label="Choose semantic models and reports" hidden></div>
     </div>
+    <div class="types" id="types" role="group" aria-label="Show types"></div>
+    <div class="types" id="mdTypes" role="group" aria-label="Show object kinds" hidden></div>
+    <div class="types" id="wsTypes" role="group" aria-label="Show item kinds" hidden></div>
+    <button class="tbtn" id="cleanBtn" aria-pressed="false" aria-controls="cleanBar" title="Mark the reports, pages and visuals to leave out of the analysis, and save them as a filter file" hidden></button>
+    <button id="filterChip" class="filter-chip" aria-haspopup="dialog" hidden></button>
     <span class="spacer"></span>
     <div class="menu" id="viewBox">
       <button class="tbtn" id="viewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="viewPop"></button>
@@ -159,7 +174,22 @@
     </aside>
   </div>
 </section>
-<section class="tab" id="tab-report"><div class="doc"><div id="reportDoc"></div></div></section>
+<section class="tab" id="tab-report"><div class="doc">
+  <div class="cbar" id="cleanBar" role="region" aria-label="Cleanup" hidden>
+    <div class="seg" role="group" aria-label="What a mark does">
+      <button id="cleanModeEx" aria-pressed="true">Leave out marked</button>
+      <button id="cleanModeIn" aria-pressed="false">Keep only marked</button>
+    </div>
+    <span class="cb-count" id="cleanCount" aria-live="polite"></span>
+    <span class="spacer"></span>
+    <button class="tbtn" id="cleanList" aria-haspopup="dialog">List View</button>
+    <button class="tbtn" id="cleanClear">Clear Marks</button>
+    <button class="tbtn primary" id="cleanSave">Save Filters</button>
+    <button class="tbtn" id="cleanDone">Close Cleanup View</button>
+  </div>
+  <div class="cb-saved" id="cleanSaved" role="status" hidden></div>
+  <div id="reportDoc"></div>
+</div></section>
 <section class="tab" id="tab-model"><div class="split">
   <div class="canvas-wrap">
     <div class="doc" id="modelScroll"><div id="modelDoc"></div><div id="mdDiagram" hidden></div></div>

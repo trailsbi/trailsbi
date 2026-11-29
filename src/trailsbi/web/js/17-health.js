@@ -30,17 +30,41 @@ var HKIND_ICON = {relationship: "relationship", model: "ws_model", role: "key", 
                   tablePermission: "filter", perspective: "ui_eye", dataSource: "db", calculationItem: "calcitem",
                   hierarchy: "v_tree", table: "table", column: "column", measure: "measure"};
 state.hSev = new Set();
+/* The Model view's outline row for a node id: its type, hidden flag and DAX or M. */
+var OUTLINE_BY_ID = null;
+function outlineFor(id) {
+  if (!OUTLINE_BY_ID) {
+    OUTLINE_BY_ID = new Map();
+    (D.meta.models || []).forEach(function (m) {
+      (m.outline || []).forEach(function (o) { if (o.id && !OUTLINE_BY_ID.has(o.id)) OUTLINE_BY_ID.set(o.id, o); });
+    });
+  }
+  return id ? OUTLINE_BY_ID.get(id) || null : null;
+}
+/* A finding's item: name, its table, chips for the note, and on the right the
+   same DAX or M and Lineage buttons as the Model view. */
 function healthCard(it) {
-  var note = it.note || "";
-  var own = !it.kind || it.kind === "table" || it.kind === "column" || it.kind === "measure" || it.kind === "calculationItem";
-  if (it.id && byId.has(it.id) && own) return panelCard(it.id, note);
-  var sub = [it.kind === "tablePermission" ? "table permission on " + it.table : it.table, note].filter(Boolean).join(" · ");
-  var linked = it.id && byId.has(it.id);
-  return h(linked ? "a" : "div", {"class": "card fcard", style: "--c:var(--page)", "data-go": linked ? it.id : null,
-                                  title: it.label + (sub ? " · " + sub : "")}, [
-    h("span", {"class": "bar"}), icon(HKIND_ICON[it.kind] || "v_generic", 16),
-    h("span", {"class": "fname"}, it.label), sub ? h("small", null, sub) : null
+  var n = it.id ? byId.get(it.id) : null, o = outlineFor(it.id);
+  var table = it.kind === "tablePermission" ? "table permission on " + it.table : (it.table || (n && n.table) || "");
+  var chips = (it.note || "").split(" · ").map(function (s) { return s.trim(); }).filter(Boolean);
+  if (o && /^calculated/.test(o.t || "") && !chips.some(function (c) { return /calculated/.test(c); })) chips.push("calculated");
+  var hidden = !!((n && n.hidden) || (o && o.h));
+  var label = (n && n.label) || it.label;
+  var card = h("div", {"class": "card fcard hrow" + (n ? " " + typeCls(n) : ""), style: n ? null : "--c:var(--page)",
+                       title: [label, table].concat(chips).filter(Boolean).join(" · ")}, [
+    h("span", {"class": "bar"}),
+    n ? icon(iconName(n), 16, typeCls(n)) : icon(HKIND_ICON[it.kind] || "v_generic", 16),
+    h("span", {"class": "fname" + (hidden ? " hid" : "")}, label),
+    table ? h("span", {"class": "htbl"}, table) : null,
+    chips.map(function (c) { return h("span", {"class": c.length > 40 ? "hnote" : "hchip"}, c); }),
+    h("span", {"class": "macts"}, [
+      o && o.x ? h("button", {"class": "mcodebtn", type: "button", title: "Show the " + o.l + " expression"}, o.l) : null,
+      n ? h("button", {"class": "mlin", type: "button", "data-go-id": it.id, title: "Show in lineage",
+                       "aria-label": "Show " + label + " in the lineage map"}, icon("nav_lineage", 14)) : null
+    ])
   ]);
+  if (!(o && o.x)) return card;
+  return [card, codeBlock(o.x, o.l === "DAX" ? "dax" : "m", {"class": "mcode", hidden: true})];
 }
 function healthRule(r) {
   var sev = HSEV[r.severity], n = r.items.length, LIMIT = 100;
@@ -171,6 +195,14 @@ function buildAI() {
       "measures the reports add were checked. Scan the model's project too for a structural readiness score."), $("aiDoc").firstChild);
 }
 function ruleViewClick(sevSet, rebuild) { return function (e) {
+  var lin = e.target.closest && e.target.closest(".hrow .mlin");
+  if (lin) { go(lin.getAttribute("data-go-id")); return; }
+  var cb = e.target.closest && e.target.closest(".hrow .mcodebtn");
+  if (cb) {
+    var pre = cb.closest(".hrow").nextElementSibling;
+    if (pre && pre.classList.contains("mcode")) { pre.hidden = !pre.hidden; cb.classList.toggle("on", !pre.hidden); }
+    return;
+  }
   if (e.target.closest && e.target.closest(".hclear")) {
     state.issueEntity = null;
     buildHealth();

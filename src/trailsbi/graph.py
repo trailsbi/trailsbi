@@ -11,7 +11,7 @@ from .bpa import bpa_evaluate
 from .dax import dax_refs
 from .icons import visual_icon
 from .powerquery import analyze_m
-from .report import pretty_visual
+from .report import pretty_visual, visual_labels
 from .utils import is_auto_table, warn
 
 SEP = "\u241f"
@@ -651,7 +651,7 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             fid = field_node(kind, ent, prop)
             G.edge(fid, pid, "Page filter")
             prow["filters"].append(fid)
-        counter = defaultdict(int)
+        names = visual_labels(page)
         for v in sorted(page["visuals"], key=lambda v: (v["y"], v["x"])):
             box = {
                 "x": round(v["x"], 1),
@@ -665,12 +665,11 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             }
             if not v["fields"]:
                 prow["other"] += 1
-                box.update({"id": None, "label": v["title"] or box["type"]})
+                box.update({"id": None, "label": v.get("label") or names[v["id"]]})
                 prow["layout"].append(box)
                 continue
             vtype = pretty_visual(v["type"])
-            counter[vtype] += 1
-            label = v["title"] or f"{vtype} {counter[vtype]}"
+            label = v.get("label") or names[v["id"]]  # a filtered page keeps its full-page names
             vid = f"v:{rkey}{SEP}{page['id']}{SEP}{v['id']}"
             fields = []
             for kind, ent, prop, role in sorted(v["fields"], key=str):

@@ -5,7 +5,7 @@ A workspace is a folder with several reports and semantic models (see project.py
 This module holds what only a workspace needs:
 
 * display names that stay unique when two items share a folder name;
-* --model / --report / --with-reports / --include, and --list;
+* --model / --report / --with-reports / the --filter file's "scope", and --list;
 * the scope the page opens on (a large workspace opens on its busiest model);
 * the item overview: data sources -> semantic models -> reports, including
   models that read other models (composite models) and published models the
@@ -17,10 +17,10 @@ from __future__ import annotations
 
 import fnmatch
 from collections import defaultdict
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 
 from .project import ITEM_SUFFIX, display_name, space_key
-from .utils import read_json, warn
+from .utils import warn
 
 SCOPE_LIMIT = 1500  # above this many items the page opens on one model, not the whole folder
 
@@ -98,28 +98,23 @@ def select(
     rlabels: dict,
     models=None,
     reports=None,
-    include=None,
     with_reports=False,
     workspaces=None,
+    scope=None,
 ):
     """Narrows the workspace to the models and reports asked for, in place.
 
     Returns True when a selection was given. A report whose model is left out is still built,
-    with the fields it uses shown as that model's.
+    with the fields it uses shown as that model's. `scope` is the --filter file's "scope" object;
+    its lists are added to the flags' lists.
     """
     models = sel_names(models)
     reports = sel_names(reports)
     spaces = sel_names(workspaces)
-    if include:
-        inc = read_json(Path(include)) if Path(include).is_file() else None
-        if not isinstance(inc, dict):
-            raise SelectionError(
-                f"Could not read the selection file {include}. It must be a JSON object with "
-                '"models" and "reports" lists, as the Scope menu saves it.'
-            )
-        models += [str(x) for x in (inc.get("models") or [])]
-        reports += [str(x) for x in (inc.get("reports") or [])]
-        spaces += [str(x) for x in (inc.get("workspaces") or [])]
+    if scope:
+        models += list(scope.get("models") or [])
+        reports += list(scope.get("reports") or [])
+        spaces += list(scope.get("workspaces") or [])
     if not models and not reports and not spaces:
         return False
     names = [sp[0] for sp in getattr(ws, "spaces", [])]
@@ -191,7 +186,7 @@ def list_lines(ws, mlabels: dict, rlabels: dict) -> list:
     out.append(
         "\n  Build a subset with --model NAME, --report NAME, --with-reports"
         + (", --workspace NAME" if spaces != [""] else "")
-        + " or --include FILE.\n"
+        + ' or a --filter FILE with a "scope".\n'
         "  Names may be the display name or the path shown in [ ], and may use * wildcards."
     )
     return out

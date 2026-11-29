@@ -16,6 +16,7 @@ from pathlib import Path
 from .ai_readiness import ai_readiness
 from .brand import PRODUCT, VERSION
 from .embed import EmbedError, adopt, embed
+from .filterfile import FilterError, apply_filter, read_filter
 from .graph import build_graph, downstream_counts
 from .health import health
 from .model import Model, load_model_dir, model_diagram
@@ -97,10 +98,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--with-reports", action="store_true", help="also build every report on the chosen semantic models"
     )
     sel.add_argument(
-        "--include",
+        "--filter",
         metavar="FILE",
-        help='a JSON file naming what to build, {"models": [...], "reports": [...]}: '
-        "the same file the page's Scope menu saves",
+        help='a JSON file with "scope" (which semantic models and reports to build, as the Scope menu '
+        'saves it) and "filter" (reports, pages and visuals to include or exclude, as Cleanup saves it)',
     )
     sel.add_argument(
         "--list", action="store_true", help="list the semantic models and reports in the folder, then stop"
@@ -233,7 +234,7 @@ def run(
     embed_data=False,
     models=None,
     reports=None,
-    include=None,
+    filter_file=None,
     with_reports=False,
     list_only=False,
     workspaces=None,
@@ -244,9 +245,16 @@ def run(
     With `embed_data`, also writes the page data into the project's semantic model and adds the
     TrailsBI page and visual to the report (when the report can take them; otherwise says why).
     The HTML page itself is then written only when `output` or `open_page` asks for it.
+    `filter_file` is a --filter file: its "scope" chooses like `models` and `reports`, and its
+    "filter" leaves reports, pages and visuals out of the analysis.
     """
     WARNINGS.clear()
     started = _dt.datetime.now()
+    try:
+        spec = read_filter(filter_file) if filter_file else None
+    except FilterError as exc:
+        raise ProjectError(str(exc)) from exc
+    scope = spec.scope if spec else None
     project = resolve(project_path)
     workspace = isinstance(project, Workspace)
     chosen = False
@@ -260,10 +268,10 @@ def run(
             print("\n".join(list_lines(project, mlabels, rlabels)))
             return None
         try:
-            chosen = select(project, mlabels, rlabels, models, reports, include, with_reports, workspaces)
+            chosen = select(project, mlabels, rlabels, models, reports, with_reports, workspaces, scope)
         except SelectionError as exc:
             raise ProjectError(str(exc)) from exc
-    elif list_only or models or reports or include:
+    elif list_only or models or reports:
         if list_only:
             print(f"{project.name} is one project:")
             if project.model_dir:
@@ -271,7 +279,9 @@ def run(
             if project.report_dir:
                 print(f"  Report:         {project.label(project.report_dir)[0]}")
             return None
-        warn("--model, --report and --include choose within a workspace folder; this is one project.")
+        warn("--model and --report choose within a workspace folder; this is one project.")
+    if not workspace and scope and any(scope.values()):
+        warn('The filter\'s "scope" chooses within a workspace folder; this is one project.')
     if split and not workspace:
         warn("--split makes one page per semantic model in a workspace folder; this is one project.")
         split = False
@@ -291,7 +301,7 @@ def run(
             no_page = str(exc)
         adopt(project.model_dir)  # an unmarked TrailsBI table from the preview: leave it out from now on
     if split:
-        return _split(project, chosen, started, output, open_page)
+        return _split(project, chosen, started, output, open_page, spec)
     return _build(
         project,
         workspace,
@@ -302,6 +312,7 @@ def run(
         embed_data,
         no_page,
         title=_page_name(project, chosen, output, embed_data),
+        spec=spec,
     )
 
 
@@ -331,7 +342,25 @@ def _groups(ws: Workspace) -> list:
     return out
 
 
-def _split(project: Workspace, chosen, started, output, open_page) -> Path:
+def _check_filter(project: Workspace, spec) -> None:
+    """Before --split filters each page apart: warns once for rules that match nothing in the
+    whole run, and stops when an include filter keeps nothing."""
+    reports = []
+    for report_dir, _model, _published in project.reports:
+        label, rel = project.label(report_dir)
+        try:
+            report = load_report_dir(report_dir)
+        except Exception:  # _build says why when it reads it again
+            continue
+        if report:
+            reports.append({**report, "key": rel, "name": label, "rel": rel})
+    try:
+        apply_filter(spec, reports)
+    except FilterError as exc:
+        raise ProjectError(str(exc)) from exc
+
+
+def _split(project: Workspace, chosen, started, output, open_page, spec=None) -> Path:
     """Writes one page per semantic model and its reports, into one folder; returns the folder."""
     if output and Path(output).suffix.lower() in (".html", ".htm"):
         raise ProjectError("With --split, -o is the folder to write the pages into, not an .html file.")
@@ -346,6 +375,8 @@ def _split(project: Workspace, chosen, started, output, open_page) -> Path:
     )
     for note in project.notes:
         warn(note)
+    if spec and spec.mode:
+        _check_filter(project, spec)
     used = set()
     for name, ms, rs in groups:
         dirs = ms + [r[0] for r in rs]
@@ -359,11 +390,40 @@ def _split(project: Workspace, chosen, started, output, open_page) -> Path:
         used.add(stem.lower())
         print("\n" + "-" * 60)
         several = len(ms) + len(rs) > 2 or len(rs) > 1  # else an ordinary one-report page
-        _build(sub, several, chosen, started, folder / f"{stem}.html", False, False, None, scope_all=True)
+        _build(
+            sub,
+            several,
+            chosen,
+            started,
+            folder / f"{stem}.html",
+            False,
+            False,
+            None,
+            scope_all=True,
+            spec=spec,
+            part=True,
+        )
     print(f"\nWrote {len(groups)} pages to {folder}")
     if open_page:
         webbrowser.open(folder.resolve().as_uri())
     return folder
+
+
+def _print_filter(summary: dict) -> None:
+    rules = _plural(len(summary["rules"]), ("rule", "rules"))
+    how = "keeping only" if summary["mode"] == "include" else "leaving out"
+    pages = [p for r in summary["out"] for p in r["pages"]]
+    print(f"  Filter: {how} {rules} from {summary['file']}")
+    print(
+        "  Left out: "
+        + ", ".join(
+            [
+                _plural(sum(r["whole"] for r in summary["out"]), _COUNT_WORDS["report"]),
+                _plural(sum(p["whole"] for p in pages), _COUNT_WORDS["page"]),
+                _plural(sum(len(p["visuals"]) for p in pages), _COUNT_WORDS["visual"]),
+            ]
+        )
+    )
 
 
 def _safe_name(name: str) -> str:
@@ -372,11 +432,24 @@ def _safe_name(name: str) -> str:
 
 
 def _build(
-    project, workspace, chosen, started, output, open_page, embed_data, no_page, scope_all=False, title=None
+    project,
+    workspace,
+    chosen,
+    started,
+    output,
+    open_page,
+    embed_data,
+    no_page,
+    scope_all=False,
+    title=None,
+    spec=None,
+    part=False,
 ) -> Path | None:
     """Reads the chosen reports and models and writes the page (or, with embed_data, the table).
 
     `title` is the name the page shows and the default file name uses (the project's otherwise).
+    `spec` is the --filter file; `part` says this page is one of the pages --split writes, which
+    have been checked together (see _check_filter), so rules that match nothing here don't warn.
     """
     name = title or project.name
     WARNINGS.clear()
@@ -391,6 +464,15 @@ def _build(
     else:
         print(f"Scanning: {project.name}")
     models, reports = _load(project)
+    summary = None
+    if spec and spec.mode:
+        try:
+            reports, summary = apply_filter(spec, reports, quiet=part)
+        except FilterError as exc:
+            raise ProjectError(str(exc)) from exc
+        if part:
+            summary["part"] = True
+        _print_filter(summary)
 
     graph, pages = build_graph(models, reports)
     downstream_counts(graph)
@@ -436,6 +518,8 @@ def _build(
             for r in reports
         ],
     }
+    if summary:
+        meta["filter"] = summary
     extra = None
     if workspace:
         meta["scope"] = default_scope(graph, models, reports, chosen or scope_all)
@@ -505,7 +589,7 @@ def main(argv=None) -> int:
             args.embed,
             models=args.model,
             reports=args.report,
-            include=args.include,
+            filter_file=args.filter,
             with_reports=args.with_reports,
             workspaces=args.workspace,
             split=args.split,

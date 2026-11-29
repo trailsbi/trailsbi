@@ -131,6 +131,9 @@ function toast(msg) {
     setTimeout(function () { el.hidden = true; }, 300);
   }, 6000);
 }
+/* Whether the page can hand the viewer a file. Inside the Power BI visual it can't: the
+   visual's import sets this to false, which hides Cleanup (its point is saving a file). */
+var CAN_DOWNLOAD = true;
 function dxDownload(name, blob) {
   var url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = url; a.download = name; a.style.display = "none";

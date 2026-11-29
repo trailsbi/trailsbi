@@ -2,15 +2,13 @@
 
 All notable changes to Trails for Power BI.
 
-## Unreleased
+## 1.7.0 - 2026-11-29
 
-- **The page is named after what you built.** With `-o`, the file name is also the name in the browser tab, the loading screen and the page header, not just the file's. When `--model` (or `--include`) picks one semantic model in a workspace, the page and its default file name use that model's name instead of the workspace's. `--split` pages already did this. With `--embed`, the page keeps the project's name so that it matches the TrailsBI visual.
-
-AI Readiness now follows Microsoft's current Copilot guidance.
+- **Cleanup mode and `--filter`.** In the Reports view, **Cleanup** marks reports, pages and visuals to leave out (or the only ones to keep) and saves them as a filter file. `trailsbi ... --filter FILE` then leaves those items out of Lineage, Model, Reports, Health and AI Readiness, so columns and measures that only not-required pages used show as unused.
+- **The page is named after what you built.** With `-o`, the file name is also the name in the browser tab, the loading screen and the page header.
 
 - **Structural readiness.** The score is now called structural readiness. A note on the page explains that it checks how the model and its Prep data for AI files are set up, not whether Copilot answers correctly, and that Approved for Copilot is set in the service.
-- **Descriptions aren't scored.** Copilot uses descriptions for DAX queries and search, not to answer questions about the semantic model. Description findings are still listed, but they no longer count toward the score.
-- **Microsoft's order.** The categories are now Foundation, Naming, AI data schema, Verified answers, AI instructions and Descriptions. "Prep data for AI" and "What AI can see" are gone. No verified answers is now a warning.
+
 - **AI data schema.** Objects set to Hidden in `Copilot/schema.json` count as hidden from Copilot, so the naming, key, sort-helper, unused and entity-count checks skip them. No AI data schema also fires when `schema.json` hides nothing.
 - New checks:
   - **Close to Copilot's 1,000-entity limit:** more than 800 visible tables and columns.

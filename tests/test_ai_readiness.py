@@ -183,7 +183,7 @@ def test_plain_descriptions_are_not_dax(build, fixtures):
 def test_page_uses_the_same_categories_and_says_what_the_score_is():
     from pathlib import Path
 
-    js = (Path(__file__).resolve().parents[1] / "src" / "trailsbi" / "web" / "js" / "12-health.js").read_text(
+    js = (Path(__file__).resolve().parents[1] / "src" / "trailsbi" / "web" / "js" / "17-health.js").read_text(
         encoding="utf-8"
     )
     m = re.search(r"var AICATS = (\[.*?\]);", js)
