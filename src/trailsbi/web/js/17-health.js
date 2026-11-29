@@ -20,7 +20,8 @@ var KIND_WORD = {table: "table", column: "column", measure: "measure", partition
                  expression: "query", tablePermission: "table permission", model: "semantic model"};
 function entityWhere(e) {
   var word = KIND_WORD[e.kind] || e.kind || "";
-  if (e.kind === "column" && /calculated/.test(e.kind)) word = "calculated column";
+  var n = e.id ? byId.get(e.id) : null;
+  if (e.kind === "column" && n && n.sub === "calculated") word = "calculated column";
   return word + (e.table ? " in table " + e.table : "");
 }
 state.issueEntity = null;                               // {id, label} when filtered from the Model view

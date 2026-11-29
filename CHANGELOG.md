@@ -2,6 +2,10 @@
 
 All notable changes to Trails for Power BI.
 
+## Unreleased
+
+- Fixed: opening a calculated column's findings from the Model view now says "calculated column in table …" in Health, not "column".
+
 ## 1.7.1 - 2026-11-29
 
 - `--embed` adds the TrailsBI visual 1.4.0: the **Filter** chip for tables written with `--filter`, the new Health and AI Readiness cards

@@ -74,6 +74,20 @@ async function check(browser, file) {
     }
     await page.click("#cleanDone");
   });
+  await step("a calculated column's findings say so", async () => {
+    await page.click('.rail button[data-tab="model"]');
+    const found = await page.evaluate(() => {
+      const row = Array.from(document.querySelectorAll("#modelDoc .mrow")).find((r) =>
+        /^calculated column/.test((r.querySelector(".mt") || {}).textContent || "") && r.querySelector('.mhealth[data-issue="health"]'));
+      if (!row) return false;
+      row.querySelector('.mhealth[data-issue="health"]').click();
+      return true;
+    });
+    if (!found) return;                      // this page has no calculated column with findings
+    const text = await page.innerText("#filterBar");
+    if (!/calculated column in table/.test(text)) throw new Error(`the filter bar reads "${text.replace(/\s+/g, " ")}"`);
+    await page.click("#filterBar .hclear");
+  });
   await step("health row actions", async () => {
     await page.click('.rail button[data-tab="health"]');
     const problem = await page.evaluate(() => {
