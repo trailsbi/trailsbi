@@ -3,6 +3,7 @@
 
 import io
 import json
+import re
 import shutil
 import zipfile
 
@@ -152,6 +153,17 @@ def test_bundled_visual_is_a_pbiviz():
         names = z.namelist()
     assert "package.json" in names and f"resources/{GUID}.pbiviz.json" in names
     assert len(GUID) <= 20  # Desktop puts it twice in a path that Windows caps at 256 characters
+
+
+def test_bundled_visual_has_the_filter_chip_and_no_cleanup():
+    """--filter needs a visual that shows the Filter chip; Cleanup saves a file, which a visual cannot."""
+    with zipfile.ZipFile(io.BytesIO(bundled_visual().read_bytes())) as z:
+        js = json.loads(z.read(f"resources/{GUID}.pbiviz.json"))["content"]["js"]
+    assert "filterChip" in js
+    # The visual is minified: `var CAN_DOWNLOAD = false;` becomes `var Ia=!1;`, right before the
+    # page's download function (the one that makes an object URL).
+    switch = r"var \w+=!{};function \w+\(\w+,\w+\)\{{var \w+=URL\.createObjectURL"
+    assert re.search(switch.format(1), js) and not re.search(switch.format(0), js)
 
 
 def test_a_page_from_1_2_1_loses_its_part_field(fixtures, tmp_path):

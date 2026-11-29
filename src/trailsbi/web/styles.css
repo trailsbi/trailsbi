@@ -721,7 +721,6 @@ a.fcard[data-item],a.fcard[data-item]:hover{text-decoration:none}
 .fp-note{margin:0;color:var(--muted);border-left:3px solid var(--brand-line);padding:4px 10px}
 .rep-filter{display:flex;align-items:center;gap:6px;margin:0;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--brand-ink);background:var(--brand-soft)}
 .rep.collapsed .rep-filter{display:none}
-@media (max-width:760px){.filter-chip span{display:none}}
 
 /* ---------- cleanup mode ---------- */
 .toolbar .tbtn.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink);font-weight:600}

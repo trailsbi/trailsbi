@@ -52,6 +52,13 @@ async function check(browser, file) {
       await page.click("#filterPop details summary").catch(() => {});
       await page.keyboard.press("Escape");
     });
+    await step("filter chip keeps its label when narrow", async () => {
+      await page.setViewportSize({ width: 700, height: 420 });
+      await page.click('.rail button[data-tab="graph"]');
+      const text = (await page.innerText("#filterChip")).trim();
+      await page.setViewportSize({ width: 1600, height: 1000 });
+      if (!/^Filter/.test(text)) throw new Error(`the chip reads "${text}" at 700px`);
+    });
   }
   await step("cleanup", async () => {
     await page.click('.rail button[data-tab="report"]');

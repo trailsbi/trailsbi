@@ -160,7 +160,7 @@ The page then has a **Filter** chip in its toolbar. It opens a summary: what was
 
 ### Embed it in Power BI
 
-The [TrailsBI visual](https://github.com/trailsbi/trailsbi-visual) (preview) shows the same five views inside a Power BI report. It reads them from a hidden `TrailsBI` table that `--embed` writes into the semantic model.
+The [TrailsBI visual](https://github.com/trailsbi/trailsbi-visual), also on [Microsoft Marketplace (AppSource)](https://marketplace.microsoft.com/en-us/product/trailsbi.trailsbi), shows the same views inside a Power BI report. It reads them from a hidden `TrailsBI` table that `--embed` writes into the semantic model.
 
 1. Close the project in Power BI Desktop, then run:
    `trailsbi "D:\Reports\Sales" --embed`
@@ -169,8 +169,7 @@ The [TrailsBI visual](https://github.com/trailsbi/trailsbi-visual) (preview) sho
 It also adds a **TrailsBI** page to the report, hidden in view mode, with the visual on it and its fields already set. The visual is saved inside the report, so there is nothing to import.
 
 The page needs a report saved in the PBIR format (Power BI Desktop's default for projects since 2025). For an older report, `--embed` writes the table and says so; add the visual yourself:
-download `TrailsBI.pbiviz` from the visual's
-[latest release](https://github.com/trailsbi/trailsbi-visual/releases/latest), import it (Visualizations pane: **...** > **Import a visual from a file**) and add it to a page. In the Data pane, right-click and turn on **View hidden**, then drag **TrailsBI > Chunk** onto the visual.
+in the Visualizations pane choose **...** > **Get more visuals** and add **TrailsBI** from AppSource, or download `TrailsBI.pbiviz` from the visual's [latest release](https://github.com/trailsbi/trailsbi-visual/releases/latest) and import it (**...** > **Import a visual from a file**). Add it to a page. In the Data pane, right-click and turn on **View hidden**, then drag **TrailsBI > Chunk** onto the visual.
 
 Run `--embed` again whenever the model or report changes, then refresh. It replaces the table (even if you renamed it) and never adds a second one. It keeps the TrailsBI page as you left it and brings the visual in the report up to date. TrailsBI leaves its own table, page and visual out of the analysis.
 

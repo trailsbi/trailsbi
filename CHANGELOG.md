@@ -2,6 +2,10 @@
 
 All notable changes to Trails for Power BI.
 
+## 1.7.1 - 2026-11-29
+
+- `--embed` adds the TrailsBI visual 1.4.0: the **Filter** chip for tables written with `--filter`, the new Health and AI Readiness cards
+
 ## 1.7.0 - 2026-11-29
 
 - **Cleanup mode and `--filter`.** In the Reports view, **Cleanup** marks reports, pages and visuals to leave out (or the only ones to keep) and saves them as a filter file. `trailsbi ... --filter FILE` then leaves those items out of Lineage, Model, Reports, Health and AI Readiness, so columns and measures that only not-required pages used show as unused.
