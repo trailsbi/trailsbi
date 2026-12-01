@@ -4,7 +4,11 @@ All notable changes to Trails for Power BI.
 
 ## Unreleased
 
-- Fixed: opening a calculated column's findings from the Model view now says "calculated column in table …" in Health, not "column".
+- **Diff** `trailsbi diff OLD NEW` compares two versions of a project, as folders or saved runs, and shows what changed, what breaks and why, what may show different numbers, what was already broken, and what it does to Health and readiness.
+
+- **Scan** `trailsbi scan PROJECT` looks through a project or workspace for passwords, keys and tokens, rows typed into queries, values picked in filters, and merge conflicts, and writes a report as a page, Markdown (`--md`) or JSON (`--json`).
+
+- **Runs** Every trailbi run saves a snapshot on your machine in your user profile, so you can compare with it later. `--run NAME` names a run, and `trailsbi runs` lists them. `--no-save` skips one run and `TRAILSBI_HISTORY=off` turns it off.
 
 ## 1.7.1 - 2026-11-29
 
@@ -12,20 +16,9 @@ All notable changes to Trails for Power BI.
 
 ## 1.7.0 - 2026-11-29
 
-- **Cleanup mode and `--filter`.** In the Reports view, **Cleanup** marks reports, pages and visuals to leave out (or the only ones to keep) and saves them as a filter file. `trailsbi ... --filter FILE` then leaves those items out of Lineage, Model, Reports, Health and AI Readiness, so columns and measures that only not-required pages used show as unused.
-- **The page is named after what you built.** With `-o`, the file name is also the name in the browser tab, the loading screen and the page header.
+- **Cleanup mode and `--filter`** In the Reports view, **Cleanup** marks reports, pages and visuals to leave out (or the only ones to keep) and saves them as a filter file. `trailsbi ... --filter FILE` then leaves those items out of Lineage, Model, Reports, Health and AI Readiness, so columns and measures that only not-required pages used show as unused.
 
-- **Structural readiness.** The score is now called structural readiness. A note on the page explains that it checks how the model and its Prep data for AI files are set up, not whether Copilot answers correctly, and that Approved for Copilot is set in the service.
-
-- **AI data schema.** Objects set to Hidden in `Copilot/schema.json` count as hidden from Copilot, so the naming, key, sort-helper, unused and entity-count checks skip them. No AI data schema also fires when `schema.json` hides nothing.
-- New checks:
-  - **Close to Copilot's 1,000-entity limit:** more than 800 visible tables and columns.
-  - **Copilot indexing is turned off:** `indexingEnabled: false` in `Copilot/settings.json`.
-  - **Descriptions that repeat the DAX.**
-  - **Same description on several objects:** three or more.
-- **Calculation group column doesn't list its items** (`AI_CALC_ITEMS_NOT_LISTED`) replaces `AI_CALC_GROUP_NO_DESCRIPTION`. Copilot doesn't get calculation items, so the group column's description must name them within its first 200 characters. The finding lists the items it misses.
-- The Q&A check explains that Copilot indexes values only while Q&A is on, and that Microsoft retires the Q&A experiences in February 2027.
-- Fixed: a `VerifiedAnswers/version.json` with no answers no longer counts as a verified answer, and an empty `prompts` list in `examplePrompts.json` no longer counts as an example prompt.
+- **Structural readiness** The score is now called structural readiness. A note on the page explains that it checks how the model and its Prep data for AI files are set up, not whether Copilot answers correctly, and that Approved for Copilot is set in the service.
 
 ## 1.6.0 - 2026-11-13
 
@@ -44,20 +37,20 @@ All notable changes to Trails for Power BI.
 
 ## 1.5.0 - 2026-11-11
 
-- **Workspace lineage.** Point TrailsBI at a folder with several reports and semantic models, such as the Git folder a Power BI or Fabric workspace syncs to, and it builds one report for all of them.
+- **Workspace lineage** Point TrailsBI at a folder with several reports and semantic models, such as the Git folder a Power BI or Fabric workspace syncs to, and it builds one report for all of them.
 - **Scope** in the toolbar picks the semantic models and reports that the lineage, the model, the report pages and the findings show.
 - Build part of a folder with `--model`, `--report`, `--with-reports` or `--include`; names may be display names or paths and may use wildcards. `--list` shows what the folder holds.
 
 ## 1.4.0 - 2026-11-09
 
-- **Graph view.** Lineage has a new **Map | Graph** switch. Graph shows the same items and links as a circular graph.
+- **Graph view** Lineage has a new **Map | Graph** switch. Graph shows the same items and links as a circular graph.
   - Uses the map's type filters, view options, search and selection, and the details pane; an item selected in one view stays selected in the other.
-- **Report measures.** A report connected live to a semantic model can add measures of its own. TrailsBI now shows them in the lineage as **report measures**, apart from the model's measures.
+- **Report measures** A report connected live to a semantic model can add measures of its own. TrailsBI now shows them in the lineage as **report measures**, apart from the model's measures.
 
 
 ## 1.3.0 - 2026-11-07
 
-- **Function help in code.** Point at a DAX or Power Query function in any code block to see its syntax and what it does, with a link to its page on Microsoft Learn. 
+- **Function help in code** Point at a DAX or Power Query function in any code block to see its syntax and what it does, with a link to its page on Microsoft Learn. 
 - **Dark theme.** The page follows the system's light or dark setting. The new button in the header switches between them, and the page remembers your choice.
 
 
@@ -73,12 +66,7 @@ All notable changes to Trails for Power BI.
 
 ## 1.2.0 - 2026-10-24
 
-- `--embed` now also adds a **TrailsBI** page to the report, hidden in view mode, with the
-  TrailsBI visual on it and its fields already set. The visual (0.9.2) ships with trailsbi and is
-  saved inside the report the way Power BI Desktop saves a visual imported from a file, so there
-  is nothing to import or drag. Running it again keeps the page as you left it and updates the
-  visual. PBIR reports only: for an older report, `--embed` writes the table and says why it
-  left the page out.
+- `--embed` now also adds a **TrailsBI** page to the report, hidden in view mode, with the TrailsBI visual on it and its fields already set.
 
 ## 1.1.2 - 2026-10-23
 
@@ -86,24 +74,17 @@ All notable changes to Trails for Power BI.
 
 ## 1.1.1 - 2026-10-23
 
-- `--embed`: the TrailsBI visual could fail with "Cannot read properties of undefined (reading
-  'push')" on larger models. Power BI trims trailing spaces when it loads text, and a part that
-  ended with a space inside a name lost it. Parts now never start or end with whitespace. Run
-  `--embed` again and refresh.
+- `--embed`: the TrailsBI visual could fail with "Cannot read properties of undefined (reading 'push')" on larger models. Power BI trims trailing spaces when it loads text, and a part that ended with a space inside a name lost it. Parts now never start or end with whitespace. Run `--embed` again and refresh.
 
 ## 1.1.0 - 2026-10-22
 
-- `--embed` writes the page data into the project's semantic model as a hidden `TrailsBI` table
-  (TMDL or model.bim), for the [TrailsBI visual](https://github.com/trailsbi/trailsbi-visual)
-  to show the report inside Power BI. Running it again replaces the table. Without `-o` or
-  `--open`, no HTML page is written.
+- `--embed` writes the page data into the project's semantic model as a hidden `TrailsBI` table (TMDL or model.bim), for the [TrailsBI visual](https://github.com/trailsbi/trailsbi-visual) to show the report inside Power BI. Running it again replaces the table. Without `-o` or `--open`, no HTML page is written.
 - The `TrailsBI` table and the TrailsBI visual are left out of the analysis.
 
 ## 1.0.1 - 2026-10-06
 
 - Install with uv as well as pip: `uv tool install trailsbi`
-- Help for Windows when pip installs the `trailsbi` command outside PATH (Microsoft Store or install
-  manager Python): add the Scripts folder to your user PATH once.
+- Help for Windows when pip installs the `trailsbi` command outside PATH (Microsoft Store or install manager Python): add the Scripts folder to your user PATH once.
   Guide at https://trailsbi.com/setup/
 
 ## 1.0.0 - 2026-10-04
@@ -111,24 +92,14 @@ All notable changes to Trails for Power BI.
 First public release.
 
 - One offline HTML page per Power BI project (PBIP), with five views:
-  - **Lineage**: column- and measure-level lineage from data sources through tables, columns and
-    measures to visuals and pages. Upstream draws in navy, downstream in teal; compact and
-    detailed cards; fit to screen
-  - **Model**: every table, column, measure and relationship with DAX and Power Query, and a
-    relationship diagram with automatic layout. Export as PNG or SVG, with names hidden if you like
-  - **Reports**: each page drawn as a canvas preview, with filters at page, report and visual
-    level, and the fields every visual uses by role. Show in lineage and Show in Model from any field
-  - **Health**: Microsoft's Best Practice Analyzer rules evaluated from the model files, plus
-    lineage checks such as unused columns and measures and report fields missing from the model
-  - **AI Readiness**: how well Copilot and data agents will understand the model, as a score
-    with the findings behind it
-- Reads TMDL and model.bim models, PBIR and legacy report.json reports, and reports
-  live-connected to a published semantic model
-- `trailsbi` with no argument builds the project in the current folder; `-o` takes a file or a
-  folder; `--open` opens the page when it is ready
+  - **Lineage**: column- and measure-level lineage from data sources through tables, columns and measures to visuals and pages. Upstream draws in navy, downstream in teal; compact and detailed cards; fit to screen
+  - **Model**: every table, column, measure and relationship with DAX and Power Query, and a relationship diagram with automatic layout. Export as PNG or SVG, with names hidden if you like
+  - **Reports**: each page drawn as a canvas preview, with filters at page, report and visual level, and the fields every visual uses by role. Show in lineage and Show in Model from any field
+  - **Health**: Microsoft's Best Practice Analyzer rules evaluated from the model files, plus lineage checks such as unused columns and measures and report fields missing from the model
+  - **AI Readiness**: how well Copilot and data agents will understand the model, as a score with the findings behind it
+- Reads TMDL and model.bim models, PBIR and legacy report.json reports, and reports live-connected to a published semantic model
+- `trailsbi` with no argument builds the project in the current folder; `-o` takes a file or a folder; `--open` opens the page when it is ready
 - The page is saved as "TrailsBI Report - <project> - <date time>.html"
 - The same project gives the same page on every run
-- Python 3.9 or later, no dependencies. `pip install trailsbi`, or the single-file
-  `trailsbi.pyz` from the release page
-- Runs entirely on your machine: reads metadata files only, makes no network calls, sends no
-  telemetry and never writes to your project
+- Python 3.9 or later, no dependencies. `pip install trailsbi`, or the single-file `trailsbi.pyz` from the release page
+- Runs entirely on your machine: reads metadata files only, makes no network calls, sends no telemetry and never writes to your project

@@ -22,7 +22,7 @@ from collections import defaultdict
 
 from .bpa import _on_auto_date, _refs
 from .dax_functions import DAX_FUNCTIONS
-from .graph import NS_SEP, Graph, cid, id_namespace, mid, tid
+from .graph import NS_SEP, USE_ROLES, Graph, cid, id_namespace, mid, tid
 from .utils import is_auto_table, read_json, read_text, warn
 
 AI_CATEGORIES = [
@@ -839,8 +839,9 @@ def ai_evaluate(inv, model_dir, report_dirs, graph_info):
 def ai_readiness(G: Graph, models: list, reports: list) -> list:
     """AI readiness rules for every model, with findings linked to lineage cards."""
     out_edges = defaultdict(list)
-    for a, b in G.edges:
-        out_edges[a].append(b)
+    for (a, b), roles in G.edges.items():
+        if roles - USE_ROLES:  # a KPI's target, say, is not a helper of the KPI's measure
+            out_edges[a].append(b)
     results = {}
     for m in models:
         inv = getattr(m["model"], "bpa_inv", None)

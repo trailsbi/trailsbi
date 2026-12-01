@@ -41,6 +41,12 @@ def page_template() -> str:
     return _read("page.html").replace("__STYLES__", _read("styles.css"), 1).replace("__SCRIPT__", script, 1)
 
 
+def theme() -> str:
+    """The page's colors and fonts, light and dark."""
+    styles = _read("styles.css")
+    return styles[: styles.index("/* The logo")]
+
+
 def _json_for_script(value) -> str:
     """JSON that is safe inside a <script> element: no "<" can open or close a tag."""
     return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c")

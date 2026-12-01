@@ -12,6 +12,8 @@ with the published model shown as its source.
 
 from __future__ import annotations
 
+import glob
+import json
 import os
 import re
 from dataclasses import dataclass, field
@@ -19,8 +21,9 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from .model import connection_parts
-from .utils import read_json
+from .utils import elsewhere, joined, plain_text, read_json, read_text
 
+UNKNOWN_MODEL = "Unknown semantic model"
 ITEM_SUFFIX = re.compile(r"\.(Report|SemanticModel|Dataset)$", re.I)
 _SKIP_DIRS = {".git", ".github", ".vs", ".vscode", "node_modules", "__pycache__"}
 _SEARCH_DEPTH = 4  # how far below the given folder to look for a .pbip
@@ -59,7 +62,7 @@ def item_name(item_dir: Path) -> str:
 
 def _published_model(ref: dict) -> dict:
     """What a byConnection reference says about the published model a report uses."""
-    parts = connection_parts(ref.get("connectionString") or "")
+    parts = connection_parts(str(ref.get("connectionString") or ""))
     name = parts.get("initial catalog")
     server = parts.get("data source", "")
     ws = unquote(server.rsplit("/", 1)[-1]) if server.startswith("powerbi://") else ""
@@ -75,7 +78,18 @@ def _published_model(ref: dict) -> dict:
 
 
 def _unknown_model() -> dict:
-    return {"label": "Unknown semantic model", "workspace": "", "id": ""}
+    return {"label": UNKNOWN_MODEL, "workspace": "", "id": ""}
+
+
+def _model_at(report_dir: Path, by_path, notes: list) -> Path | None:
+    """The semantic model folder a report's definition.pbir names."""
+    place = joined(report_dir, by_path)
+    if place and place.resolve().is_dir():
+        return place.resolve()
+    away = elsewhere(report_dir, by_path)
+    why = "is on another machine, so it was not read" if away else "was not found"
+    notes.append(f"{report_dir.name} points to {by_path}, which {why}.")
+    return None
 
 
 def _from_report(report_dir: Path, name: str, root: Path) -> Project:
@@ -86,11 +100,9 @@ def _from_report(report_dir: Path, name: str, root: Path) -> Project:
 
     by_path = (ref.get("byPath") or {}).get("path")
     if by_path:
-        model_dir = (report_dir / by_path).resolve()
-        if model_dir.is_dir():
-            project.model_dir = model_dir
+        project.model_dir = _model_at(report_dir, by_path, project.notes)
+        if project.model_dir:
             return project
-        project.notes.append(f"{report_dir.name} points to {by_path}, which was not found.")
     if ref.get("byConnection"):
         project.external_model = _published_model(ref["byConnection"])
         return project
@@ -109,9 +121,9 @@ def _from_pbip(pbip: Path) -> Project:
     root = pbip.parent
     reports = []
     for artifact in (read_json(pbip) or {}).get("artifacts", []):
-        path = (artifact.get("report") or {}).get("path")
-        if path and (root / path).is_dir():
-            reports.append((root / path).resolve())
+        place = joined(root, (artifact.get("report") or {}).get("path"))
+        if place and place.is_dir():
+            reports.append(place.resolve())
     if not reports and (root / f"{pbip.stem}.Report").is_dir():
         reports.append((root / f"{pbip.stem}.Report").resolve())
     if not reports:
@@ -264,6 +276,30 @@ def display_name(item_dir: Path) -> str:
     return (meta.get("displayName") or "").strip() or item_name(item_dir)
 
 
+def _platform(item_dir: Path, section: str) -> dict:
+    """A section of the item's .platform file, or {} when it has none that makes sense."""
+    try:
+        data = json.loads(read_text(item_dir / ".platform"))
+    except (OSError, ValueError):
+        return {}
+    part = data.get(section) if isinstance(data, dict) else None
+    return part if isinstance(part, dict) else {}
+
+
+def logical_id(item_dir: Path) -> str:
+    """The ID Fabric keeps on a report or model in its .platform file, or ""."""
+    return plain_text(_platform(item_dir, "config").get("logicalId")).strip()
+
+
+def platform_name(item_dir: Path) -> str:
+    """The name display_name gives, read without a warning about a .platform file that is broken."""
+    return plain_text(_platform(item_dir, "metadata").get("displayName")).strip() or item_name(item_dir)
+
+
+def platform_description(item_dir: Path) -> str:
+    return plain_text(_platform(item_dir, "metadata").get("description")).strip()
+
+
 def _find_items(folder: Path, depth: int = _WORKSPACE_DEPTH) -> tuple:
     """(report folders, model folders) at most `depth` folders below `folder`. A report or
     model folder given directly counts as itself."""
@@ -309,10 +345,9 @@ def _bind(report_dir: Path, by_name: dict, notes: list, space_of=None) -> tuple:
     ref = ((read_json(pbir) or {}).get("datasetReference") or {}) if pbir.exists() else {}
     by_path = (ref.get("byPath") or {}).get("path")
     if by_path:
-        model_dir = (report_dir / by_path).resolve()
-        if model_dir.is_dir():
+        model_dir = _model_at(report_dir, by_path, notes)
+        if model_dir:
             return model_dir, None
-        notes.append(f"{report_dir.name} points to {by_path}, which was not found.")
     if ref.get("byConnection"):
         pub = _published_model(ref["byConnection"])
         parts = connection_parts(ref["byConnection"].get("connectionString") or "")
@@ -392,6 +427,15 @@ def find_workspace(folders) -> Workspace | None:
     if len(reports) == 1 and not models:
         return None
     return ws
+
+
+def expand(targets: list) -> list:
+    """Folder names with * or ?, which the Windows command prompt passes on as typed."""
+    out = []
+    for t in targets:
+        hits = sorted(p for p in glob.glob(t) if Path(p).is_dir()) if any(c in t for c in "*?") else []
+        out += hits or [t]
+    return out
 
 
 def resolve(target):

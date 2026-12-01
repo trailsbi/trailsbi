@@ -10,8 +10,20 @@ from pathlib import Path
 
 from .bpa import bpa_inventory_bim, bpa_inventory_tmdl
 from .embed import is_embedded_bim_table, is_embedded_tmdl
+from .objects import ObjectList, add_bim, add_culture, add_database, add_tmdl
 from .tmdl import parse_tmdl_text, split_col_ref
-from .utils import as_text, is_auto_table, read_json, read_text, truthy, unquote, warn
+from .uses import uses
+from .utils import (
+    as_text,
+    is_auto_table,
+    plain_text,
+    read_json,
+    read_text,
+    truthy,
+    unquote,
+    warn,
+    warn_unread,
+)
 
 
 class Model:
@@ -22,6 +34,7 @@ class Model:
         self.rls = []
         self.outline = []
         self.bpa_inv = None
+        self.objects = ObjectList()  # every object, for stable IDs
         self.live_ref = None  # set when the folder only points at a live model
 
     def table(self, name):
@@ -162,16 +175,24 @@ def _ingest_tmdl_table(o, model):
 
 
 def load_tmdl_folder(def_dir, model):
-    for f in sorted(def_dir.rglob("*.tmdl")):
-        if "cultures" in (part.lower() for part in f.parts):
-            continue
+    for f in sorted(def_dir.rglob("*.tmdl"), key=lambda f: f.as_posix()):
         try:
+            if "cultures" in (part.lower() for part in f.relative_to(def_dir).parts):
+                add_culture(f, model.objects)
+                continue
             text = read_text(f)
             if is_embedded_tmdl(text):
                 continue
-            _ingest_tmdl(parse_tmdl_text(text), model)
+            if "\0" in text:
+                warn_unread(f, f"Skipped {f.name}: it is not a text file.")
+                continue
+            tree = parse_tmdl_text(text, model.objects.unknown)
+            _ingest_tmdl(tree, model)
+            add_tmdl(tree, model.objects)
+            if f.name.lower() == "database.tmdl":
+                add_database(text, model.objects)
         except Exception as exc:  # keep going on odd files
-            warn(f"Skipped {f.name}: {exc}")
+            warn_unread(f, f"Skipped {f.name}: {exc}")
 
 
 def load_bim(path, model):
@@ -210,7 +231,7 @@ def load_bim(path, model):
                 "source": c.get("sourceColumn"),
                 "dataType": c.get("dataType"),
                 "hidden": bool(c.get("isHidden")),
-                "sortBy": c.get("sortByColumn"),
+                "sortBy": plain_text(c.get("sortByColumn")) or None,
                 "folder": c.get("displayFolder") or "",
                 "format": c.get("formatString"),
             }
@@ -239,7 +260,9 @@ def load_bim(path, model):
                 }
             )
         for h in tj.get("hierarchies", []):
-            t["hierarchies"][h["name"]] = [(lv.get("name"), lv.get("column")) for lv in h.get("levels", [])]
+            t["hierarchies"][h["name"]] = [
+                (lv.get("name"), plain_text(lv.get("column"))) for lv in h.get("levels", [])
+            ]
     for e in m.get("expressions", []):
         model.add_expression(
             e["name"], as_text(e.get("expression")), e.get("queryGroup"), as_text(e.get("description"))
@@ -265,6 +288,9 @@ def load_bim(path, model):
                         "expr": as_text(tp.get("filterExpression")),
                     }
                 )
+    add_bim(m, model.objects)
+    if isinstance(data.get("compatibilityLevel"), int):
+        model.objects.props["compatibilityLevel"] = data["compatibilityLevel"]
 
 
 # ---------------------------------------------------------------------------
@@ -717,6 +743,15 @@ def read_model_reference(model_dir):
     }
 
 
+def _add_uses(model: Model) -> None:
+    """Tells Microsoft's rules what is used in places their own inventory doesn't cover."""
+    if not model.bpa_inv:
+        return
+    found = [u.dep for u in uses(model.objects) if u.dep and u.dep is not u.holder]
+    model.bpa_inv["usedColumns"] = {(o.parent.name, o.name) for o in found if o.kind == "column"}
+    model.bpa_inv["usedMeasures"] = {o.name for o in found if o.kind == "measure"}
+
+
 def load_model_dir(model_dir: Path, model: Model) -> str | None:
     tmdl = model_dir / "definition"
     bim = model_dir / "model.bim"
@@ -728,6 +763,7 @@ def load_model_dir(model_dir: Path, model: Model) -> str | None:
             warn(f"Could not build the model outline: {exc}")
         try:
             model.bpa_inv = bpa_inventory_tmdl(tmdl)
+            _add_uses(model)
         except Exception as exc:
             warn(f"Best practice rules could not read this model: {exc}")
         return "TMDL"
@@ -739,6 +775,7 @@ def load_model_dir(model_dir: Path, model: Model) -> str | None:
             warn(f"Could not build the model outline: {exc}")
         try:
             model.bpa_inv = bpa_inventory_bim(bim)
+            _add_uses(model)
         except Exception as exc:
             warn(f"Best practice rules could not read this model: {exc}")
         return "model.bim (TMSL)"
@@ -751,5 +788,5 @@ def load_model_dir(model_dir: Path, model: Model) -> str | None:
             + (f" (perspective {ref['cube']})" if ref["cube"] else "")
         )
         return "live connection"
-    warn(f"No TMDL folder, model.bim or modelReference.json found in {model_dir}")
+    warn_unread(model_dir, f"No TMDL folder, model.bim or modelReference.json found in {model_dir}")
     return None

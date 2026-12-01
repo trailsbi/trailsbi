@@ -8,10 +8,11 @@ from collections import defaultdict
 from contextlib import contextmanager
 
 from .bpa import bpa_evaluate
-from .dax import dax_refs
+from .dax import calls, dax_clean, dax_refs
 from .icons import visual_icon
 from .powerquery import analyze_m
 from .report import pretty_visual, visual_labels
+from .uses import uses
 from .utils import is_auto_table, warn
 
 SEP = "\u241f"
@@ -58,6 +59,10 @@ class Graph:
     def __init__(self):
         self.nodes = {}
         self.edges = {}
+        # {(source node, what it feeds): what powerquery.analyze_m found}. One node may stand for
+        # several sources, such as models of one name in different workspaces.
+        self.sources = defaultdict(list)
+        self.secured = set()  # tables that a role filters
 
     def node(self, nid, ntype, label, **kw):
         if nid not in self.nodes:
@@ -83,6 +88,13 @@ class Resolver:
             for m, md in t["measures"].items():
                 if not md.get("calc_item"):
                     self.measures[m.lower()] = (t["name"], m)
+        self.functions = {
+            o.name.lower(): o.expressions[0]["text"]
+            for o in model.objects
+            if o.kind == "function" and o.expressions
+        }
+        self.calendars = {o.name.lower(): o.parent.name for o in model.objects if o.kind == "calendar"}
+        self._of_function, self._own = {}, {}
 
     def table(self, name):
         return self.tables.get((name or "").lower())
@@ -91,7 +103,30 @@ class Resolver:
         tt = self.table(table)
         return self.cols.get((tt.lower(), (col or "").lower())) if tt else None
 
+    def function(self, name):
+        """What a DAX function uses, and so does whoever calls it: its own, and that of the functions
+        it calls."""
+        if name not in self._of_function:
+            seen, todo, deps = {name}, [name], set()
+            while todo:
+                n = todo.pop()
+                if n not in self._own:
+                    text = self.functions[n]
+                    self._own[n] = self._named(text), calls(dax_clean(text)) & self.functions.keys()
+                deps |= self._own[n][0]
+                todo += self._own[n][1] - seen
+                seen |= self._own[n][1]
+            self._of_function[name] = deps
+        return self._of_function[name]
+
     def dax(self, expr, home=None):
+        deps = self._named(expr, home)
+        if self.functions:
+            for name in calls(dax_clean(expr or "")) & self.functions.keys():
+                deps |= self.function(name)
+        return deps
+
+    def _named(self, expr, home=None):
         qual, bare, tbls = dax_refs(expr)
         deps = set()
         for t, n in qual:
@@ -109,7 +144,7 @@ class Resolver:
             elif len(self.col_by_name[low]) == 1:
                 deps.add(cid(*self.col_by_name[low][0]))
         for t in tbls:
-            tt = self.table(t)
+            tt = self.table(t) or self.calendars.get(t.lower())
             if tt:
                 deps.add(tid(tt))
         return deps
@@ -377,6 +412,7 @@ def _build_model_part(G, model):
     def wire_m(target, a):
         for s in a["sources"]:
             sid = "s:" + s["key"]
+            G.sources[sid, target].append(s)
             sprops = [["Connector", s["connector"]]]
             if s["fn"]:
                 sprops.append(["Function", s["fn"]])
@@ -446,7 +482,110 @@ def _build_model_part(G, model):
             # A measure lives in its home table: deleting the table deletes the measure,
             # so the table owns it in lineage too (a measures-only table is not empty).
             G.edge(tid(tname), me, "item" if md["calc_item"] else "home")
+    _wire_refresh_policies(G, model, wire_m, m_names, params)
+    _wire_uses(G, model, R)
     return R, field_param_tables, list(param_ids.values())
+
+
+def _wire_refresh_policies(G, model, wire_m, m_names, params):
+    """The Power Query code of an incremental refresh policy feeds its table too."""
+    for o in model.objects:
+        if o.kind != "table" or tid(o.name) not in G.nodes:
+            continue
+        for e in o.expressions:
+            if e["language"] == "M":
+                wire_m(tid(o.name), analyze_m(e["text"], o.name, m_names, params))
+
+
+# Where a use that isn't ordinary DAX is, as the lines on the map call it.
+_USE_NAMES = {
+    "kpi": "KPI",
+    "detailRowsDefinition": "detail rows",
+    "defaultDetailRowsDefinition": "detail rows",
+    "calculationGroup.noSelectionExpression": "no selection",
+    "calculationGroup.multipleOrEmptySelectionExpression": "multiple selection",
+    "filterExpression": "row-level security",
+    "variations": "variation",
+    "alternateOf": "alternate of",
+    "relatedColumnDetails": "group by",
+    "calendarColumnGroups": "calendar",
+    "parameterValuesColumn": "parameter values",
+    "columnPermissions": "column security",
+    "dataCoverageDefinition": "data coverage",
+}
+# Uses that don't make a measure a helper of another one.
+USE_ROLES = set(_USE_NAMES.values())
+
+
+def _use_name(prop: str) -> str | None:
+    for start, name in _USE_NAMES.items():
+        if prop == start or prop.startswith(start + "."):
+            return name
+    return None
+
+
+def _wire_uses(G, model, R):
+    """The uses that aren't in the DAX of measures and columns (see uses.py).
+
+    A use that would close a circle, such as a KPI target worked out from the measure it's the
+    target of, isn't a line. It's listed in the details of both, and Health counts it.
+    """
+
+    def node(o):
+        if o.kind == "column":
+            return cid(o.parent.name, o.name)
+        if o.kind in ("measure", "calculationItem"):
+            return mid(o.parent.name, o.name)
+        if o.kind == "expression":
+            e = model.expressions.get(o.name) or {}
+            return "p:" + o.name + SEP + (e.get("value") or "") if e.get("is_param") else qid(o.name)
+        if o.kind in ("table", "tablePermission"):
+            return tid(o.name)
+        if o.kind in ("calendar", "partition"):
+            return tid(o.parent.name)
+        return None
+
+    out = defaultdict(set)
+    for a, b in G.edges:
+        out[a].add(b)
+
+    def reaches(start, end):
+        seen, stack = {start}, [start]
+        while stack:
+            x = stack.pop()
+            if x == end:
+                return True
+            stack += out[x] - seen
+            seen |= out[x]
+        return False
+
+    needs = defaultdict(set)
+    for u in uses(model.objects):
+        name = _use_name(u.prop)
+        if not name or not u.dep or u.ambiguous:
+            continue
+        if u.dep.kind == "column" and is_auto_table(u.dep.parent.name):
+            continue  # a date column's automatic date table, which nobody can clean up
+        b = node(u.holder)
+        if u.prop == "filterExpression":
+            G.secured.add(b)
+        some = R.function(u.dep.name.lower()) if u.dep.kind == "function" else {node(u.dep)}
+        for a in sorted(x for x in some if x):
+            if a not in G.nodes or b not in G.nodes or a == b:
+                continue
+            if (a, b) in G.edges or not reaches(b, a):
+                G.edge(a, b, name)
+                out[a].add(b)
+            else:
+                needs[b].add(a)
+    back = defaultdict(set)
+    for b, some in needs.items():
+        G.nodes[b]["needs"] = sorted(some)
+        for a in some:
+            back[a].add(b)
+    for title, lists in (("Also needs", needs), ("Also needed by", back)):
+        for nid, ids in lists.items():
+            G.nodes[nid]["detail"].setdefault("links", []).append({"title": title, "ids": sorted(ids)})
 
 
 def _build_report_part(G, rep, model, R, page_rows, field_params):
@@ -584,9 +723,18 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             else:
                 G.edge(field_node("measure", r["table"] or rm["table"], r["name"]), nid, "DAX")
         qual, bare, _tables = dax_refs(rm["expr"])
+        made = []  # the names its strings give to columns
+        dax_clean(rm["expr"], made)
+        made = {s.lower() for s in made}
         for name in bare:  # [Measure] with no table: a measure
             low = name.lower()
-            if low in used or low in report_measures and report_measures[low][0] == nid:
+            if (
+                low in used
+                or low in made
+                and not (R and low in R.measures)
+                or low in report_measures
+                and report_measures[low][0] == nid
+            ):
                 continue
             used.add(low)
             if low in report_measures:
@@ -651,6 +799,8 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             fid = field_node(kind, ent, prop)
             G.edge(fid, pid, "Page filter")
             prow["filters"].append(fid)
+        for kind, ent, prop, role in sorted(page["uses"], key=str):
+            G.edge(field_node(kind, ent, prop), pid, role)
         names = visual_labels(page)
         for v in sorted(page["visuals"], key=lambda v: (v["y"], v["x"])):
             box = {

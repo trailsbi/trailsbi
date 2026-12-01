@@ -83,12 +83,14 @@ no sign-in, no upload, no telemetry.
 Options:
 
 ```
-trailsbi [PROJECT ...] [-o OUTPUT] [--open] [--embed] [--filter FILE] [--list] [-w NAME] [-m NAME] [-r NAME] [--with-reports] [--split]
+trailsbi [PROJECT ...] [-o OUTPUT] [--open] [--embed] [--run NAME] [--no-save] [--filter FILE] [--list] [-w NAME] [-m NAME] [-r NAME] [--with-reports] [--split]
 
   PROJECT       a .pbip file, the folder that holds it, a .Report folder, or a folder with several projects for a workspace page; give several folders to read several workspaces together (default: the current folder, so `trailsbi` alone works inside a project)
   -o, --output  where to write the page: a file name, which is also the name the page shows, or a folder for the default name (default: "TrailsBI Report - <project> - <date time>.html" here, named after the semantic model when you build just one)
   --open        open the page in your browser when it is ready
   --embed       show the report inside Power BI: adds a hidden TrailsBI table to the model and a TrailsBI page with the visual to the report (see below). Writes the HTML page only with -o or --open
+  --run         name this run, so you can find it again and it is kept (see Saved runs)
+  --no-save     don't save this run
   --filter      a JSON file with "scope" (which semantic models and reports to build, as the Scope menu saves it) and "filter" (reports, pages and visuals to include or exclude, as Cleanup saves it); see Cleanup below
 
   In a workspace folder (several reports and models), without these the whole folder is built:
@@ -140,6 +142,51 @@ trailsbi "D:\Git\Sales Reports" "D:\Git\Sales Datasets" --split -o "D:\Lineage p
 
 `--embed` still works on one report at a time.
 
+### Saved Runs
+
+Every run saves a snapshot on your machine, so you can compare with it later. The terminal says `Saved run 14`.
+
+```
+trailsbi "D:\Reports\Sales" --run release-12        name this run
+trailsbi runs "D:\Reports\Sales"                    list the saved runs
+trailsbi runs "D:\Reports\Sales" --delete 13        delete one, by number or name ("all" deletes them all)
+trailsbi runs --all                                  list every project with saved runs
+trailsbi runs --all --delete all                     delete everything
+```
+
+- Runs are saved in `%LOCALAPPDATA%\TrailsBI\runs` on Windows, `~/Library/Application Support/TrailsBI/runs` on macOS and `~/.local/share/trailsbi/runs` on Linux (or in `$XDG_DATA_HOME`). Nothing is written into your project, and nothing leaves your machine.
+- Run's format is described in [docs/runs.md](docs/runs.md).
+- The latest 20 unnamed runs of a project are kept, and the latest 20 incomplete ones, counted apart for each selection (`--model`, `--report`, `--workspace`, `--with-reports`, `--filter`).
+- `--no-save` skips one run. Set `TRAILSBI_HISTORY=off` to turn it off, or to the full path of a folder to save runs there.
+
+### Diff: what a change breaks
+
+```
+trailsbi diff "D:\Reports\Sales"
+```
+
+Run TrailsBI, edit the report, then run this. It compares the project with its last saved run that differs, and writes a report that shows what changed, what breaks, what may show different numbers and what was already broken.
+
+```
+trailsbi diff run:release-12 "D:\Reports\Sales"      a saved run against the project
+trailsbi diff "D:\Production" "D:\Test"               two folders, old first
+trailsbi diff "D:\Reports\Sales" --md               Markdown instead of the page (--json for JSON)
+```
+
+`-o` says where, and its extension can say the format: `-o impact.md`. The page is one file that loads nothing, so you can send it or attach it to a ticket.
+
+What counts as a change, what is checked and what can't be is described in [docs/impact.md](docs/impact.md).
+
+### Scan: a security check
+
+```
+trailsbi scan "D:\Reports\Sales"
+```
+
+This looks through the project's files for passwords, keys and tokens, rows typed into queries, values picked in filters, and merge conflicts, and writes a report with the object, file and line of each. It works on a workspace too, with `-w`, `-m` and `-r`. A secret shows only its first two characters, so you can share the report. `--md` and `--json` write it in those formats, and `-o` says where.
+
+Scan knows the common ways to write a secret, so finding nothing is no proof that there is nothing. What it looks for is described in [docs/scan.md](docs/scan.md).
+
 ### Cleanup: leave test or dev pages out
 
 Power BI projects collect throwaway work: test pages, copies of pages, scratch reports and debug visuals. Cleanup leaves them out of the whole analysis, so Lineage, Model, Reports, Health and AI Readiness cover only what is real. Tables, columns and measures that only the left-out items used then show in Health as unused, ready to remove from the model.
@@ -173,7 +220,7 @@ in the Visualizations pane choose **...** > **Get more visuals** and add **Trail
 
 Run `--embed` again whenever the model or report changes, then refresh. It replaces the table (even if you renamed it) and never adds a second one. It keeps the TrailsBI page as you left it and brings the visual in the report up to date. TrailsBI leaves its own table, page and visual out of the analysis.
 
-The table holds the model's names, DAX and data source addresses, so anyone who can open the report can read them in the visual. Embed it only where that is allowed.
+The table holds the model's names, DAX and data source addresses, and what someone typed into the project, such as a password. Anyone who can open the report can read them in the visual. Run `trailsbi scan` first to look for passwords, and embed it only where that is allowed.
 
 ### Single file
 

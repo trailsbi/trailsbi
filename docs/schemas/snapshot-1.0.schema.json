@@ -1,0 +1,615 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TrailsBI snapshot, version 1",
+  "description": "What a saved run of TrailsBI holds. See docs/runs.md. Later 1.x versions may add properties and values; readers ignore what they don't know.",
+  "type": "object",
+  "required": [
+    "format",
+    "schemaVersion",
+    "generator",
+    "project",
+    "selection",
+    "items",
+    "objects",
+    "edges",
+    "broken",
+    "unread",
+    "rules",
+    "findings",
+    "readiness",
+    "notes"
+  ],
+  "properties": {
+    "format": {
+      "const": "trailsbi-snapshot"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "generator": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "TrailsBI"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "name",
+        "workspace",
+        "workspaces"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "workspace": {
+          "type": "boolean"
+        },
+        "workspaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "selection": {
+      "description": "What was asked for, and the IDs of what that left out.",
+      "type": "object",
+      "required": [
+        "models",
+        "reports",
+        "workspaces",
+        "withReports",
+        "filter",
+        "leftOut"
+      ],
+      "properties": {
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reports": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "workspaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "withReports": {
+          "type": "boolean"
+        },
+        "filter": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "leftOut": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/object"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "broken": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/broken"
+      }
+    },
+    "unread": {
+      "description": "Files that could not be read.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item",
+          "path"
+        ],
+        "properties": {
+          "item": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "readiness": {
+      "description": "The structural readiness score, or null when no semantic model was checked.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "score",
+        "passed",
+        "scored"
+      ],
+      "properties": {
+        "score": {
+          "type": "integer"
+        },
+        "passed": {
+          "type": "integer"
+        },
+        "scored": {
+          "type": "integer"
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "idFrom"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "examples": [
+            "semanticModel",
+            "report"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "idFrom": {
+          "type": "string",
+          "examples": [
+            "logicalId",
+            "path",
+            "connection",
+            "name"
+          ]
+        },
+        "tag": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "workspace": {
+          "type": "string"
+        },
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "leftOut": {
+          "type": "boolean"
+        },
+        "unread": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "semanticModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "live": {
+          "type": "object"
+        },
+        "props": {
+          "type": "object"
+        },
+        "files": {
+          "type": "object"
+        }
+      }
+    },
+    "object": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "item",
+        "parent",
+        "idFrom"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(semanticModel|report|published|source):"
+        },
+        "kind": {
+          "type": "string",
+          "examples": [
+            "table",
+            "column",
+            "measure",
+            "hierarchy",
+            "level",
+            "calculationItem",
+            "partition",
+            "calendar",
+            "expression",
+            "function",
+            "relationship",
+            "role",
+            "tablePermission",
+            "perspective",
+            "cultureInfo",
+            "queryGroup",
+            "dataSource",
+            "source",
+            "page",
+            "visual",
+            "visualGroup",
+            "reportFilters"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "item": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "idFrom": {
+          "type": "string",
+          "examples": [
+            "lineageTag",
+            "pbirName",
+            "relationshipName",
+            "name",
+            "path",
+            "position",
+            "ends",
+            "address",
+            "fixed"
+          ]
+        },
+        "tag": {
+          "type": "string"
+        },
+        "props": {
+          "type": "object"
+        },
+        "expressions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "property",
+              "language",
+              "text"
+            ],
+            "properties": {
+              "property": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string",
+                "examples": [
+                  "DAX",
+                  "M",
+                  "SQL"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "definition": {
+          "type": "object"
+        },
+        "mobile": {},
+        "tableKind": {
+          "type": "string",
+          "examples": [
+            "data",
+            "calculated",
+            "calculationGroup",
+            "fieldParameter"
+          ]
+        },
+        "generated": {
+          "const": true
+        },
+        "parameter": {
+          "const": true
+        },
+        "reportMeasure": {
+          "const": true
+        },
+        "external": {
+          "const": true
+        },
+        "connector": {
+          "type": "string"
+        },
+        "address": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "kind"
+      ],
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "examples": [
+            "data",
+            "contains",
+            "home",
+            "sort",
+            "dax",
+            "reference",
+            "visual",
+            "page"
+          ]
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "property": {
+          "type": "string"
+        },
+        "transformation": {
+          "type": "string",
+          "examples": [
+            "DIRECT/IDENTITY",
+            "DIRECT/TRANSFORMATION",
+            "INDIRECT/FILTER",
+            "INDIRECT/SORT",
+            "INDIRECT/CONDITIONAL"
+          ]
+        },
+        "ambiguous": {
+          "const": true
+        }
+      }
+    },
+    "broken": {
+      "type": "object",
+      "required": [
+        "from",
+        "in",
+        "missing"
+      ],
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "in": {
+          "type": "string",
+          "examples": [
+            "field",
+            "filter",
+            "dax",
+            "relationship",
+            "hierarchy",
+            "sort",
+            "query",
+            "property"
+          ]
+        },
+        "property": {
+          "type": "string"
+        },
+        "missing": {
+          "type": "object",
+          "required": [
+            "kind",
+            "table",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "examples": [
+                "table",
+                "column",
+                "measure",
+                "hierarchy",
+                "level",
+                "expression"
+              ]
+            },
+            "table": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": [
+        "id",
+        "area",
+        "category",
+        "severity",
+        "name",
+        "scored",
+        "checked"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "area": {
+          "type": "string",
+          "examples": [
+            "health",
+            "ai"
+          ]
+        },
+        "category": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "examples": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "scored": {
+          "type": "boolean"
+        },
+        "checked": {
+          "type": "boolean"
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "rule",
+        "area",
+        "object",
+        "item",
+        "label",
+        "table",
+        "note"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "area": {
+          "type": "string",
+          "examples": [
+            "health",
+            "ai"
+          ]
+        },
+        "object": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

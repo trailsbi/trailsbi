@@ -56,14 +56,15 @@ def is_trailsbi_visual(visual_type) -> bool:
 
 def drop_trailsbi_visuals(report: dict) -> None:
     """Takes TrailsBI visuals out of a loaded report, and pages that held nothing else."""
-    pages = []
+    pages, ours = [], []
     for page in report.get("pages", []):
         kept = [v for v in page["visuals"] if not is_trailsbi_visual(v.get("type"))]
         if page["visuals"] and not kept:
+            ours.append(page["id"])
             continue
         page["visuals"] = kept
         pages.append(page)
-    report["pages"] = pages
+    report["pages"], report["trailsbi_pages"] = pages, ours
 
 
 # --- the table ---------------------------------------------------------------------

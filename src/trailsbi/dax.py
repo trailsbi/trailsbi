@@ -35,8 +35,9 @@ _B_REF = re.compile(r"\[((?:[^\]]|\]\])+)\]")
 _WORD = re.compile(r"'((?:[^']|'')+)'|(?<![\w.])([^\W\d]\w*)(?!\w)")
 
 
-def dax_clean(expr: str) -> str:
-    """Drops comments and string contents but keeps 'table' and [column] tokens."""
+def dax_clean(expr: str, strings: list | None = None) -> str:
+    """Drops comments and string contents but keeps 'table' and [column] tokens. `strings` gets what
+    the strings say."""
     out, i, n = [], 0, len(expr)
     while i < n:
         ch = expr[i]
@@ -50,6 +51,8 @@ def dax_clean(expr: str) -> str:
                     break
                 j += 1
             out.append('""')
+            if strings is not None:
+                strings.append(expr[i + 1 : j].replace('""', '"'))
             i = j + 1
         elif ch in ("'", "["):
             close = "'" if ch == "'" else "]"
@@ -73,9 +76,55 @@ def dax_clean(expr: str) -> str:
     return "".join(out)
 
 
+_CALL = re.compile(r"(?<![\w.'\[])([^\W\d][\w.]*)\s*\(")
+_PIECE = re.compile(r"'(?:[^']|'')*'|\[(?:[^\]]|\]\])*\]|=>|.", re.S)
+
+
+def without_names(clean: str) -> str:
+    """Cleaned DAX with nothing in its brackets: an apostrophe or a parenthesis in there is part of
+    a name."""
+    return _B_REF.sub("[]", clean)
+
+
+def calls(clean: str) -> set:
+    """The functions that cleaned DAX calls, in lower case."""
+    return {w.lower() for w in _CALL.findall(without_names(clean))}
+
+
+def function_parts(clean: str) -> tuple | None:
+    """(parameters in lower case, the code of their default values and the body) of a DAX function's
+    cleaned code, `(x : NUMERIC, y = 1) => x + y`; None for any other DAX."""
+    if not clean.lstrip().startswith("("):
+        return None
+    depth, head, default = 0, [""], [""]
+    for m in _PIECE.finditer(clean):
+        p = m.group()
+        if p == ")" and depth == 1:
+            rest = clean[m.end() :].lstrip()
+            if not rest.startswith("=>"):
+                return None
+            names = (re.match(r"\s*([^\W\d]\w*)", h) for h in head)
+            return {n.group(1).lower() for n in names if n}, " ".join([*default, rest[2:]])
+        if p == "(":
+            depth += 1
+            if depth == 1:
+                continue
+        elif p == ")":
+            depth -= 1
+        if depth == 1 and p == ",":
+            head.append("")
+            default.append("")
+        elif depth == 1 and p == "=" and not default[-1]:
+            default[-1] = " "
+        elif depth:
+            (default if default[-1] else head)[-1] += p
+    return None
+
+
 def dax_refs(expr: str) -> tuple:
     clean = dax_clean(expr or "")
     qual, bare, tables = [], [], []
+    parameters, clean = function_parts(clean) or (set(), clean)
 
     def qsub(m):
         name = m.group(3).replace("]]", "]")
@@ -100,7 +149,7 @@ def dax_refs(expr: str) -> tuple:
             continue
         word = m.group(2)
         after = rest[m.end() :].lstrip()[:1]
-        if after == "(" or word.upper() in DAX_KW or word.lower() in variables:
+        if after == "(" or word.upper() in DAX_KW or word.lower() in variables | parameters:
             continue
         tables.append(word)
     return qual, bare, tables

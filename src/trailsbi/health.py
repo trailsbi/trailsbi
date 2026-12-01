@@ -28,16 +28,16 @@ def health(G: Graph, models: list, reports: list) -> list:
             if y not in used:
                 used.add(y)
                 dq.append(y)
-    # A column that sorts a used column is used too: without it the sort order breaks.
-    for nid in list(used):
-        sb = G.nodes[nid].get("sortbyId")
-        if sb and sb not in used:
-            used.add(sb)
-            dq.append(sb)
+    # A column that sorts a used column is used too: without it the sort order breaks. So is what
+    # something used needs without a line on the map (see graph._wire_uses).
+    # And what row-level security filters: without it, people see nothing, or everything.
+    used |= G.secured & G.nodes.keys() if any(n["type"] == "visual" for n in G.nodes.values()) else set()
+    dq = deque(used)
     while dq:
         x = dq.popleft()
-        for y in rev[x]:
-            if y not in used:
+        also = [G.nodes[x].get("sortbyId"), *G.nodes[x].get("needs", ()), *rev[x]]
+        for y in also:
+            if y and y not in used:
                 used.add(y)
                 dq.append(y)
     for n in G.nodes.values():

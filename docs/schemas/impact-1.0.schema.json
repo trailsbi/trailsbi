@@ -1,0 +1,800 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TrailsBI impact, version 1",
+  "description": "What trailsbi diff --write FILE.json writes. See docs/impact.md. Later 1.x versions may add properties and values; readers ignore what they don't know.",
+  "type": "object",
+  "required": [
+    "format",
+    "schemaVersion",
+    "generator",
+    "old",
+    "new",
+    "project",
+    "headline",
+    "incomplete",
+    "summary",
+    "changes",
+    "items",
+    "visuals",
+    "broken",
+    "alreadyBroken",
+    "fixed",
+    "findings",
+    "readiness",
+    "checked",
+    "notes"
+  ],
+  "properties": {
+    "format": {
+      "const": "trailsbi-impact"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "generator": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "TrailsBI"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "old": {
+      "$ref": "#/$defs/side"
+    },
+    "new": {
+      "$ref": "#/$defs/side"
+    },
+    "project": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "incomplete": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "side",
+          "item",
+          "path"
+        ],
+        "properties": {
+          "side": {
+            "examples": [
+              "old",
+              "new"
+            ]
+          },
+          "item": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "changes",
+        "effects",
+        "broken",
+        "alreadyBroken",
+        "fixed",
+        "touchedVisuals",
+        "touchedPages",
+        "touchedReports",
+        "findings"
+      ],
+      "properties": {
+        "changes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "effects": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "broken": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "alreadyBroken": {
+          "type": "integer"
+        },
+        "fixed": {
+          "type": "integer"
+        },
+        "touchedVisuals": {
+          "type": "integer"
+        },
+        "touchedPages": {
+          "type": "integer"
+        },
+        "touchedReports": {
+          "type": "integer"
+        },
+        "findings": {
+          "type": "object",
+          "required": [
+            "new",
+            "fixed"
+          ],
+          "properties": {
+            "new": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "fixed": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      }
+    },
+    "items": {
+      "description": "The models and reports that were read.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "path",
+          "was"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "was": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its ID on the old side. Null: it's new."
+          }
+        }
+      }
+    },
+    "visuals": {
+      "description": "The visuals that are touched, by ID.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/place"
+      }
+    },
+    "broken": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/broken"
+      }
+    },
+    "alreadyBroken": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/broken"
+      }
+    },
+    "fixed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/broken"
+      }
+    },
+    "findings": {
+      "type": "object",
+      "required": [
+        "new",
+        "fixed"
+      ],
+      "properties": {
+        "new": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        },
+        "fixed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "required": [
+        "old",
+        "new"
+      ],
+      "properties": {
+        "old": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "new": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "checked": {
+      "type": "object",
+      "required": [
+        "reports",
+        "notChecked"
+      ],
+      "properties": {
+        "reports": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notChecked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "side": {
+      "type": "object",
+      "required": [
+        "kind",
+        "label"
+      ],
+      "properties": {
+        "kind": {
+          "examples": [
+            "folder",
+            "run"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "number": {
+          "type": "integer"
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "required": [
+        "id",
+        "change",
+        "kind",
+        "effect",
+        "match",
+        "old",
+        "new",
+        "details",
+        "holds",
+        "touches"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "change": {
+          "examples": [
+            "removed",
+            "added",
+            "renamed",
+            "moved",
+            "rewritten",
+            "recreated",
+            "changed"
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "effect": {
+          "examples": [
+            "breaks",
+            "security",
+            "numbers",
+            "display",
+            "other",
+            "none"
+          ]
+        },
+        "match": {
+          "examples": [
+            "id",
+            "name",
+            "recreated",
+            "probable",
+            null
+          ]
+        },
+        "old": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "id",
+            "name",
+            "parent",
+            "parentName"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "parent": {
+              "type": "string"
+            },
+            "parentName": {
+              "type": "string"
+            },
+            "item": {
+              "description": "The semantic model or report it's in.",
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "path"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "new": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "id",
+            "name",
+            "parent",
+            "parentName"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "parent": {
+              "type": "string"
+            },
+            "parentName": {
+              "type": "string"
+            },
+            "item": {
+              "description": "The semantic model or report it's in.",
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "path"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "property"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "property": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "values": {
+                "description": "The values picked in filters and slicers, for each field whose values differ.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "field",
+                    "old",
+                    "new"
+                  ],
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "old": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "new": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "holds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "touches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "broken": {
+      "type": "object",
+      "required": [
+        "object",
+        "kind",
+        "name",
+        "table",
+        "page",
+        "pageId",
+        "report",
+        "item",
+        "in",
+        "missing",
+        "roles"
+      ],
+      "properties": {
+        "object": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pageId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The ID of the model or report it's in."
+        },
+        "visualType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "in": {
+          "examples": [
+            "field",
+            "filter",
+            "dax",
+            "relationship",
+            "hierarchy",
+            "sort",
+            "query",
+            "property",
+            "link",
+            "via"
+          ]
+        },
+        "property": {
+          "type": "string"
+        },
+        "missing": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "kind",
+            "table",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "examples": [
+                "table",
+                "column",
+                "measure",
+                "hierarchy",
+                "level",
+                "expression",
+                "function",
+                "page",
+                "bookmark"
+              ]
+            },
+            "table": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cause": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "via": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "rule",
+        "area",
+        "name",
+        "severity",
+        "object",
+        "item",
+        "label",
+        "table",
+        "note"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "area": {
+          "examples": [
+            "health",
+            "ai"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "severity": {
+          "examples": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "object": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "removed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "place": {
+      "type": "object",
+      "required": [
+        "object",
+        "kind",
+        "name",
+        "table",
+        "page",
+        "pageId",
+        "report",
+        "item"
+      ],
+      "properties": {
+        "object": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pageId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The ID of the model or report it's in."
+        },
+        "visualType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

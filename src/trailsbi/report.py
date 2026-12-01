@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from .embed import drop_trailsbi_visuals
-from .utils import loads_maybe, read_json, warn
+from .utils import loads_maybe, read_json, warn_unread
 
 VISUAL_NAMES = {
     "tableEx": "Table",
@@ -97,6 +97,11 @@ def walk_fields(node, out, path=(), aliases=None, role=None):
                 ent = _entity(x.get("Expression"), aliases)
                 if ent:
                     out.add((kind.lower(), ent, x["Property"], r))
+        group = node.get("GroupRef")  # a column that groups the values of others
+        if isinstance(group, dict) and "Property" in group:
+            ent = _entity(group.get("Expression"), aliases)
+            if ent:
+                out.add(("column", ent, group["Property"], r))
         hl = node.get("HierarchyLevel")
         if isinstance(hl, dict):
             h = (hl.get("Expression") or {}).get("Hierarchy") or {}
@@ -225,6 +230,7 @@ def _extension_measures(extensions) -> list:
                         "desc": m.get("description") or "",
                         "hidden": bool(m.get("hidden")),
                         "refs": refs,
+                        "json": m,
                     }
                 )
     return out
@@ -247,6 +253,11 @@ def load_pbir(def_dir: Path, report_name: str) -> dict:
         filters = set()
         walk_fields(pj.get("filterConfig"), filters, role="Filter")
         binding = (pj.get("pageBinding") or {}).get("type")
+        uses = set()
+        role = binding if binding in ("Drillthrough", "Tooltip") else "Page parameter"
+        walk_fields((pj.get("pageBinding") or {}).get("parameters"), uses, role=role)
+        uses = {u for u in uses if (*u[:3], "Filter") not in filters}  # mostly bound to a page filter
+        walk_fields(pj.get("objects"), uses, role="Page formatting")
         page = {
             "id": pid,
             "name": pj.get("displayName") or pid,
@@ -256,7 +267,12 @@ def load_pbir(def_dir: Path, report_name: str) -> dict:
             "width": _num(pj.get("width"), 1280.0),
             "height": _num(pj.get("height"), 720.0),
             "filters": filters,
+            "uses": uses,  # fields the page itself uses, other than in its filters
             "visuals": [],
+            "groups": [],
+            "named": bool(pj.get("name")),
+            "place": pdir.name,
+            "json": pj,
         }
         vroot = pdir / "visuals"
         groups = {}
@@ -270,6 +286,16 @@ def load_pbir(def_dir: Path, report_name: str) -> dict:
             if not isinstance(v, dict):
                 if isinstance(vj.get("visualGroup"), dict):
                     groups[name] = {"box": _box(vj.get("position")), "parent": vj.get("parentGroupName")}
+                    page["groups"].append(
+                        {
+                            "id": name,
+                            "name": vj["visualGroup"].get("displayName") or "",
+                            "parent": vj.get("parentGroupName"),
+                            "named": bool(vj.get("name")),
+                            "place": vdir.name,
+                            "json": vj,
+                        }
+                    )
                 continue
             fields = set()
             walk_fields(vj, fields)
@@ -282,6 +308,9 @@ def load_pbir(def_dir: Path, report_name: str) -> dict:
                     "fields": fields,
                     "hidden": bool(vj.get("isHidden")),
                     "parent": vj.get("parentGroupName"),
+                    "named": bool(vj.get("name")),
+                    "place": vdir.name,
+                    "json": vj,
                 }
             )
             page["visuals"].append(item)
@@ -307,6 +336,8 @@ def load_legacy_report(path: Path, report_name: str) -> dict:
         filters = set()
         walk_fields(loads_maybe(sec.get("filters")), filters, role="Filter")
         scfg = loads_maybe(sec.get("config")) or {}
+        uses = set()
+        walk_fields(scfg.get("objects"), uses, role="Page formatting")
         page = {
             "id": sec.get("name") or f"page{idx}",
             "name": sec.get("displayName") or f"Page {idx + 1}",
@@ -314,7 +345,12 @@ def load_legacy_report(path: Path, report_name: str) -> dict:
             "hidden": scfg.get("visibility") == 1,
             "kind": "",
             "filters": filters,
+            "uses": uses,
             "visuals": [],
+            "groups": [],
+            "named": bool(sec.get("name")),
+            "place": str(idx),
+            "json": {k: v for k, v in sec.items() if k != "visualContainers"},
             "width": _num(sec.get("width"), 1280.0),
             "height": _num(sec.get("height"), 720.0),
         }
@@ -322,6 +358,18 @@ def load_legacy_report(path: Path, report_name: str) -> dict:
             cfg = loads_maybe(vc.get("config")) or {}
             sv = cfg.get("singleVisual")
             if not isinstance(sv, dict):
+                group = cfg.get("singleVisualGroup")
+                if isinstance(group, dict):
+                    page["groups"].append(
+                        {
+                            "id": cfg.get("name") or f"{idx}-{n}",
+                            "name": group.get("displayName") or "",
+                            "parent": cfg.get("parentGroupName"),
+                            "named": bool(cfg.get("name")),
+                            "place": str(n),
+                            "json": vc,
+                        }
+                    )
                 continue
             fields = set()
             proto = sv.get("prototypeQuery") or {}
@@ -343,6 +391,9 @@ def load_legacy_report(path: Path, report_name: str) -> dict:
                     "title": _literal_title(sv.get("vcObjects") or {}),
                     "fields": fields,
                     "hidden": ((sv.get("display") or {}).get("mode") == "hidden"),
+                    "named": bool(cfg.get("name")),
+                    "place": str(n),
+                    "json": vc,
                 }
             )
             page["visuals"].append(item)
@@ -352,6 +403,7 @@ def load_legacy_report(path: Path, report_name: str) -> dict:
     return {
         "name": report_name,
         "format": "PBIR-Legacy",
+        "json": rj,
         "pages": pages,
         "filters": report_filters,
         "measures": measures,
@@ -365,7 +417,7 @@ def load_report_dir(rdir: Path) -> dict | None:
     elif (rdir / "report.json").exists():
         report = load_legacy_report(rdir / "report.json", name)
     else:
-        warn(f"No report definition found in {rdir}")
+        warn_unread(rdir, f"No report definition found in {rdir}")
         return None
     drop_trailsbi_visuals(report)  # the TrailsBI visual shows this analysis; it is not part of it
     return report

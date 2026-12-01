@@ -17,6 +17,12 @@ def fixtures() -> Path:
     return FIXTURES
 
 
+@pytest.fixture(autouse=True)
+def no_history(monkeypatch):
+    """The tests never save runs in the real history; test_history.py turns it on in a folder."""
+    monkeypatch.setenv("TRAILSBI_HISTORY", "off")
+
+
 def page_data(html: str) -> dict:
     """The JSON a generated page carries in its <script id="data"> element."""
     m = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)

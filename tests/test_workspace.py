@@ -316,10 +316,10 @@ def test_page_and_selection_by_workspace(fixtures, tmp_path, build, capsys):
 
 
 def test_wildcard_folders(fixtures, tmp_path):
-    from trailsbi.cli import _expand
+    from trailsbi.project import expand
 
     datasets, reports = _spaces(fixtures, tmp_path)
-    got = _expand([str(datasets / "*"), str(reports)])
+    got = expand([str(datasets / "*"), str(reports)])
     assert sorted(got[:2]) == sorted([str(datasets / "Dev"), str(datasets / "Prod")]) and got[2] == str(
         reports
     )

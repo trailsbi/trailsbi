@@ -63,7 +63,7 @@ def _indent(line):
     return tabs + spaces // 4
 
 
-def _dedent(buf):
+def dedent(buf):
     fixed = [re.sub(r"^\t+", lambda m: "    " * len(m.group()), ln) for ln in buf]
     return textwrap.dedent("\n".join(fixed)).strip("\n")
 
@@ -91,7 +91,7 @@ def _gather_indented(lines, i, min_indent, stop_on_structure=False):
         i += 1
     while buf and not buf[-1].strip():
         buf.pop()
-    return _dedent(buf), i
+    return dedent(buf), i
 
 
 def _gather_fenced(lines, i):
@@ -102,7 +102,7 @@ def _gather_fenced(lines, i):
         if ln.strip().startswith("```"):
             break
         buf.append(ln)
-    return _dedent(buf), i
+    return dedent(buf), i
 
 
 def _peek_indent(lines, i):
@@ -111,10 +111,42 @@ def _peek_indent(lines, i):
     return _indent(lines[i]) if i < len(lines) else -1
 
 
-def parse_tmdl_text(text: str) -> list:
-    """Returns a tree of {kw, name, rest, expr, props, children}."""
+def _note(blocks: list, indent: int, key: str, val) -> list:
+    """Adds a property to the innermost open block and opens it: what is indented below goes inside."""
+    inside = []
+    if blocks:
+        blocks[-1][1].append((key, val, inside))
+        blocks.append((indent, inside))
+    return inside
+
+
+def _own(entries: list) -> dict:
+    """(key, value, entries inside it) as a dict; a key that repeats holds a list."""
+    out, seen = {}, set()
+    for key, text, inside in entries:
+        val = text
+        if inside:
+            val = {**({} if text is True else {"value": text}), **_own(inside)}
+        if key in seen:
+            if not isinstance(out[key], list):
+                out[key] = [out[key]]
+            out[key].append(val)
+        else:
+            out[key] = val
+        seen.add(key)
+    return out
+
+
+def parse_tmdl_text(text: str, unknown: list | None = None) -> list:
+    """Returns a tree of {kw, name, rest, expr, props, own, children}.
+
+    `props` holds an object's properties with those of its unnamed blocks, such as a measure's kpi,
+    flattened in. `own` keeps the blocks apart, as the file has them. `unknown` gets the (kind, name,
+    lines) of objects at the top of the file that aren't known.
+    """
     lines = text.replace("\r\n", "\n").split("\n")
     roots, stack = [], []
+    blocks, objects = [], []  # (indent, entries) of what is open, for `own`
     i = 0
     pending_desc = []
     while i < len(lines):
@@ -131,6 +163,8 @@ def parse_tmdl_text(text: str) -> list:
         while stack and stack[-1][0] >= d:
             stack.pop()
         parent = stack[-1][1] if stack else None
+        while blocks and blocks[-1][0] >= d:
+            blocks.pop()
 
         m = _DECL_RE.match(s)
         if m and m.group("kw") in TMDL_OBJECTS:
@@ -162,7 +196,15 @@ def parse_tmdl_text(text: str) -> list:
                     obj["expr"] = rest
             (parent["children"] if parent else roots).append(obj)
             stack.append((d, obj))
+            entries = []
+            blocks.append((d, entries))
+            objects.append((obj, entries))
             continue
+
+        if m and parent is None and not d and unknown is not None and m.group("kw") != "ref":
+            below = range(i + 1, len(lines))
+            end = next((k for k in below if lines[k].strip() and not _indent(lines[k])), None)
+            unknown.append((m.group("kw"), unquote(m.group("name")), "\n".join(lines[i:end]).rstrip()))
 
         p = _PROP_RE.match(s)
         if p and parent is not None:
@@ -174,11 +216,19 @@ def parse_tmdl_text(text: str) -> list:
                 elif val == "":
                     val, i = _gather_indented(lines, i, d + 1)
             parent["props"][key] = val
+            _note(blocks, d, key, val)
             continue
 
         if parent is not None and re.fullmatch(r"[A-Za-z_]\w*", s):
             parent["props"][s] = True  # flag such as isHidden / calculationGroup
+            _note(blocks, d, s, True)
+        elif parent is not None and m and m.group("rest") is None and m.group("kw") != "ref":
+            _note(blocks, d, m.group("kw"), True).append(("name", unquote(m.group("name")), []))
+        elif blocks and not p:
+            blocks.append((d, []))  # a line that isn't understood: what is inside it is not its parent's
         i += 1
+    for obj, entries in objects:
+        obj["own"] = _own(entries)
     return roots
 
 

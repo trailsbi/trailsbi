@@ -986,6 +986,9 @@ def bpa_evaluate(inv: dict) -> tuple:
             for tb, cs in cols_by_table.items():
                 if nm in cs:
                     ref_cols.add((tb, nm))
+    # Every other place that refers to a field: KPIs, detail rows, functions and so on.
+    ref_cols |= inv.get("usedColumns", set())
+    ref_meas |= inv.get("usedMeasures", set())
     dq = any(p["mode"] == "directquery" for t in T for p in t["partitions"])
 
     # ---------------- Performance ----------------

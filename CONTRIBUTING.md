@@ -25,6 +25,19 @@ src/trailsbi/
   function_help.py  DAX and Power Query function help for the page (dax_functions.py, data/)
   brand.py          product name, version and logo
   icons.py          inline SVG icons
+  objects.py        the objects of a semantic model, under Microsoft's names
+  references.py     what DAX and report fields point at, and what isn't there
+  uses.py           what each object of a semantic model uses
+  ids.py            IDs that stay the same when something is renamed
+  files.py          the files of a report or semantic model
+  snapshot.py       what a saved run holds: the whole project as one JSON document
+  history.py        saved runs; record.py saves one, runs_command.py is `trailsbi runs`
+  side.py           one side of a diff; canon.py writes code so that it can be compared
+  match.py          pairs the objects of a diff's two sides; changes.py lists what changed
+  impact.py         what a change breaks; impact_text.py and impact_page.py write it
+  diff_command.py   `trailsbi diff`
+  scan.py           `trailsbi scan`; scan_command.py writes its report
+  outputs.py        where diff and scan write; pages.py is what their pages share
   utils.py          warnings, file reading and small value helpers
   web/
     page.html       page skeleton

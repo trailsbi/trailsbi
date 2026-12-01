@@ -5,28 +5,36 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
-import glob
 import re
 import sys
 import webbrowser
 from collections import defaultdict
+from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
+from io import StringIO
 from pathlib import Path
 
 from .ai_readiness import ai_readiness
 from .brand import PRODUCT, VERSION
+from .diff_command import DiffError, diff_command
 from .embed import EmbedError, adopt, embed
-from .filterfile import FilterError, apply_filter, read_filter
+from .filterfile import FilterError, FilterSpec, apply_filter, read_filter
 from .graph import build_graph, downstream_counts
 from .health import health
+from .history import HistoryError, check_name
 from .model import Model, load_model_dir, model_diagram
-from .project import Project, ProjectError, Workspace, resolve
+from .outputs import OutputError
+from .project import Project, ProjectError, Workspace, expand, resolve
+from .record import Recorder
 from .render import page_data, render_html
 from .report import load_report_dir
 from .report_page import PageError, add_page
 from .report_page import check as check_page
-from .utils import WARNINGS, warn
-from .workspace import SelectionError, build_items, default_scope, labels, list_lines, select
+from .runs_command import runs_command
+from .scan_command import scan_command
+from .snapshot import Selection
+from .utils import UNREAD, WARNINGS, warn, warn_unread
+from .workspace import SelectionError, build_items, default_scope, labels, list_lines, sel_names, select
 
 _COUNT_WORDS = {
     "model": ("semantic model", "semantic models"),
@@ -53,6 +61,8 @@ def build_parser() -> argparse.ArgumentParser:
         description=f"{PRODUCT}: follow any field from source to visual. Builds one offline "
         "HTML page with the lineage, model, reports, health and AI readiness of a "
         "Power BI project.",
+        epilog="Other commands: trailsbi diff (what changed and what breaks), trailsbi scan (a security "
+        "check) and trailsbi runs (the saved runs). Each has its own --help.",
     )
     ap.add_argument("--version", action="version", version=f"{PRODUCT} {VERSION}")
     ap.add_argument(
@@ -79,6 +89,13 @@ def build_parser() -> argparse.ArgumentParser:
         "visual on it. Close the project in Power BI Desktop first. The HTML page is then written "
         "only when -o or --open is given.",
     )
+    ap.add_argument(
+        "--run",
+        metavar="NAME",
+        help="name this run, to find it again: every run is saved on this machine, and named ones are "
+        'kept until you delete them ("trailsbi runs" lists them)',
+    )
+    ap.add_argument("--no-save", action="store_true", help="don't save this run")
     sel = ap.add_argument_group(
         "choosing what to build in a workspace folder",
         "Without these the whole folder is built. A name may be the display name, the path inside "
@@ -132,7 +149,7 @@ def _load(target):
         except Exception as exc:  # one broken model should not stop a whole workspace
             if not workspace:
                 raise
-            warn(f"Could not read the semantic model {rel}: {exc}")
+            warn_unread(model_dir, f"Could not read the semantic model {rel}: {exc}")
             continue
         models.append(
             {
@@ -167,7 +184,7 @@ def _load(target):
         except Exception as exc:
             if not workspace:
                 raise
-            warn(f"Could not read the report {rel}: {exc}")
+            warn_unread(report_dir, f"Could not read the report {rel}: {exc}")
             continue
         if report:
             report.update(
@@ -183,15 +200,6 @@ def _load(target):
             )
             reports.append(report)
     return models, reports
-
-
-def _expand(targets: list) -> list:
-    """Folder names with * or ?, which the Windows command prompt passes on as typed."""
-    out = []
-    for t in targets:
-        hits = sorted(p for p in glob.glob(t) if Path(p).is_dir()) if any(c in t for c in "*?") else []
-        out += hits or [t]
-    return out
 
 
 def _summary(counts, graph, sections) -> str:
@@ -239,6 +247,8 @@ def run(
     list_only=False,
     workspaces=None,
     split=False,
+    save=False,
+    run_name=None,
 ) -> Path | None:
     """Builds the page for one project and returns where it was written.
 
@@ -247,15 +257,22 @@ def run(
     The HTML page itself is then written only when `output` or `open_page` asks for it.
     `filter_file` is a --filter file: its "scope" chooses like `models` and `reports`, and its
     "filter" leaves reports, pages and visuals out of the analysis.
+    `save` keeps a snapshot in the saved runs, called `run_name` when that is given.
     """
     WARNINGS.clear()
+    UNREAD.clear()
     started = _dt.datetime.now()
     try:
         spec = read_filter(filter_file) if filter_file else None
     except FilterError as exc:
         raise ProjectError(str(exc)) from exc
     scope = spec.scope if spec else None
+    if run_name is not None:
+        check_name(run_name)
+    rec = Recorder(save, run_name)
     project = resolve(project_path)
+    targets = project_path if isinstance(project_path, (list, tuple)) else [project_path]
+    rec.start(project, list(targets) or ["."], _selection(models, reports, workspaces, with_reports, spec))
     workspace = isinstance(project, Workspace)
     chosen = False
     if workspace:
@@ -301,8 +318,8 @@ def run(
             no_page = str(exc)
         adopt(project.model_dir)  # an unmarked TrailsBI table from the preview: leave it out from now on
     if split:
-        return _split(project, chosen, started, output, open_page, spec)
-    return _build(
+        return _split(project, chosen, started, output, open_page, spec, rec)
+    out = _build(
         project,
         workspace,
         chosen,
@@ -313,6 +330,23 @@ def run(
         no_page,
         title=_page_name(project, chosen, output, embed_data),
         spec=spec,
+        rec=rec,
+    )
+    rec.save()
+    return out
+
+
+def _selection(models, reports, workspaces, with_reports, spec) -> Selection:
+    scope = spec.scope if spec else {"models": [], "reports": [], "workspaces": []}
+    rules = None
+    if spec and spec.mode:
+        rules = {spec.mode: {"reports": spec.reports, "pages": spec.pages, "visuals": spec.visuals}}
+    return Selection(
+        models=sel_names(models) + scope["models"],
+        reports=sel_names(reports) + scope["reports"],
+        workspaces=sel_names(workspaces) + scope["workspaces"],
+        with_reports=with_reports,
+        filter=rules,
     )
 
 
@@ -360,7 +394,7 @@ def _check_filter(project: Workspace, spec) -> None:
         raise ProjectError(str(exc)) from exc
 
 
-def _split(project: Workspace, chosen, started, output, open_page, spec=None) -> Path:
+def _split(project: Workspace, chosen, started, output, open_page, spec, rec) -> Path:
     """Writes one page per semantic model and its reports, into one folder; returns the folder."""
     if output and Path(output).suffix.lower() in (".html", ".htm"):
         raise ProjectError("With --split, -o is the folder to write the pages into, not an .html file.")
@@ -404,6 +438,11 @@ def _split(project: Workspace, chosen, started, output, open_page, spec=None) ->
             part=True,
         )
     print(f"\nWrote {len(groups)} pages to {folder}")
+    if rec.wanted:  # one run of everything, as without --split
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            WARNINGS.clear()
+            rec.do(lambda: _analyse(project, True, spec, rec))
+    rec.save()
     if open_page:
         webbrowser.open(folder.resolve().as_uri())
     return folder
@@ -431,6 +470,31 @@ def _safe_name(name: str) -> str:
     return re.sub(r'[\\/:*?"<>|]+', "-", name).strip(" .-") or "page"
 
 
+def _analyse(project, workspace, spec, rec, part=False) -> tuple:
+    """Reads the chosen reports and models and works out everything the page and the snapshot show."""
+    models, reports = _load(project)
+    every_report = reports
+    rec.identify(models, reports)
+    summary = None
+    if spec and spec.mode:
+        try:
+            reports, summary = apply_filter(spec, reports, quiet=part)
+        except FilterError as exc:
+            raise ProjectError(str(exc)) from exc
+        if part:
+            summary["part"] = True
+        _print_filter(summary)
+
+    graph, pages = build_graph(models, reports)
+    downstream_counts(graph)
+    sections = health(graph, models, reports)
+    ai_rules = ai_readiness(graph, models, reports)
+    found = list(WARNINGS)  # what taking the snapshot has to say isn't for the page
+    rec.take(project, workspace, models, reports, every_report, graph, (sections, ai_rules))
+    WARNINGS[:] = found
+    return models, reports, summary, graph, pages, sections, ai_rules
+
+
 def _build(
     project,
     workspace,
@@ -444,6 +508,7 @@ def _build(
     title=None,
     spec=None,
     part=False,
+    rec=None,
 ) -> Path | None:
     """Reads the chosen reports and models and writes the page (or, with embed_data, the table).
 
@@ -463,21 +528,8 @@ def _build(
         )
     else:
         print(f"Scanning: {project.name}")
-    models, reports = _load(project)
-    summary = None
-    if spec and spec.mode:
-        try:
-            reports, summary = apply_filter(spec, reports, quiet=part)
-        except FilterError as exc:
-            raise ProjectError(str(exc)) from exc
-        if part:
-            summary["part"] = True
-        _print_filter(summary)
-
-    graph, pages = build_graph(models, reports)
-    downstream_counts(graph)
-    sections = health(graph, models, reports)
-    ai_rules = ai_readiness(graph, models, reports)
+    rec = rec or Recorder(None, False)
+    models, reports, summary, graph, pages, sections, ai_rules = _analyse(project, workspace, spec, rec, part)
 
     counts = defaultdict(int)
     for node in graph.nodes.values():
@@ -540,8 +592,9 @@ def _build(
         )
         print(
             "  Open the project in Power BI Desktop and refresh the TrailsBI table (Home > Refresh).\n"
-            "  It holds this report's names, DAX and data source addresses: anyone who can see the\n"
-            "  model can read them through the TrailsBI visual."
+            "  It holds this report's names, DAX and data source addresses, and what someone typed into the\n"
+            "  project, such as a password: anyone who can open the report can read it in the\n"
+            "  TrailsBI visual. trailsbi scan looks for passwords."
         )
         if no_page:
             print(f"\nDid not add the TrailsBI page to the report: {no_page}")
@@ -569,21 +622,68 @@ def _build(
     return out
 
 
+def read(targets: list, selection: dict | None) -> tuple:
+    """(snapshot, name) of a project, without writing or saving anything. `selection` is a
+    snapshot's: the project is read the way that one was."""
+    WARNINGS.clear()
+    UNREAD.clear()
+    asked = selection or {}
+    spec = None
+    if asked.get("filter"):
+        ((mode, rules),) = asked["filter"].items()
+        spec = FilterSpec(
+            "", mode=mode, reports=rules["reports"], pages=rules["pages"], visuals=rules["visuals"]
+        )
+    with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+        targets = expand([str(t) for t in targets])
+        project = resolve(targets)
+        rec = Recorder(False, keep_document=True)
+        chosen = [asked.get(k) or [] for k in ("models", "reports", "workspaces")]
+        rec.start(project, targets, Selection(*chosen, bool(asked.get("withReports")), asked.get("filter")))
+        workspace = isinstance(project, Workspace)
+        if workspace:
+            project.names = labels(project.models, project.rel)
+            project.names.update(labels([r for r, _m, _p in project.reports], project.rel))
+            rlabels = {r: project.names[r] for r, _m, _p in project.reports}
+            mlabels = {m: project.names[m] for m in project.models}
+            models, reports, spaces = chosen
+            select(project, mlabels, rlabels, models, reports, bool(asked.get("withReports")), spaces)
+        WARNINGS.clear()
+        _analyse(project, workspace, spec, rec)
+    places = [Path(t).expanduser().resolve() for t in targets]
+    return rec.doc, ", ".join(p.stem if p.is_file() else p.name for p in places)
+
+
 def main(argv=None) -> int:
     """Runs the command line and returns the exit code.
 
     0: the page was written (or, with --embed, the table). 1: a file could not be read or written.
     2: the path does not lead to exactly one project, or --embed could not write the table.
     """
-    args = build_parser().parse_args(argv)
+    argv = list(sys.argv[1:] if argv is None else argv)
+    command = argv[0] if argv[:1] in (["runs"], ["diff"], ["scan"]) else None
+    args = None if command else build_parser().parse_args(argv)
     # A Windows console or pipe may not be able to show every character in a
     # project name; print a replacement character rather than stop.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
+    if command:
+        try:
+            if command == "diff":
+                return diff_command(argv[1:], read)
+            return (runs_command if command == "runs" else scan_command)(argv[1:])
+        except (ProjectError, HistoryError, DiffError, OutputError, SelectionError) as exc:
+            print(f"\n{exc}", file=sys.stderr)
+            return 2
+        except OSError as exc:
+            print(f"\nCould not finish: {exc}", file=sys.stderr)
+            return 1
     try:
+        if args.run is not None and args.no_save:
+            raise HistoryError("--run and --no-save do not go together: a run has a name once it is saved.")
         run(
-            _expand(args.project),
+            expand(args.project),
             args.output,
             args.open,
             args.embed,
@@ -593,9 +693,11 @@ def main(argv=None) -> int:
             with_reports=args.with_reports,
             workspaces=args.workspace,
             split=args.split,
+            save=not args.no_save,
+            run_name=args.run,
             list_only=args.list,
         )
-    except (ProjectError, EmbedError, PageError) as exc:
+    except (ProjectError, EmbedError, PageError, HistoryError) as exc:
         print(f"\n{exc}", file=sys.stderr)
         return 2
     except OSError as exc:

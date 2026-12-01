@@ -11,7 +11,7 @@ _M_TOKEN = re.compile(
     r"""
     (?P<ws>\s+)
   | (?P<lc>//[^\n]*)
-  | (?P<bc>/\*.*?\*/)
+  | (?P<bc>/\*.*?(?:\*/|\Z))
   | (?P<str>"(?:[^"]|"")*")
   | (?P<qid>\#"(?:[^"]|"")*")
   | (?P<id>\#?[^\W\d]\w*(?:\.\w+)*)
@@ -295,14 +295,17 @@ def analyze_m(code: str, self_name: str, query_names: set, params: dict) -> dict
             if low == "value.nativequery":
                 native = True
             if low in SOURCE_FUNCS:
-                vals = []
+                vals, parts = [], []
                 for arg in _call_args(toks, j):
                     v = _arg_value(arg, params, used_params)
+                    parts.append(v)
                     if v:
                         vals.append(v)
                     if len(vals) == 2:
                         break
-                sources.append(_make_source(val, SOURCE_FUNCS[low], vals))
+                found = _make_source(val, SOURCE_FUNCS[low], vals)
+                found["parts"] = parts[:2]  # what an ID is made from; None can't be worked out
+                sources.append(found)
 
     if not sources and re.search(r"Binary\.FromText\s*\(|#table\s*\(", code or ""):
         sources.append(
