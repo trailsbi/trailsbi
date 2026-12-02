@@ -1,6 +1,6 @@
 # What a saved run holds
 
-Every run of `trailsbi` saves a snapshot: everything TrailsBI knows about the project, as one JSON document. Imported data is never read. Everything else in the project's report and model files is in it, as it's written. `trailsbi diff` compares two of them.
+Every run of `trailsbi` saves a snapshot: everything TrailsBI knows about the project, as one JSON document. Imported data is never read. Everything else in the project's report and model files is in it, as it's written. [`trailsbi diff`](impact.md) compares two of them.
 
 Runs are kept in your user profile, in a folder for each project:
 
@@ -14,7 +14,7 @@ project.json       where the project is, and the last number given to a run
 000014.json        its time, names, Git commit and branch, selection, counts and hashes
 ```
 
-`<project>` is a code made from where the project is: `project.json` says which one it is. Other tools can read the runs, and shouldn't change them: `diff` doesn't use a run whose hash doesn't match. [README](../README.md#saved-runs) says how runs are named, listed, deleted and turned off.
+`<project>` is a code made from where the project is: `project.json` says which one it is. Other tools can read the runs, and shouldn't change them: `diff` doesn't use a run whose hash doesn't match. [Saved runs](saved-runs.md) says how they're named, listed, deleted and turned off.
 
 The same project gives the same snapshot, byte for byte, on any machine: there is no date in it, and nothing about where the folder is. The name of a workspace folder is in it.
 

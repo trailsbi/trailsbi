@@ -1,6 +1,18 @@
 # trailsbi diff
 
-`trailsbi diff OLD NEW` compares two versions of a project and says what changed, what breaks, what may show different numbers, and what was already broken. Old first, then new.
+`trailsbi diff` compares two versions of a project and says what changed, what breaks, what may show different numbers, and what was already broken.
+
+Run TrailsBI on the project, change the report or the model, then run:
+
+```
+trailsbi diff "D:\Reports\Sales"
+```
+
+It compares the project with its last [saved run](saved-runs.md) that differs, prints the report, and writes it as a page that you can read, send or attach to a ticket. A rename is a rename, not a delete and an add, and reformatted DAX is no change.
+
+## What to compare
+
+Old first, then new. Each is a folder or a saved run.
 
 ```
 trailsbi diff "D:\Reports\Sales"                     the project, with its last saved run that differs
@@ -10,7 +22,7 @@ trailsbi diff "D:\Production" "D:\Test"              two folders
 trailsbi diff run:3 run:5 --project "D:\Reports\Sales"
 ```
 
-It prints the report, and writes it as a page. Other formats, for other uses:
+## Pages, Markdown and JSON
 
 ```
 trailsbi diff Sales                                  an HTML page, to read or send
@@ -23,6 +35,8 @@ trailsbi diff Sales -o impact.md                     the extension says the form
 Without `-o`, or with a folder, the file is called `TrailsBI Diff - Sales - 2026-12-01 10-30.html`. When there is one of that minute, the new one gets a number, `(2)`. With `-o FILE` it replaces an earlier report of `diff`, and no other file. `--open` opens it. `diff` saves no run and changes none of the project's files. The page is written in the folder you're in, so when that's the project's, it's there, next to its files: `-o` puts it somewhere else. When nothing changed since the last run, it says so and writes no file.
 
 The page is one file. It has no script and loads nothing. Its one link is to the design partner page of trailsbi.com, which is opened only if you click it. Under an effect, **Visuals** opens the list of the visuals that may change, up to 200. Other lists end after 1,000 lines. The terminal and Markdown are shorter, and the JSON has everything.
+
+## Saved runs
 
 A saved run whose hash doesn't match was changed after it was saved. `diff` says so and doesn't use it.
 
@@ -77,23 +91,6 @@ Each break has a cause: the change that removed, renamed or moved what it points
 
 When a file can't be read, or a whole model or report can't, the report starts with **Incomplete** and names it. What's in it isn't taken for removed, and Health findings aren't compared. A TMDL file with an unsolved merge conflict is read as it stands, so the report can be wrong: `trailsbi scan` lists those.
 
-## The JSON
+## For other tools
 
-The schema is [impact-1.0.schema.json](schemas/impact-1.0.schema.json). A later 1.x only adds; readers ignore what they don't know.
-
-| Key | What it holds |
-|---|---|
-| `format`, `schemaVersion`, `generator` | `trailsbi-impact`, `1.0`, and the TrailsBI that made it |
-| `old`, `new` | What was compared: `folder` or `run`, and its `label`. A run has its `number`, `names` and `when` |
-| `headline` | The sentence at the top |
-| `incomplete` | Files that couldn't be read, on which side, and the `name` of their model or report. An empty `path` is all of it |
-| `summary` | Counts |
-| `changes` | Each with its `change`, `effect`, the object on both sides, `details`, what it `holds`, the visuals it `touches`, and how the two sides were paired (`match`) |
-| `items` | The models and reports that were read, and the ID each had on the old side (`was`) |
-| `visuals` | What each visual that is touched is called, and the page and report it's on |
-| `broken`, `alreadyBroken`, `fixed` | Each with the `object`, where the reference is (`in`), what is `missing`, the change that's the `cause`, and for what breaks through something else, `via` |
-| `findings` | Health and AI Readiness findings that are `new` and `fixed` |
-| `readiness` | The structural readiness score, old and new |
-| `checked`, `notes` | Reports read, what wasn't checked, and what else there is to say |
-
-IDs are those of [saved runs](runs.md#ids): of the new version, or of the old one for what was removed. The same comparison always gives the same file.
+`--json` writes everything that the page shows, and more: see [the diff's JSON](diff-json.md).

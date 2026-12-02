@@ -663,6 +663,8 @@ def test_many_projects_are_listed_fast(home, shop, monkeypatch):
 
 def test_on_a_build_server_the_reason_is_right(home, shop, capsys, monkeypatch):
     monkeypatch.delenv("TRAILSBI_HISTORY")
+    for v in ("CI", "GITHUB_ACTIONS"):  # set where these tests run on GitHub
+        monkeypatch.delenv(v, raising=False)
     monkeypatch.setenv("TF_BUILD", "True")
     go(shop, "--run", "x")
     assert "TF_BUILD" in said(capsys)

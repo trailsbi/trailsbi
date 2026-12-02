@@ -126,6 +126,7 @@ def test_a_picture_is_a_fingerprint_and_text_is_text(tmp_path):
         ("definition.pbism", '{"a": 1}'.encode("utf-16"), None),
         ("definition/t.tmdl", "table X".encode("utf-16"), None),
     ],
+    ids=["broken", "too deep", "utf-16 json", "utf-16 tmdl"],  # Windows limits how long a test's name can be
 )
 def test_a_file_that_cannot_be_read_is_kept_as_it_is(tmp_path, name, content, kept):
     root = project(tmp_path / "S")

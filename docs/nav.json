@@ -1,0 +1,106 @@
+{
+  "sections": [
+    {
+      "name": "Get started",
+      "home": "big",
+      "pages": [
+        {
+          "title": "Install",
+          "url": "/setup/",
+          "art": "install",
+          "description": "Install TrailsBI with pip, uv or as a single file, run it on a project, and fix the Windows PATH warning."
+        },
+        {
+          "title": "Your first report",
+          "file": "first-report.md",
+          "art": "report",
+          "description": "Save a Power BI report as a project, run TrailsBI on it, and find your way around the page it writes."
+        }
+      ]
+    },
+    {
+      "name": "Guides",
+      "home": "small",
+      "pages": [
+        {
+          "title": "Workspaces",
+          "file": "workspaces.md",
+          "art": "workspace",
+          "description": "One page for a folder with several reports and models, for part of it, or for several workspaces."
+        },
+        {
+          "title": "Leave pages out",
+          "file": "cleanup.md",
+          "art": "cleanup",
+          "description": "Leave test pages, scratch reports and debug visuals out of the analysis with Cleanup and a filter file."
+        },
+        {
+          "title": "Show it in Power BI",
+          "file": "embed.md",
+          "art": "embed",
+          "description": "Show the same views inside a Power BI report, and what that changes in your project and its model."
+        },
+        {
+          "title": "Saved runs",
+          "file": "saved-runs.md",
+          "art": "runs",
+          "description": "Name, list and delete the runs that TrailsBI saves on your machine, move them or turn them off."
+        },
+        {
+          "title": "Compare versions",
+          "file": "impact.md",
+          "slug": "diff",
+          "art": "diff",
+          "description": "What trailsbi diff compares, what counts as a change, what it checks for breaks, and what it can't tell."
+        },
+        {
+          "title": "Security check",
+          "file": "scan.md",
+          "art": "scan",
+          "description": "What trailsbi scan looks for in a Power BI project: secrets, typed rows, picked values and merge conflicts."
+        },
+        {
+          "title": "Build servers",
+          "file": "build-servers.md",
+          "description": "Run TrailsBI in a pipeline, show the impact of a pull request, and fail the build when something breaks."
+        }
+      ]
+    },
+    {
+      "name": "Reference",
+      "home": "list",
+      "pages": [
+        {
+          "title": "Commands",
+          "file": "commands.md",
+          "description": "Every command and option of TrailsBI: trailsbi, diff, scan and runs, with exit codes and variables."
+        },
+        {
+          "title": "Filter file",
+          "file": "filter-file.md",
+          "description": "The JSON file that --filter reads: what to build, and what to leave out of the analysis, with an example."
+        },
+        {
+          "title": "What a saved run holds",
+          "file": "runs.md",
+          "slug": "saved-run-format",
+          "description": "The JSON document that every run of TrailsBI saves: objects, stable IDs, edges, broken references and findings."
+        },
+        {
+          "title": "The diff's JSON",
+          "file": "diff-json.md",
+          "description": "What trailsbi diff writes for other tools, key by key, with its schema: changes, breaks and their causes."
+        }
+      ]
+    },
+    {
+      "name": "Help",
+      "pages": [
+        { "title": "Support", "url": "/support/", "description": "Get help, report a problem or ask for a feature." },
+        { "title": "Trust", "url": "/trust/", "description": "What TrailsBI reads, writes and never touches, for a security review." },
+        { "title": "Privacy", "url": "/privacy/", "description": "What the tool, the visual and the website do with data." },
+        { "title": "Changelog", "url": "/changelog/", "description": "Every release of TrailsBI and what changed in it." }
+      ]
+    }
+  ]
+}

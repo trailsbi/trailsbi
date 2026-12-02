@@ -323,7 +323,7 @@ def test_the_about_dialog_has_the_link():
     text = page_template()
     about = text[text.index('<dialog id="about"') : text.index("</dialog>")]
     assert (
-        f'<a href="{PARTNERS}" target="_blank" rel="noopener noreferrer">Become a design partner</a>' in about
+        f'<a href="{PARTNERS}" target="_blank" rel="noopener noreferrer">Become a Design Partner</a>' in about
     )
 
 

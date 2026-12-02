@@ -35,13 +35,15 @@ jobs:
           - os: ubuntu-latest
             python: "3.14"
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install . pytest
-      - run: python -m pytest -q
+      # A test that takes over a minute prints where it is, so a hang shows in the log.
+      - run: python -m pytest -q -o faulthandler_timeout=60
       - name: Single-file build runs
         run: |
           python tools/build_pyz.py

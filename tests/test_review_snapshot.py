@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 
 import pytest
 
@@ -127,6 +128,21 @@ def test_very_deep_json_is_unread(tmp_path, where):
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text("[" * 100_000 + "]" * 100_000, encoding="utf-8")
     assert where in [u["path"] for u in doc(root)["unread"]]
+
+
+def test_deep_json_is_unread_also_where_python_can_read_it(tmp_path):
+    """Python 3.14 on Linux reads JSON far deeper than other versions; what TrailsBI keeps is the same."""
+    root = project(tmp_path / "S")
+    f = root / "S.SemanticModel" / "Copilot" / "settings.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text("[" * 2000 + "]" * 2000, encoding="utf-8")
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(20_000)
+    try:
+        json.loads(f.read_text(encoding="utf-8"))  # this Python reads it now
+        assert "Copilot/settings.json" in [u["path"] for u in doc(root)["unread"]]
+    finally:
+        sys.setrecursionlimit(limit)
 
 
 @pytest.mark.skipif(os.name == "nt", reason="links need rights on Windows")

@@ -242,7 +242,8 @@ def write_tmdl(folder, files=TMDL):
     for name, text in files.items():
         path = folder / "definition" / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8", newline="")
+        with path.open("w", encoding="utf-8", newline="") as f:  # write_text has newline= from 3.10
+            f.write(text)
     return folder
 
 

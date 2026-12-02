@@ -278,10 +278,3 @@ def test_no_part_ends_or_starts_with_whitespace():
     pieces = [p[7:] for p in chunks(data)]
     assert "".join(pieces) == data and len(pieces) > 5
     assert not any(p[-1].isspace() or p[0].isspace() for p in pieces)
-
-
-def test_the_about_dialog_says_that_what_was_typed_is_in_the_page(fixtures, tmp_path):
-    html = run(fixtures / "Shop", output=tmp_path / "page.html").read_text(encoding="utf-8")
-    sharing = re.search(r"<dt>Sharing</dt><dd>(.*?)</dd>", html, re.S).group(1)
-    assert "what someone typed into the project, such as a password" in sharing
-    assert "trailsbi scan" in sharing

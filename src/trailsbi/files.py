@@ -63,9 +63,23 @@ def read(f: Path, raw: bytes) -> tuple:
     if not is_json(f):
         return text, True
     try:
-        return json.loads(text), True
+        found = json.loads(text)
     except (ValueError, RecursionError):
         return text, False
+    return (text, False) if _too_deep(found) else (found, True)
+
+
+def _too_deep(value, limit: int = 1000) -> bool:
+    """Whether JSON is nested deeper than Python reads it everywhere: Python 3.14 on Linux reads
+    far deeper, and what TrailsBI keeps of a file is the same on every Python."""
+    todo = [(value, 1)]
+    while todo:
+        v, depth = todo.pop()
+        if isinstance(v, (dict, list)):
+            if depth > limit:
+                return True
+            todo += [(x, depth + 1) for x in (v.values() if isinstance(v, dict) else v)]
+    return False
 
 
 def fingerprint(raw: bytes) -> str:

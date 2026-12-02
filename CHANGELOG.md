@@ -2,13 +2,13 @@
 
 All notable changes to Trails for Power BI.
 
-## Unreleased
+## 1.8.0 - 2026-12-02
 
 - **Diff** `trailsbi diff OLD NEW` compares two versions of a project, as folders or saved runs, and shows what changed, what breaks and why, what may show different numbers, what was already broken, and what it does to Health and readiness.
 
 - **Scan** `trailsbi scan PROJECT` looks through a project or workspace for passwords, keys and tokens, rows typed into queries, values picked in filters, and merge conflicts, and writes a report as a page, Markdown (`--md`) or JSON (`--json`).
 
-- **Runs** Every trailbi run saves a snapshot on your machine in your user profile, so you can compare with it later. `--run NAME` names a run, and `trailsbi runs` lists them. `--no-save` skips one run and `TRAILSBI_HISTORY=off` turns it off.
+- **Runs** Every trailsbi run saves a snapshot on your machine in your user profile, so you can compare with it later. `--run NAME` names a run, and `trailsbi runs` lists them. `--no-save` skips one run and `TRAILSBI_HISTORY=off` turns it off.
 
 ## 1.7.1 - 2026-11-29
 
