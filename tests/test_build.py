@@ -346,6 +346,6 @@ def test_cleanup_controls_are_in_the_page(fixtures, build):
     assert "var CAN_DOWNLOAD = true" in html
 
 
-def test_readme_documents_filter_not_include():
-    text = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+def test_docs_document_filter_not_include():
+    text = (Path(__file__).parents[1] / "docs" / "commands.md").read_text(encoding="utf-8")
     assert "--filter" in text and "--include" not in text
