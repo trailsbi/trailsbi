@@ -3,7 +3,7 @@
 The JSON file that `--filter` reads. [Cleanup](cleanup.md) and [Save Scope](workspaces.md) on the page write it for you, and you can write or change it by hand.
 
 ```
-trailsbi "D:\Git\Sales workspace" --filter "Sales workspace filter.json"
+trailsbi lineage "D:\Git\Sales workspace" --filter "Sales workspace filter.json"
 ```
 
 It has a `scope`, which says what to build, a `filter`, which leaves things out of what is built, or both:

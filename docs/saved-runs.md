@@ -7,7 +7,7 @@ Every run of TrailsBI saves a snapshot of the project on your machine, so you ca
 A run that you want to find again, such as a release, gets a name:
 
 ```
-trailsbi "D:\Reports\Sales" --run release-12
+trailsbi lineage "D:\Reports\Sales" --run release-12
 ```
 
 Letters, digits, `.`, `_` and `-` can be in a name. It can't be a number, `last` or `all`. When you use a name again, the new run is called `release-12-1`, then `release-12-2`, and the terminal says so.
@@ -56,7 +56,7 @@ trailsbi diff "D:\New place\Sales" --project "D:\Reports\Sales"
 ## Turn them off, or put them elsewhere
 
 ```
-trailsbi "D:\Reports\Sales" --no-save
+trailsbi lineage "D:\Reports\Sales" --no-save
 ```
 
 `--no-save` skips one run. To turn them off, or to save them in a folder of your own, set the environment variable `TRAILSBI_HISTORY`:

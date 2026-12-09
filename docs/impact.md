@@ -89,7 +89,7 @@ Each break has a cause: the change that removed, renamed or moved what it points
 - What bookmarks and mobile layouts use. That they changed is noticed.
 - What models that read another semantic model show.
 
-When a file can't be read, or a whole model or report can't, the report starts with **Incomplete** and names it. What's in it isn't taken for removed, and Health findings aren't compared. A TMDL file with an unsolved merge conflict is read as it stands, so the report can be wrong: `trailsbi scan` lists those.
+When a file can't be read, or a whole model or report can't, the report starts with **Incomplete** and names it. What's in it isn't taken for removed, and Health findings aren't compared. A TMDL file with an unsolved merge conflict is read as it stands, so the report can be wrong.
 
 ## For other tools
 

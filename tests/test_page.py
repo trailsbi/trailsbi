@@ -130,6 +130,8 @@ def test_legacy_report_gets_the_table_and_a_reason(fixtures, tmp_path, capsys):
     assert main([str(proj), "--embed"]) == 0
     out = capsys.readouterr().out
     assert "Added the TrailsBI table" in out and "Did not add the TrailsBI page" in out and "PBIR" in out
+    # The site's embed section moved from home to the Lineage page (3 Dec 2026).
+    assert "https://trailsbi.com/lineage/#visual" in out and "trailsbi.com/#visual" not in out
     assert report.read_bytes() == before
     assert not (proj / "Legacy.Report/CustomVisuals").exists()
 

@@ -84,7 +84,7 @@ def test_project_defaults_to_the_current_folder(fixtures, tmp_path, monkeypatch,
     monkeypatch.chdir(fixtures / "Shop")
     assert main(["-o", str(tmp_path)]) == 0
     capsys.readouterr()
-    pages = list(tmp_path.glob("TrailsBI Report - Shop - *.html"))
+    pages = list(tmp_path.glob("TrailsBI Lineage - Shop - *.html"))
     assert len(pages) == 1
     assert not list(tmp_path.glob("*.csv"))
 
@@ -249,8 +249,8 @@ def test_names_cannot_break_the_page(build, tmp_path, fixtures):
 
 def test_output_into_a_folder(fixtures, tmp_path, capsys):
     assert main([str(fixtures / "Shop"), "-o", str(tmp_path)]) == 0
-    [page] = tmp_path.glob("TrailsBI Report - Shop - *.html")
-    assert re.fullmatch(r"TrailsBI Report - Shop - \d{4}-\d{2}-\d{2} \d{2}-\d{2}\.html", page.name)
+    [page] = tmp_path.glob("TrailsBI Lineage - Shop - *.html")
+    assert re.fullmatch(r"TrailsBI Lineage - Shop - \d{4}-\d{2}-\d{2} \d{2}-\d{2}\.html", page.name)
 
 
 def test_output_name_names_the_page(fixtures, tmp_path, capsys):
@@ -258,7 +258,7 @@ def test_output_name_names_the_page(fixtures, tmp_path, capsys):
     page = tmp_path / "Sales & Returns.html"
     assert main([str(fixtures / "Shop"), "-o", str(page)]) == 0
     html = page.read_text(encoding="utf-8")
-    assert "<title>Sales &amp; Returns – Trails for Power BI</title>" in html
+    assert "<title>Sales &amp; Returns – TrailsBI Lineage</title>" in html
     assert re.search(r'<div id="boot".*?<h2>Sales &amp; Returns</h2>', html, re.S)
     assert '<h1 title="Sales &amp; Returns">Sales &amp; Returns</h1>' in html
     blob = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1)

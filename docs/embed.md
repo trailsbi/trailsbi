@@ -14,7 +14,7 @@
 3. Embed it:
 
    ```
-   trailsbi "D:\Reports\Sales" --embed
+   trailsbi lineage "D:\Reports\Sales" --embed
    ```
 
 4. Open the project and refresh (**Home > Refresh**), so the new table loads.

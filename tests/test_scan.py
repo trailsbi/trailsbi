@@ -285,13 +285,23 @@ def test_picked_values(here, tmp_path):
     assert "North" not in Path("scan.json").read_text(encoding="utf-8")
 
 
-# ---------------------------------------------------------------- merge conflicts
+# ---------------------------------------------------------------- merge conflicts are not Scan's
 
 
-def test_a_merge_conflict(here, shop):
+def test_a_merge_conflict_is_not_reported(here, shop, capsys):
+    """Scan no longer looks for merge conflicts (5 Dec 2026): not in the JSON, the terminal, Markdown, the page or the help."""
     tmdl(shop, "table T\n<<<<<<< HEAD\n\tmeasure A = 1\n=======\n\tmeasure A = 2\n>>>>>>> other\n")
-    (f,) = found(scan(shop), "conflict")
-    assert (f["path"], f["line"]) == ("Shop.SemanticModel/definition/tables/Extra.tmdl", 2)
+    assert [f for f in scan(shop)["findings"] if f["section"] == "conflict" or "onflict" in f["kind"]] == []
+    assert main(["scan", str(shop), "-o", "a.html"]) == 0
+    assert main(["scan", str(shop), "--md", "-o", "a.md"]) == 0
+    with pytest.raises(SystemExit):
+        main(["scan", "--help"])
+    out = (
+        capsys.readouterr().out
+        + (here / "a.html").read_text(encoding="utf-8")
+        + (here / "a.md").read_text(encoding="utf-8")
+    )
+    assert "onflict" not in out
 
 
 # ---------------------------------------------------------------- what is scanned
@@ -406,8 +416,31 @@ def test_the_page_stands_alone(here, shop):
     assert main(["scan", str(shop), "-o", "a.html"]) == 0
     text = (here / "a.html").read_text(encoding="utf-8")
     assert "<script" not in text and "&lt;script&gt;" in text
-    assert "default-src 'none'" in text and not re.search(r"(?:src|href)=\"https?:", text)
+    # The only addresses on the page are links: the design partner link at its end, and About's (the user,
+    # 8 Dec 2026). Nothing is loaded from anywhere.
+    assert "default-src 'none'" in text
+    assert set(re.findall(r"(?:src|href)=\"(https?:[^\"]*)\"", text)) == {
+        "https://trailsbi.com/design-partners/",
+        "https://trailsbi.com",
+        "https://github.com/trailsbi",
+    }
+    assert not re.search(r"src=\"https?:", text)
     assert str(shop.parent) not in text
+
+
+def test_every_table_has_the_same_columns(here, shop):
+    # The user, 9 Dec 2026: the same column widths in every table, so the page looks clean: What 15%, Where
+    # 30%, File 40%, Found 15%; with nothing to show, as for typed rows, File takes 55%.
+    tmdl(shop, f"expression 'Api Key' = \"{S}\"\n")
+    assert main(["scan", str(shop), "-o", "a.html"]) == 0
+    text = (here / "a.html").read_text(encoding="utf-8")
+    tables = re.findall(r"<h2>([^<]+)</h2>.*?<table>(.*?)</table>", text, re.S)
+    widths = {title: re.findall(r'<col class="?c-([\w-]+)"?>', t) for title, t in tables}
+    assert widths["Secrets"] == ["what", "where", "file", "found"]
+    assert widths["Typed rows"] == ["what", "where", "file-wide"]
+    css = re.search(r"<style>(.*?)</style>", text, re.S).group(1)
+    for name, pc in (("what", 15), ("where", 30), ("file", 40), ("found", 15), ("file-wide", 55)):
+        assert re.search(rf"col\.c-{name}\{{width:{pc}%\}}", css), f"{name} is not {pc}%"
 
 
 def test_the_json_s_shape(here, shop):
@@ -431,3 +464,10 @@ def test_control_characters_are_not_printed(here, shop, capsys):
 
 def test_write_json_is_used():
     assert write_json
+
+
+def test_a_page_of_trailsbi_1_8_is_replaced(here, shop):
+    old = "<!DOCTYPE html>\n<html><head><title>Scan of Shop \N{EN DASH} Trails for Power BI</title></head></html>\n"
+    (here / "a.html").write_text(old, encoding="utf-8")
+    assert main(["scan", str(shop), "-o", "a.html"]) == 0
+    assert "TrailsBI Scan</title>" in (here / "a.html").read_text(encoding="utf-8")

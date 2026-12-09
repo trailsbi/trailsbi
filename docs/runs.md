@@ -1,6 +1,6 @@
 # What a saved run holds
 
-Every run of `trailsbi` saves a snapshot: everything TrailsBI knows about the project, as one JSON document. Imported data is never read. Everything else in the project's report and model files is in it, as it's written. [`trailsbi diff`](impact.md) compares two of them.
+Every run of `trailsbi lineage` saves a snapshot: everything TrailsBI knows about the project, as one JSON document. Imported data is never read. Everything else in the project's report and model files is in it, as it's written. [`trailsbi diff`](impact.md) compares two of them.
 
 Runs are kept in your user profile, in a folder for each project:
 

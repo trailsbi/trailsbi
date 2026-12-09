@@ -16,11 +16,11 @@ _KINDS = {".html": "html", ".htm": "html", ".md": "md", ".json": "json"}
 _OWN = {
     "Diff": re.compile(
         rb'\A\s*\{\s*"format":\s*"trailsbi-impact"|\A## Impact of [^\n]{0,900}? ' + "→".encode() + rb" "
-        rb"|<title>Impact of [^<]{0,900} " + "–".encode() + rb" Trails for Power BI</title>"
+        rb"|<title>Impact of [^<]{0,900} " + "–".encode() + rb" (?:Trails for Power BI|TrailsBI Diff)</title>"
     ),
     "Scan": re.compile(
         rb'\A\s*\{\s*"format":\s*"trailsbi-scan"|\A## Scan of [^\n]{0,900}?: (?:\d+|no) secrets? found in '
-        rb"|<title>Scan of [^<]{0,900} " + "–".encode() + rb" Trails for Power BI</title>"
+        rb"|<title>Scan of [^<]{0,900} " + "–".encode() + rb" (?:Trails for Power BI|TrailsBI Scan)</title>"
     ),
 }
 

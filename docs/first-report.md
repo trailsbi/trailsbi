@@ -13,14 +13,14 @@ If you only have a `.pbix` file, open it in Power BI Desktop and save it this wa
 Point it at the `.pbip` file, or at the folder that holds it:
 
 ```
-trailsbi "D:\Reports\Sales\Sales.pbip" --open
+trailsbi lineage "D:\Reports\Sales\Sales.pbip" --open
 ```
 
-In the project's folder, `trailsbi` alone is enough. It writes one page, such as `TrailsBI Report - Sales - 2026-12-01 10-30.html`, to the folder you're in, and `--open` opens it. To choose the place or the name:
+In the project's folder, `trailsbi lineage` alone is enough. It writes one page, such as `TrailsBI Lineage - Sales - 2026-12-01 10-30.html`, to the folder you're in, and `--open` opens it. To choose the place or the name:
 
 ```
-trailsbi "D:\Reports\Sales" -o sales.html            this file, whose name the page shows too
-trailsbi "D:\Reports\Sales" -o "D:\Lineage"          the usual name, in this folder (it has to exist)
+trailsbi lineage "D:\Reports\Sales" -o sales.html    this file, whose name the page shows too
+trailsbi lineage "D:\Reports\Sales" -o "D:\Lineage"  the usual name, in this folder (it has to exist)
 ```
 
 ## 3. Read the page
@@ -48,7 +48,7 @@ Scanning: Store Sales
   260 dependencies
   Health: 23 of 79 rules have findings · 12 errors, 141 warnings, 6 info
 
-Wrote TrailsBI Report - Store Sales - 2026-12-01 10-30.html
+Wrote TrailsBI Lineage - Store Sales - 2026-12-01 10-30.html
 
 Saved run 1
 ```

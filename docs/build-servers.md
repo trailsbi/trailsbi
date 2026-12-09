@@ -65,7 +65,7 @@ The same works for the [security check](scan.md), which lists secrets in `findin
 ## A page for every commit
 
 ```
-trailsbi "$PWD" -o lineage.html
+trailsbi lineage "$PWD" -o lineage.html
 ```
 
 The page is one file that loads nothing, so you can publish it or keep it with the build. It shows the project as it is, so publish it only where the project may go.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>__TITLE__ – Trails for Power BI</title>
+<title>__TITLE__ – TrailsBI Lineage</title>
 <link rel="icon" href="__FAVICON__">
 <style>__STYLES__</style>
 </head>
@@ -20,23 +20,21 @@
   </div>
 </div>
 <header>
-  <div class="brand"><a class="logo-link" href="https://trailsbi.com" target="_blank" rel="noopener noreferrer" title="Trails for Power BI · trailsbi.com"><svg class="logo" viewBox="__LOGOVB__" role="img" aria-label="TrailsBI">__LOGO__</svg><svg class="logo-mark" viewBox="__MARKVB__" aria-hidden="true">__MARK__</svg></a><span class="bsep" aria-hidden="true"></span><h1 title="__TITLE__">__TITLE__</h1></div>
+  <div class="brand"><a class="logo-link" href="https://trailsbi.com" target="_blank" rel="noopener noreferrer" title="TrailsBI Lineage · trailsbi.com"><svg class="logo" viewBox="__LOGOVB__" role="img" aria-label="TrailsBI">__LOGO__</svg><svg class="logo-mark" viewBox="__MARKVB__" aria-hidden="true">__MARK__</svg></a><span class="bar" aria-hidden="true"></span><span class="component">Lineage</span><h1 title="__TITLE__">__TITLE__</h1></div>
   <div class="gsearch" role="search">
     <span id="gIcon"></span>
     <input type="search" id="q" placeholder="Search" aria-label="Search" title="Enter jumps to the next match · Esc clears">
     <span id="hits" aria-live="polite"></span>
     <kbd>/</kbd>
   </div>
-  <div class="hright"><p id="meta"></p>
-    <button id="themeBtn" class="hbtn"></button>
-    <button id="aboutBtn" class="hbtn" title="About Trails for Power BI" aria-label="About Trails for Power BI" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7.25" y="7" width="1.5" height="4.6" rx=".7" fill="currentColor"/><circle cx="8" cy="4.9" r=".95" fill="currentColor"/></svg></button></div>
+  <div class="hright"><p id="meta" class="meta"><span id="metaGen"></span></p></div>
 </header>
 <dialog id="about" aria-labelledby="aboutTitle">
   <div class="ab-head"><svg class="logo" viewBox="__LOGOVB__" role="img" aria-label="TrailsBI" id="aboutTitle">__LOGO__</svg>
     <button class="ab-x" id="aboutClose" aria-label="Close">&times;</button></div>
   <p class="ab-tag">__TAGLINE__</p>
   <dl>
-    <dt>Version</dt><dd>Trails for Power BI __VERSION__</dd>
+    <dt>Version</dt><dd>TrailsBI Lineage __VERSION__</dd>
     <dt>Generated</dt><dd id="aboutGen"></dd>
     <dt>Licence</dt><dd>Apache License 2.0. Provided as is, without warranty of any kind.</dd>
     <dt>Your data</dt><dd>Runs entirely on your machine. Nothing is uploaded, collected or sent anywhere.</dd>
@@ -67,6 +65,10 @@
   <button data-tab="report" title="Reports"><span class="rail-ic" data-icon="nav_report"></span>Reports</button>
   <button data-tab="health" title="Health"><span class="rail-ic" data-icon="nav_health"><span class="rail-filter"></span></span>Health</button>
   <button data-tab="ai" title="AI Readiness"><span class="rail-ic" data-icon="nav_ai"><span class="rail-filter"></span></span>AI Readiness</button>
+  <div class="rail-end">
+    <button id="themeBtn" class="hbtn"></button>
+    <button id="aboutBtn" class="hbtn" title="About TrailsBI Lineage" aria-label="About TrailsBI Lineage" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7.25" y="7" width="1.5" height="4.6" rx=".7" fill="currentColor"/><circle cx="8" cy="4.9" r=".95" fill="currentColor"/></svg></button>
+  </div>
 </nav>
 <div class="views">
   <div class="toolbar" id="toolbar">

@@ -2,7 +2,7 @@
 var MODELS = D.meta.models || [], REPORTS = D.meta.reports || [];
 var MODEL_BY_KEY = new Map(MODELS.map(function (m) { return [m.key, m]; }));
 function plural(nm, one, many) { return nm + " " + (nm === 1 ? one : many); }
-$("meta").textContent = "Output generated on " + D.meta.generated;
+$("metaGen").textContent = "Generated on " + D.meta.generated;
 $("aboutGen").textContent = D.meta.generated;          // the header drops the line when it is narrow
 
 /* Theme: the system's light or dark setting, until the switch picks one (remembered). */
@@ -35,11 +35,11 @@ $("themeBtn").addEventListener("click", function () { setTheme(themeNow() === "d
 document.querySelectorAll(".rail .rail-ic").forEach(function (el) {
   el.insertBefore(icon(el.getAttribute("data-icon"), 22), el.firstChild);
 });
-document.querySelectorAll(".rail button").forEach(function (b) {
+document.querySelectorAll(".rail button[data-tab]").forEach(function (b) {
   b.addEventListener("click", function () { switchTab(b.dataset.tab); });
 });
 function switchTab(name) {
-  document.querySelectorAll(".rail button").forEach(function (b) {
+  document.querySelectorAll(".rail button[data-tab]").forEach(function (b) {
     var on = b.dataset.tab === name;
     b.classList.toggle("on", on);
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");

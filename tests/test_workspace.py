@@ -384,7 +384,7 @@ def _shown_names(path):
     """The page's name in the browser title, the loading screen, the header and the page data."""
     text = path.read_text(encoding="utf-8")
     return {
-        re.search(r"<title>(.*?) – Trails for Power BI</title>", text).group(1),
+        re.search(r"<title>(.*?) – TrailsBI Lineage</title>", text).group(1),
         re.search(r'<div id="boot".*?<h2>(.*?)</h2>', text, re.S).group(1),
         re.search(r"<h1 [^>]*>(.*?)</h1>", text).group(1),
         _page_meta(path)["name"],
@@ -397,7 +397,7 @@ def test_one_chosen_model_names_the_page(fixtures, tmp_path, extra):
     out.mkdir()
     assert main([str(_workspace(fixtures, tmp_path)), "-m", "Shop", *extra, "-o", str(out)]) == 0
     [page] = out.glob("*.html")
-    assert re.fullmatch(r"TrailsBI Report - Shop - \d{4}-\d{2}-\d{2} \d{2}-\d{2}\.html", page.name)
+    assert re.fullmatch(r"TrailsBI Lineage - Shop - \d{4}-\d{2}-\d{2} \d{2}-\d{2}\.html", page.name)
     assert _shown_names(page) == {"Shop"}
 
 
@@ -405,7 +405,7 @@ def test_several_chosen_models_keep_the_workspace_name(fixtures, tmp_path):
     out = tmp_path / "out"
     out.mkdir()
     assert main([str(_workspace(fixtures, tmp_path)), "-m", "Shop,Spare", "-o", str(out)]) == 0
-    [page] = out.glob("TrailsBI Report - Workspace - *.html")
+    [page] = out.glob("TrailsBI Lineage - Workspace - *.html")
     assert _shown_names(page) == {"Workspace"}
 
 

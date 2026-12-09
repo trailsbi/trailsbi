@@ -29,7 +29,7 @@ body:
     attributes:
       label: TrailsBI version
       description: Output of `trailsbi --version`
-      placeholder: Trails for Power BI 1.0.1
+      placeholder: TrailsBI 1.9.0
     validations:
       required: true
   - type: input

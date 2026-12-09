@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from html import escape
 
+from .brand import DIFF
 from .impact_text import Report, checked, code_lines, first, label, one_line
 from .pages import e
 from .pages import page as shell
@@ -105,7 +106,7 @@ def page(doc: dict) -> str:
         '<p class="note">Does your team approve changes like this one? '
         f'<a href="{PARTNERS}" target="_blank" rel="noopener noreferrer">Become a design partner</a></p>'
     )
-    return shell(f"Impact of {doc['project']}", "What a change does", "".join(out), _STYLES)
+    return shell(f"Impact of {doc['project']}", "What a change does", "".join(out), _STYLES, component=DIFF)
 
 
 def _changes(r: Report, changes: list) -> str:

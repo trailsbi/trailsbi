@@ -9,12 +9,10 @@ import re
 import shutil
 from pathlib import Path
 
-import pytest
-
 from test_diff import MODEL, PAGES, Compare, build, edited, model, swap, visual
 from test_diff_command import TOTAL, go, home, said, shop, two  # noqa: F401
 from test_diff_page import L, Reader
-from trailsbi.cli import main, read
+from trailsbi.cli import read
 from trailsbi.impact import impact
 from trailsbi.impact_page import page
 from trailsbi.impact_text import markdown, terminal
@@ -181,13 +179,6 @@ def test_two_formats_get_the_same_number(home, two):  # noqa: F811
         go("diff", *two, "--md", "--json")
     stems = [p.stem for p in Path().iterdir()]
     assert len(stems) == 4 and sorted(map(stems.count, set(stems))) == [2, 2]
-
-
-def test_help_names_the_other_commands(capsys):
-    with pytest.raises(SystemExit):
-        main(["--help"])
-    text = capsys.readouterr().out
-    assert all(f"trailsbi {c}" in text for c in ("diff", "scan", "runs"))
 
 
 # ---------------------------------------------------------------- 12: which visuals

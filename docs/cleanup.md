@@ -14,7 +14,7 @@ Tables, columns and measures that only the left-out items used then show in Heal
 Then build again with it:
 
 ```
-trailsbi "D:\Git\Sales workspace" --filter "Sales filter.json"
+trailsbi lineage "D:\Git\Sales workspace" --filter "Sales filter.json"
 ```
 
 Add any `-m`, `-r` or `-w` that you built with before.

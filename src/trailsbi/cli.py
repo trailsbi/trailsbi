@@ -54,15 +54,29 @@ def _plural(n: int, words: tuple) -> str:
     return f"{n} {words[0] if n == 1 else words[1]}"
 
 
-def build_parser() -> argparse.ArgumentParser:
-    """The command line options."""
+SUITE_HELP = """TrailsBI: free tools that read a Power BI project (PBIP) on your machine.
+
+  lineage   TrailsBI Lineage: one page with the lineage, model, reports, health
+            and AI readiness of a project
+  scan      TrailsBI Scan: passwords, keys and typed data in a project's files
+  diff      TrailsBI Diff: what changed between two versions, and what breaks
+  runs      the runs saved on this machine
+
+"trailsbi PATH" is short for "trailsbi lineage PATH", whose options follow.
+Each command has its own --help. A folder named like a command is reached as
+"trailsbi ./lineage"."""
+
+LINEAGE_HELP = """TrailsBI Lineage: follow any field from source to visual. Builds one offline
+HTML page with the lineage, model, reports, health and AI readiness of a Power BI
+project. "trailsbi PATH" does the same."""
+
+
+def build_parser(prog: str = "trailsbi") -> argparse.ArgumentParser:
+    """The command line options of TrailsBI Lineage, as "trailsbi" or "trailsbi lineage"."""
     ap = argparse.ArgumentParser(
-        prog="trailsbi",
-        description=f"{PRODUCT}: follow any field from source to visual. Builds one offline "
-        "HTML page with the lineage, model, reports, health and AI readiness of a "
-        "Power BI project.",
-        epilog="Other commands: trailsbi diff (what changed and what breaks), trailsbi scan (a security "
-        "check) and trailsbi runs (the saved runs). Each has its own --help.",
+        prog=prog,
+        description=SUITE_HELP if prog == "trailsbi" else LINEAGE_HELP,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("--version", action="version", version=f"{PRODUCT} {VERSION}")
     ap.add_argument(
@@ -77,7 +91,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-o",
         "--output",
         help="where to write the HTML page; a file name is also the name the page shows (default: "
-        '"TrailsBI Report - <project> - <date time>.html" in the current folder, named after the '
+        '"TrailsBI Lineage - <project> - <date time>.html" in the current folder, named after the '
         "semantic model when you build just one)",
     )
     ap.add_argument("--open", action="store_true", help="open the page in your browser")
@@ -222,8 +236,8 @@ def _summary(counts, graph, sections) -> str:
 
 
 def default_file_name(name: str, when: _dt.datetime) -> str:
-    """'TrailsBI Report - <name> - <date time>.html'; the time uses no characters Windows refuses."""
-    return f"TrailsBI Report - {name} - {when:%Y-%m-%d %H-%M}.html"
+    """'TrailsBI Lineage - <name> - <date time>.html'; the time uses no characters Windows refuses."""
+    return f"TrailsBI Lineage - {name} - {when:%Y-%m-%d %H-%M}.html"
 
 
 def _output_path(output, name: str, when: _dt.datetime) -> Path:
@@ -662,7 +676,10 @@ def main(argv=None) -> int:
     """
     argv = list(sys.argv[1:] if argv is None else argv)
     command = argv[0] if argv[:1] in (["runs"], ["diff"], ["scan"]) else None
-    args = None if command else build_parser().parse_args(argv)
+    if argv[:1] == ["lineage"]:
+        args = build_parser("trailsbi lineage").parse_args(argv[1:])
+    else:
+        args = None if command else build_parser().parse_args(argv)
     # A Windows console or pipe may not be able to show every character in a
     # project name; print a replacement character rather than stop.
     for stream in (sys.stdout, sys.stderr):

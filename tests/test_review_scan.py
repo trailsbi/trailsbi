@@ -250,9 +250,9 @@ def test_a_picture_is_not_listed(here, shop):
 
 
 def test_the_pbip_is_searched(here, shop):
-    put(shop, "Shop.pbip", "<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> x\n")
-    (f,) = found(scan(shop), "conflict")
-    assert (f["path"], f["line"]) == ("Shop.pbip", 1)
+    put(shop, "Shop.pbip", json.dumps({"x": f"pwd={S}"}))
+    (f,) = found(scan(shop))
+    assert f["path"] == "Shop.pbip"
 
 
 def test_the_pbips_of_a_workspace_are_searched(here, tmp_path):

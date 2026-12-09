@@ -3,25 +3,33 @@
 Every command and every option. `--help` shows them in the terminal too.
 
 ```
-trailsbi                                             build the page
-trailsbi diff                                        what changed, and what breaks
-trailsbi scan                                        a security check
+trailsbi lineage                                     TrailsBI Lineage: the page of a project
+trailsbi diff                                        TrailsBI Diff: what changed, and what breaks
+trailsbi scan                                        TrailsBI Scan: a security check
 trailsbi runs                                        the saved runs
 ```
 
-## trailsbi
+## trailsbi lineage
 
-Builds the page of a project, or of a folder with several.
+Builds the TrailsBI Lineage page of a project, or of a folder with several.
 
 ```text
-trailsbi [PROJECT ...] [options]
+trailsbi lineage [PROJECT ...] [options]
 ```
 
 `PROJECT` is a `.pbip` file, the folder that holds it, a `.Report` folder, or a folder with several projects. Give several folders to read [several workspaces](workspaces.md#several-workspaces) together. Without one, it's the folder you're in.
 
+`trailsbi` without `lineage` does the same, with the same options, so this still works:
+
+```
+trailsbi "D:\Reports\Sales"
+```
+
+A folder named `lineage`, `diff`, `scan` or `runs` in the folder you're in is reached as `trailsbi ./lineage`.
+
 | Option | What it does |
 |---|---|
-| `-o`, `--output` | Where to write the page: a file, whose name the page shows too, or a folder that exists, for the usual name. With `--split`, the folder to write into. Without it, `TrailsBI Report - <project> - <date time>.html` in the folder you're in |
+| `-o`, `--output` | Where to write the page: a file, whose name the page shows too, or a folder that exists, for the usual name. With `--split`, the folder to write into. Without it, `TrailsBI Lineage - <project> - <date time>.html` in the folder you're in |
 | `--open` | Opens the page when it's ready |
 | `--embed` | [Shows it inside Power BI](embed.md). Writes the HTML page only with `-o` or `--open` |
 | `--run NAME` | [Names this run](saved-runs.md#name-a-run), so you can find it again and it's kept |
@@ -62,7 +70,7 @@ trailsbi diff [OLD] [NEW] [options]
 
 ## trailsbi scan
 
-Looks through a project for [secrets, typed rows, picked values and merge conflicts](scan.md).
+Looks through a project for [secrets, typed rows and picked values](scan.md).
 
 ```text
 trailsbi scan [PROJECT ...] [options]

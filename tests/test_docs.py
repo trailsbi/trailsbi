@@ -15,11 +15,14 @@ from trailsbi import cli, diff_command, runs_command, scan_command
 DOCS = Path(__file__).parents[1] / "docs"
 PARSERS = {
     "": cli.build_parser,
+    "lineage": lambda: cli.build_parser("trailsbi lineage"),
     "diff": diff_command.build_parser,
     "scan": scan_command.build_parser,
     "runs": runs_command.build_parser,
 }
 FILES = sorted(DOCS.glob("*.md"))
+README = DOCS.parent / "README.md"
+COMPONENTS = ("lineage", "diff", "scan", "runs")
 
 
 def commands(text: str) -> list:
@@ -32,7 +35,7 @@ def commands(text: str) -> list:
     return [re.sub(r"^- run: ", "", c) for c in found if re.match(r"(- run: )?trailsbi( |$)", c)]
 
 
-@pytest.mark.parametrize("file", FILES, ids=lambda f: f.name)
+@pytest.mark.parametrize("file", [*FILES, README], ids=lambda f: f.name)
 def test_the_commands_in_the_docs_exist(file):
     for command in commands(file.read_text(encoding="utf-8")):
         args = shlex.split(command.replace("\\", "/"))[1:]
@@ -42,14 +45,14 @@ def test_the_commands_in_the_docs_exist(file):
         assert not unknown, f"{file.name}: {command}"
 
 
-@pytest.mark.parametrize("name", list(PARSERS))
+@pytest.mark.parametrize("name", COMPONENTS)
 def test_every_option_is_in_commands_md(name):
     text = (DOCS / "commands.md").read_text(encoding="utf-8")
-    part = text.split(f"## trailsbi {name}".rstrip() + "\n", 1)[1].split("\n## ", 1)[0]
+    part = text.split(f"## trailsbi {name}\n", 1)[1].split("\n## ", 1)[0]
     for action in PARSERS[name]()._actions:
         option = next((o for o in action.option_strings if o.startswith("--")), None)
         short = next((o for o in action.option_strings if not o.startswith("--")), None)
-        if option and option != "--help" or option == "--help" and not name:
+        if option and option != "--help" or option == "--help" and name == "lineage":
             assert f"`{option}" in part or f"`{short}`" in part, f"trailsbi {name}: {option}"
 
 
@@ -57,3 +60,40 @@ def test_nav_json_lists_every_file():
     nav = json.loads((DOCS / "nav.json").read_text(encoding="utf-8"))
     listed = [p["file"] for s in nav["sections"] for p in s["pages"] if "file" in p]
     assert sorted(listed) == [f.name for f in FILES] and len(set(listed)) == len(listed)
+
+
+def test_examples_name_a_command():
+    """Examples use "trailsbi lineage"; one line in commands.md shows that "trailsbi PATH" still works."""
+    bare = []
+    for file in [*FILES, README]:
+        for command in commands(file.read_text(encoding="utf-8")):
+            args = shlex.split(command.replace("\\", "/"))[1:]
+            if not args or args[0] not in COMPONENTS:
+                bare.append((file.name, command))
+    assert bare == [("commands.md", r'trailsbi "D:\Reports\Sales"')]
+
+
+def test_menu_groups_by_component():
+    nav = json.loads((DOCS / "nav.json").read_text(encoding="utf-8"))
+    names = [s["name"] for s in nav["sections"]]
+    assert names == ["Get started", "Scan", "Lineage", "Diff", "Reference", "Help"]
+    files = {s["name"]: [p["file"] for p in s["pages"] if "file" in p] for s in nav["sections"]}
+    assert files["Lineage"] == ["workspaces.md", "cleanup.md", "embed.md", "saved-runs.md"]
+    # The docs home shows Lineage's six views as cards (the user, 9 Dec 2026); the guides stay in the menu.
+    lineage = next(s for s in nav["sections"] if s["name"] == "Lineage")["pages"]
+    views = [p["url"] for p in lineage if "url" in p]
+    assert views == [
+        f"/features/{v}/" for v in ("lineage", "workspace", "model", "reports", "health", "ai-readiness")
+    ]
+    assert all(p.get("art") for p in lineage if "url" in p)
+    assert not any(p.get("art") for p in lineage if "file" in p)
+    assert files["Diff"] == ["impact.md", "build-servers.md"]
+    assert files["Scan"] == ["scan.md"]
+
+
+def test_package_describes_the_suite():
+    text = (DOCS.parent / "pyproject.toml").read_text(encoding="utf-8")
+    description = re.search(r'^description = "(.*)"$', text, re.M).group(1)
+    assert all(name in description for name in ("TrailsBI", "Lineage", "Scan", "Diff")), description
+    keywords = json.loads(re.search(r"^keywords = (.*)$", text, re.M).group(1))
+    assert {"diff", "compare", "scan", "secrets"} <= set(keywords), keywords

@@ -16,7 +16,8 @@ JSON_FILES = {".json", ".pbir", ".pbism", ".bim", ".platform", ".pbidataset"}
 # Power BI's imported data and personal settings, and Git's own files.
 _SKIPPED = {".pbi", ".git"}
 _OURS = re.compile(
-    rb'\A\s*\{\s*"format":\s*"trailsbi-|\A## (?:Impact of|Scan of) |Trails for Power BI</title>'
+    rb'\A\s*\{\s*"format":\s*"trailsbi-|\A## (?:Impact of|Scan of) '
+    rb"|(?:Trails for Power BI|TrailsBI (?:Lineage|Diff|Scan))</title>"
 )
 
 

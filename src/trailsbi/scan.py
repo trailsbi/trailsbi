@@ -200,7 +200,6 @@ _ROWS = re.compile(
     re.I,
 )
 _NEXT_LINE = re.compile(r'",\s*\n\s*"')  # between two lines of code in model.bim
-_CONFLICT = re.compile(r"^<{7}(?: |$)", re.M)
 
 # ---------------------------------------------------------------- which object it is in
 
@@ -317,7 +316,7 @@ def scan(name: str, items: list) -> dict:
             continue
         n += 1
         findings += [{**x, "path": hidden(shown)} for x in _file(f, rel, text)]
-    order = ["secret", "conflict", "data", "picked"]
+    order = ["secret", "data", "picked"]
     findings.sort(key=lambda x: (order.index(x["section"]), x["path"], x["line"] or 0, x["kind"]))
     return {
         "format": FORMAT,
@@ -388,8 +387,6 @@ def _file(f: Path, rel: str, text: str) -> list:
             if not _NO_SECRET.fullmatch(value):
                 described = line.lstrip().startswith("///")
                 add("secret", kind, at + min(start, len(line)), masked(value), described)
-    for m in _CONFLICT.finditer(text):
-        add("conflict", "Merge conflict", m.start(), "")
     code = _NEXT_LINE.sub(lambda m: " " * len(m[0]), text) if place.bim else text
     for m in _ROWS.finditer(_plain(code)):
         add("data", "Typed rows", m.start(), "")

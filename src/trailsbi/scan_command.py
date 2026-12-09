@@ -7,6 +7,8 @@ import argparse
 import json
 
 from . import outputs
+from .brand import SCAN
+from .impact_page import PARTNERS
 from .impact_text import one_line, span
 from .pages import e
 from .pages import page as shell
@@ -17,7 +19,6 @@ from .workspace import labels, select
 
 _SECTIONS = [
     ("secret", "Secrets", "Passwords, keys and tokens. Only the first two characters are shown."),
-    ("conflict", "Merge conflicts", "Files that Git couldn't merge, with both versions in them."),
     ("data", "Typed rows", "Rows typed into queries: data that is in the project's files."),
     ("picked", "Picked values", "Values picked in filters, slicers and bookmarks."),
 ]
@@ -29,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="trailsbi scan",
         description="Looks through a project's files for passwords, keys and tokens, rows typed into "
-        "queries, values picked in filters, and merge conflicts, and writes a report. Nothing in the "
+        "queries and values picked in filters, and writes a report. Nothing in the "
         "project is changed, and nothing leaves your machine.",
     )
     ap.add_argument("project", nargs="*", help="the project, as you give it to trailsbi (default: here)")
@@ -102,7 +103,7 @@ def terminal(doc: dict) -> str:
     for section, title, _about in _SECTIONS[1:]:
         n = len(_in(doc, section))
         out += [f"  {title}: {n}"] if n else []
-    for section, title, _about in _SECTIONS[:2]:  # the rest is in the report
+    for section, title, _about in _SECTIONS[:1]:  # the secrets; the rest is in the report
         found = _in(doc, section)
         if not found:
             continue
@@ -143,6 +144,11 @@ _STYLES = """
 .tile{background:var(--card);border:1px solid var(--card-line);border-radius:10px;padding:14px 16px}
 .tile b{display:block;font-size:26px;line-height:1.2} .tile span{color:var(--muted)}
 .tile.bad b{color:var(--bad)}
+/* The same columns in every table, so the page looks clean (the user, 9 Dec 2026): What, Where,
+   File and Found; with nothing to show, File takes Found's room too. */
+col.c-what{width:15%} col.c-where{width:30%} col.c-file{width:40%} col.c-found{width:15%}
+col.c-file-wide{width:55%}
+th:first-child{width:auto}
 @media print{.tile{break-inside:avoid-page}}
 """
 
@@ -162,7 +168,9 @@ def page(doc: dict) -> str:
         )
         parts.append(
             f"<section><h2>{e(title)}</h2><p class=about>{e(about)}</p><div class=box><table>"
-            "<thead><tr><th>What</th><th>Where</th><th>File</th>"
+            '<colgroup><col class="c-what"><col class="c-where">'
+            + ('<col class="c-file"><col class="c-found">' if shown else '<col class="c-file-wide">')
+            + "</colgroup><thead><tr><th>What</th><th>Where</th><th>File</th>"
             f"{'<th>Found</th>' if shown else ''}</tr></thead>"
             f"<tbody>{rows}</tbody></table></div></section>"
         )
@@ -176,5 +184,9 @@ def page(doc: dict) -> str:
         f"<b>{len(_in(doc, s))}</b><span>{e(title)}</span></div>"
         for s, title, _about in _SECTIONS
     )
-    body = f'<div class="tiles">{tiles}</div>\n{"".join(parts)}\n<p class="note">{e(_CAUTION)}</p>'
-    return shell(f"Scan of {doc['project']}", _counts(doc), body, _STYLES)
+    body = (
+        f'<div class="tiles">{tiles}</div>\n{"".join(parts)}\n<p class="note">{e(_CAUTION)}</p>\n'
+        '<p class="note">Does your team check projects before they are shared? '
+        f'<a href="{PARTNERS}" target="_blank" rel="noopener noreferrer">Become a design partner</a></p>'
+    )
+    return shell(f"Scan of {doc['project']}", _counts(doc), body, _STYLES, component=SCAN)

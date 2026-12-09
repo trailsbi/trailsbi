@@ -208,7 +208,7 @@ def check(report_dir: Path | None) -> None:
             "the report is not saved in the PBIR format (a definition folder). To have it added, in "
             "Power BI Desktop: File, Options and settings, Options, Preview features, turn on 'Store "
             "reports using enhanced metadata format (PBIR)', save the project and run again. Or add "
-            "the visual by hand: https://trailsbi.com/#visual"
+            "the visual by hand: https://trailsbi.com/lineage/#visual"
         )
     _read_json(def_dir / "report.json")
     pages_json = def_dir / "pages" / "pages.json"

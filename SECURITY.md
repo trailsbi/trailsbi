@@ -1,6 +1,6 @@
 # Security
 
-Trails for Power BI is built so that it can be approved without a security review of a vendor: it is a small, readable Python package with no dependencies beyond the standard library. It runs locally and touches nothing it does not need.
+TrailsBI is built so that it can be approved without a security review of a vendor: it is a small, readable Python package with no dependencies beyond the standard library. It runs locally and touches nothing it does not need.
 
 ## What it reads
 

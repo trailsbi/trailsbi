@@ -5,10 +5,10 @@
       "home": "big",
       "pages": [
         {
-          "title": "Install",
+          "title": "Installation",
           "url": "/setup/",
           "art": "install",
-          "description": "Install TrailsBI with pip, uv or as a single file, run it on a project, and fix the Windows PATH warning."
+          "description": "Install TrailsBI with pip, uv or as a single file, run it on a project, and keep it up to date."
         },
         {
           "title": "Your first report",
@@ -19,45 +19,89 @@
       ]
     },
     {
-      "name": "Guides",
+      "name": "Scan",
       "home": "small",
       "pages": [
         {
+          "title": "Security check",
+          "file": "scan.md",
+          "art": "scan",
+          "description": "What trailsbi scan looks for in a Power BI project: secrets, typed rows and picked values."
+        }
+      ]
+    },
+    {
+      "name": "Lineage",
+      "home": "small",
+      "pages": [
+        {
+          "title": "Lineage view",
+          "url": "/features/lineage/",
+          "art": "view-lineage",
+          "description": "Pick any column or measure and see what it depends on, and everything built on it, from source to visuals and pages."
+        },
+        {
+          "title": "Workspace view",
+          "url": "/features/workspace/",
+          "art": "view-workspace",
+          "description": "Every report and model of a folder on one map, and how they connect."
+        },
+        {
+          "title": "Model view",
+          "url": "/features/model/",
+          "art": "view-model",
+          "description": "Every table, column, measure and relationship of the model, with its code."
+        },
+        {
+          "title": "Reports view",
+          "url": "/features/reports/",
+          "art": "view-reports",
+          "description": "Every page and visual of the reports, and the fields each one uses."
+        },
+        {
+          "title": "Health view",
+          "url": "/features/health/",
+          "art": "view-health",
+          "description": "Microsoft's Best Practice Analyzer rules, with lineage checks for missing and unused fields."
+        },
+        {
+          "title": "AI Readiness view",
+          "url": "/features/ai-readiness/",
+          "art": "view-ai-readiness",
+          "description": "Whether the model is set up the way Copilot needs, and what to fix."
+        },
+        {
           "title": "Workspaces",
           "file": "workspaces.md",
-          "art": "workspace",
           "description": "One page for a folder with several reports and models, for part of it, or for several workspaces."
         },
         {
           "title": "Leave pages out",
           "file": "cleanup.md",
-          "art": "cleanup",
           "description": "Leave test pages, scratch reports and debug visuals out of the analysis with Cleanup and a filter file."
         },
         {
           "title": "Show it in Power BI",
           "file": "embed.md",
-          "art": "embed",
           "description": "Show the same views inside a Power BI report, and what that changes in your project and its model."
         },
         {
           "title": "Saved runs",
           "file": "saved-runs.md",
-          "art": "runs",
           "description": "Name, list and delete the runs that TrailsBI saves on your machine, move them or turn them off."
-        },
+        }
+      ]
+    },
+    {
+      "name": "Diff",
+      "home": "small",
+      "pages": [
         {
           "title": "Compare versions",
           "file": "impact.md",
           "slug": "diff",
           "art": "diff",
           "description": "What trailsbi diff compares, what counts as a change, what it checks for breaks, and what it can't tell."
-        },
-        {
-          "title": "Security check",
-          "file": "scan.md",
-          "art": "scan",
-          "description": "What trailsbi scan looks for in a Power BI project: secrets, typed rows, picked values and merge conflicts."
         },
         {
           "title": "Build servers",
@@ -73,7 +117,7 @@
         {
           "title": "Commands",
           "file": "commands.md",
-          "description": "Every command and option of TrailsBI: trailsbi, diff, scan and runs, with exit codes and variables."
+          "description": "Every command and option of TrailsBI: lineage, diff, scan and runs, with exit codes and variables."
         },
         {
           "title": "Filter file",
@@ -96,10 +140,26 @@
     {
       "name": "Help",
       "pages": [
-        { "title": "Support", "url": "/support/", "description": "Get help, report a problem or ask for a feature." },
-        { "title": "Trust", "url": "/trust/", "description": "What TrailsBI reads, writes and never touches, for a security review." },
-        { "title": "Privacy", "url": "/privacy/", "description": "What the tool, the visual and the website do with data." },
-        { "title": "Changelog", "url": "/changelog/", "description": "Every release of TrailsBI and what changed in it." }
+        {
+          "title": "Support",
+          "url": "/support/",
+          "description": "Get help, report a problem or ask for a feature."
+        },
+        {
+          "title": "Trust",
+          "url": "/trust/",
+          "description": "What TrailsBI reads, writes and never touches, for a security review."
+        },
+        {
+          "title": "Privacy",
+          "url": "/privacy/",
+          "description": "What the tool, the visual and the website do with data."
+        },
+        {
+          "title": "Changelog",
+          "url": "/changelog/",
+          "description": "Every release of TrailsBI and what changed in it."
+        }
       ]
     }
   ]

@@ -16,7 +16,6 @@ It changes nothing in the project, saves no run, and nothing leaves your machine
 | Section | What |
 |---|---|
 | Secrets | Passwords, keys and tokens: in Power Query, DAX, parameters, connection strings, addresses, descriptions, report texts and comments. Also the known shapes of keys (AWS, Azure, GitHub, Google, Slack, Stripe, Databricks, OpenAI, Anthropic), JSON web tokens, private keys and basic authentication. In comments, descriptions and texts, `password=x` and `password: x1` |
-| Merge conflicts | Files that Git couldn't merge, with both versions in them |
 | Typed rows | Rows typed into queries (Enter data, `#table`, `Table.FromRows` and so on) and into `DATATABLE` |
 | Picked values | The fields for which values are picked in filters, slicers and bookmarks, and how many |
 
@@ -34,4 +33,4 @@ Every text file of the reports and models is searched, and the `.pbip` files nex
 | `project` | Its name |
 | `files` | How many files were searched |
 | `unread` | Files that couldn't be read |
-| `findings` | Each with its `section` (`secret`, `conflict`, `data`, `picked`), `kind`, `object`, `path`, `line` (or `null`) and what is `shown` of it |
+| `findings` | Each with its `section` (`secret`, `data`, `picked`), `kind`, `object`, `path`, `line` (or `null`) and what is `shown` of it |

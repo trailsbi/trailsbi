@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "trailsbi"
 dynamic = ["version"]
-description = "End-to-end data lineage, model health and AI readiness for Power BI projects (PBIP). Runs offline."
+description = "TrailsBI for Power BI projects (PBIP): Lineage, Scan and Diff, free and offline."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "TrailsBI" }]
-keywords = ["power bi", "pbip", "pbir", "tmdl", "lineage", "best practice analyzer", "copilot"]
+keywords = ["power bi", "pbip", "pbir", "tmdl", "lineage", "best practice analyzer", "copilot", "diff", "compare", "scan", "secrets"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
@@ -63,8 +63,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Rule tables, icon paths and the logo are long strings by nature.
-"src/trailsbi/{ai_readiness,bpa,brand,dax_functions,icons}.py" = ["E501"]
+# Rule tables, icon paths, the logo and the Diff and Scan pages' styles are long strings by nature.
+"src/trailsbi/{ai_readiness,bpa,brand,dax_functions,icons,pages}.py" = ["E501"]
 "tests/*" = ["PLC0415", "E501"]   # fixtures and page snippets are clearer on one line
 
 [tool.pytest.ini_options]

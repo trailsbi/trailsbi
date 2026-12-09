@@ -1,6 +1,20 @@
 # Changelog
 
-All notable changes to Trails for Power BI.
+All notable changes to TrailsBI.
+
+## 1.9.0 - 2026-12-09
+
+- **Header** Lineage, Scan and Diff pages open with the same header: the TrailsBI logo, a divider and the tool's name at the size of the logo's TrailsBI, the title next to it, and when it was made on the right. The version is in About, which Diff and Scan pages now have too (the ⓘ button). All three write the date the same way (2026-12-08 09:30). On the Lineage page the light/dark switch and About moved to the bottom of the left bar. Folding sections open with a small grey arrow instead of the browser's black triangle.
+
+- **Scan** no longer looks for merge conflicts: it finds secrets, typed rows and picked values. The `conflict` section is gone from its JSON, Markdown, page and terminal.
+
+- **Three tools** TrailsBI is now a suite of three free tools: **TrailsBI Lineage** (the page you know: Lineage, Model, Reports, Health and AI Readiness), **TrailsBI Scan** and **TrailsBI Diff**. `trailsbi --help` lists them.
+
+- **`trailsbi lineage`** is TrailsBI Lineage's command, with the same options. `trailsbi PATH` still works and does the same, so pipelines don't need to change. A folder named `lineage` in the current folder is now reached as `trailsbi ./lineage`.
+
+- **Names** Each page names the tool that made it: the browser tab says "TrailsBI Lineage", "TrailsBI Diff" or "TrailsBI Scan". A Diff or Scan page made by 1.8.0 can still be replaced with `-o`.
+
+- **File name** The default file is now `TrailsBI Lineage - <project> - <date time>.html`. Scripts that look for `TrailsBI Report - *` need to change.
 
 ## 1.8.0 - 2026-12-02
 

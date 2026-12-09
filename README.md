@@ -12,17 +12,31 @@
 
 <p align="center"><sub>* Power BI is a trademark of Microsoft. TrailsBI is not affiliated with or endorsed by Microsoft.</sub></p>
 
-## Trails for Power BI
+## TrailsBI
 
-TrailsBI reads a Power BI project saved as PBIP (TMDL and PBIR files) and builds one
-self-contained HTML page you can open in any browser. It runs entirely on your machine:
-no sign-in, no upload, no telemetry.
+TrailsBI is a suite of free tools for Power BI projects saved as PBIP (TMDL and PBIR files).
+Each one reads the project on your machine and writes one self-contained HTML page you can
+open in any browser: no sign-in, no upload, no telemetry.
+
+| Tool | What it answers | Run it |
+|---|---|---|
+| [TrailsBI Lineage](#trailsbi-lineage) | Where every field comes from and where it goes, model health and AI readiness. | `trailsbi lineage` |
+| [TrailsBI Scan](#trailsbi-scan) | Passwords, keys and typed data in your project, before you share it. | `trailsbi scan` |
+| [TrailsBI Diff](#trailsbi-diff) | What a change breaks, before your users find out. | `trailsbi diff` |
 
 <a href="https://www.youtube.com/watch?v=HQTlUTrLqag"><img src="docs/images/demo-poster.jpg" width="640" alt="Watch the TrailsBI demo on YouTube: what breaks if you change a measure, answered on Microsoft's Competitive Marketing Analysis sample"></a>
 
 **[Watch the demo on YouTube](https://www.youtube.com/watch?v=HQTlUTrLqag)**: what breaks if you change a measure, answered on Microsoft's Competitive Marketing Analysis sample.
 
-## Everything about your Reports and Semantic Models
+## TrailsBI Lineage
+
+Where every field comes from and where it goes, model health and AI readiness, on one page.
+
+```
+trailsbi lineage "D:\Reports\Sales" --open
+```
+
+More on [trailsbi.com/lineage](https://trailsbi.com/lineage/).
 
 ### Lineage - Follow any field from source to visual
 
@@ -58,6 +72,27 @@ no sign-in, no upload, no telemetry.
 </tr>
 </table>
 
+## TrailsBI Scan
+
+Passwords, keys and typed data in your project, before you share it.
+
+```
+trailsbi scan "D:\Reports\Sales"
+```
+
+More on [trailsbi.com/scan](https://trailsbi.com/scan/).
+
+## TrailsBI Diff
+
+What a change breaks, before your users find out: what changed since the last run, or between two
+versions, and which measures, visuals and pages break.
+
+```
+trailsbi diff "D:\Reports\Sales"
+```
+
+More on [trailsbi.com/diff](https://trailsbi.com/diff/).
+
 ## Get started
 
 1. In Power BI Desktop, save your report as a Power BI project: **File > Save as > Power BI project (.pbip)**.
@@ -73,21 +108,23 @@ no sign-in, no upload, no telemetry.
    uv tool install trailsbi
    ```
 
-3. Run it on your project:
+3. Run TrailsBI Lineage on your project:
 
    ```
-   trailsbi "D:\Reports\Sales\Sales.pbip" --open
+   trailsbi lineage "D:\Reports\Sales\Sales.pbip" --open
    ```
 
    This writes one HTML page to the current folder and opens it.
 
-`trailsbi` is not recognized? [Install and setup](https://trailsbi.com/setup/) has the one-minute fix for Windows. To run it without installing, download `trailsbi.pyz` from the [latest release](https://github.com/trailsbi/trailsbi/releases/latest): `python trailsbi.pyz "D:\Reports\Sales"`.
+`trailsbi "D:\Reports\Sales"` still works: it's short for `trailsbi lineage "D:\Reports\Sales"`.
+
+`trailsbi` is not recognized? [Support](https://trailsbi.com/support/) has the one-minute fix for Windows. To run it without installing, download `trailsbi.pyz` from the [latest release](https://github.com/trailsbi/trailsbi/releases/latest): `python trailsbi.pyz lineage "D:\Reports\Sales"`.
 
 ## What else it does
 
 ```
-trailsbi "D:\Git\Sales workspace"                    every report and model of a folder on one page
-trailsbi "D:\Reports\Sales" --embed                  the same views inside Power BI
+trailsbi lineage "D:\Git\Sales workspace"            every report and model of a folder on one page
+trailsbi lineage "D:\Reports\Sales" --embed          the same views inside Power BI
 trailsbi diff "D:\Reports\Sales"                     what changed since the last run, and what breaks
 trailsbi scan "D:\Reports\Sales"                     passwords, keys and typed data in the project's files
 trailsbi runs "D:\Reports\Sales"                     the runs saved on your machine

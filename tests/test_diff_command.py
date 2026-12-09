@@ -532,3 +532,10 @@ def test_history_keeps_the_runs_it_had(home, shop):
     go("diff", shop)
     (p,) = history.projects()
     assert [r.number for r in history.runs(p)] == [1]
+
+
+def test_a_page_of_trailsbi_1_8_is_replaced(home, two, said):
+    old = "<!DOCTYPE html>\n<html><head><title>Impact of A \N{RIGHTWARDS ARROW} B \N{EN DASH} Trails for Power BI</title></head></html>\n"
+    Path("impact.html").write_text(old, encoding="utf-8")
+    go("diff", *two, "-o", "impact.html")
+    assert "TrailsBI Diff</title>" in Path("impact.html").read_text(encoding="utf-8")

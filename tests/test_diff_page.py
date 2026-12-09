@@ -18,6 +18,7 @@ from trailsbi.impact_page import LIMIT, page
 from trailsbi.impact_text import terminal
 
 PARTNERS = "https://trailsbi.com/design-partners/"
+ABOUT_LINKS = {"https://trailsbi.com", "https://github.com/trailsbi"}
 S = "tables/Sales.tmdl"
 L = {"kind": "folder", "label": "x"}
 
@@ -202,7 +203,8 @@ def test_it_stands_alone(compare):
     got = Reader(page(compare(None, BROKEN)))
     assert not {"script", "img", "iframe", "form", "object", "embed"} & set(got.tags)
     assert not any(k.startswith("on") or k == "src" for _t, k, _v in got.attrs)
-    assert {v for t, k, v in got.attrs if t == "a" and k == "href"} == {PARTNERS}
+    # The design partner line, and About's links (the one header, 8 Dec 2026).
+    assert {v for t, k, v in got.attrs if t == "a" and k == "href"} == {PARTNERS, *ABOUT_LINKS}
     policy = next(v for t, k, v in got.attrs if k == "content" and "default-src" in v)
     assert policy.startswith("default-src 'none'") and "script-src" not in policy
 
@@ -335,9 +337,19 @@ def test_the_diff_page_ends_with_the_link(compare):
     assert text.index(PARTNERS) > text.index("What this report checked")
 
 
-def test_scan_s_page_has_no_link(home, shop):  # noqa: F811
+def test_scan_s_page_ends_with_the_link_and_has_no_other(home, shop):  # noqa: F811
+    # As on Diff's page: one line at the end asking teams to become design partners (3 Dec 2026).
     go("scan", shop, "-o", "a.html")
-    assert "https://" not in Path("a.html").read_text(encoding="utf-8")
+    text = Path("a.html").read_text(encoding="utf-8")
+    assert (
+        '<p class="note">Does your team check projects before they are shared? '
+        f'<a href="{PARTNERS}" target="_blank" rel="noopener noreferrer">Become a design partner</a></p>'
+    ) in text
+    links = set(re.findall(r'href="(https://[^"]*)"', text))
+    assert links == {PARTNERS, *ABOUT_LINKS}, "a link other than the design partner one and About's"
+    assert re.search(r'Become a design partner</a></p>\s*<div id="about" popover', text), (
+        "the link is not the page's last line"
+    )
 
 
 def test_on_a_phone_the_cells_of_a_row_are_under_each_other(home, two):  # noqa: F811
