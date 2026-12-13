@@ -9,6 +9,8 @@ import re
 import webbrowser
 from pathlib import Path
 
+from .brand import PARTNER_LINE
+
 _KINDS = {".html": "html", ".htm": "html", ".md": "md", ".json": "json"}
 
 
@@ -92,5 +94,7 @@ def write(files: list, texts: dict, open_it: bool) -> None:
         print()
     for _kind, path in files:
         print(f"Wrote {path}")
+    if files:
+        print(PARTNER_LINE)
     if open_it and files:
         webbrowser.open(files[0][1].resolve().as_uri())

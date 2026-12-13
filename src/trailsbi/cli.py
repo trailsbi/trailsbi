@@ -15,7 +15,7 @@ from io import StringIO
 from pathlib import Path
 
 from .ai_readiness import ai_readiness
-from .brand import PRODUCT, VERSION
+from .brand import PARTNER_LINE, PRODUCT, VERSION
 from .diff_command import DiffError, diff_command
 from .embed import EmbedError, adopt, embed
 from .filterfile import FilterError, FilterSpec, apply_filter, read_filter
@@ -452,6 +452,7 @@ def _split(project: Workspace, chosen, started, output, open_page, spec, rec) ->
             part=True,
         )
     print(f"\nWrote {len(groups)} pages to {folder}")
+    print(PARTNER_LINE)
     if rec.wanted:  # one run of everything, as without --split
         with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
             WARNINGS.clear()
@@ -631,6 +632,8 @@ def _build(
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_html(graph, pages, sections, meta, ai_rules, blob), encoding="utf-8")
     print(f"\nWrote {out}")
+    if not part:  # a --split run says it once, after all its pages
+        print(PARTNER_LINE)
     if open_page:
         webbrowser.open(out.resolve().as_uri())
     return out

@@ -8,6 +8,7 @@
   &nbsp;·&nbsp; <a href="https://trailsbi.com/docs/"><b>Docs</b></a>
   &nbsp;·&nbsp; <a href="https://trailsbi.com/samples/"><b>Sample Reports</b></a>
   &nbsp;·&nbsp; <a href="https://trailsbi.com/changelog/"><b>Changelog</b></a>
+  &nbsp;·&nbsp; <a href="https://trailsbi.com/design-partners/"><b>Design Partners</b></a>
 </p>
 
 <p align="center"><sub>* Power BI is a trademark of Microsoft. TrailsBI is not affiliated with or endorsed by Microsoft.</sub></p>
@@ -42,6 +43,12 @@ without installing, and the fix when `trailsbi` is not recognized. Every guide a
 TrailsBI reads metadata files only, makes no network calls and never writes to your project unless
 you ask for it with `--embed`. [Trust](https://trailsbi.com/trust/) has the details and
 [SECURITY.md](https://github.com/trailsbi/trailsbi/blob/main/SECURITY.md) how to report a problem.
+
+## Help shape what comes next
+
+Use Power BI at work? Spend half an hour with the TrailsBI Team, bring the task you
+dread, and shape what it does next. [Book a call](https://cal.com/trailsbi/design-partner) or read
+what [design partners](https://trailsbi.com/design-partners/) get.
 
 ## Develop
 
