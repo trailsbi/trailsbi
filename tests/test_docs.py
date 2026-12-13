@@ -83,7 +83,7 @@ def test_menu_groups_by_component():
     lineage = next(s for s in nav["sections"] if s["name"] == "Lineage")["pages"]
     views = [p["url"] for p in lineage if "url" in p]
     assert views == [
-        f"/features/{v}/" for v in ("lineage", "workspace", "model", "reports", "health", "ai-readiness")
+        f"/lineage/{v}/" for v in ("graph", "workspace", "model", "reports", "health", "ai-readiness")
     ]
     assert all(p.get("art") for p in lineage if "url" in p)
     assert not any(p.get("art") for p in lineage if "file" in p)

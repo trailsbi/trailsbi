@@ -2,6 +2,10 @@
 
 All notable changes to TrailsBI.
 
+## 1.9.1 - 2026-12-13
+
+- **Docs** The docs link to TrailsBI Lineage's view pages at their new addresses on trailsbi.com, under /lineage/.
+
 ## 1.9.0 - 2026-12-09
 
 - **Header** Lineage, Scan and Diff pages open with the same header: the TrailsBI logo, a divider and the tool's name at the size of the logo's TrailsBI, the title next to it, and when it was made on the right. The version is in About, which Diff and Scan pages now have too (the ⓘ button). All three write the date the same way (2026-12-08 09:30). On the Lineage page the light/dark switch and About moved to the bottom of the left bar. Folding sections open with a small grey arrow instead of the browser's black triangle.

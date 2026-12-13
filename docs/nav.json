@@ -36,37 +36,37 @@
       "pages": [
         {
           "title": "Lineage view",
-          "url": "/features/lineage/",
+          "url": "/lineage/graph/",
           "art": "view-lineage",
           "description": "Pick any column or measure and see what it depends on, and everything built on it, from source to visuals and pages."
         },
         {
           "title": "Workspace view",
-          "url": "/features/workspace/",
+          "url": "/lineage/workspace/",
           "art": "view-workspace",
           "description": "Every report and model of a folder on one map, and how they connect."
         },
         {
           "title": "Model view",
-          "url": "/features/model/",
+          "url": "/lineage/model/",
           "art": "view-model",
           "description": "Every table, column, measure and relationship of the model, with its code."
         },
         {
           "title": "Reports view",
-          "url": "/features/reports/",
+          "url": "/lineage/reports/",
           "art": "view-reports",
           "description": "Every page and visual of the reports, and the fields each one uses."
         },
         {
           "title": "Health view",
-          "url": "/features/health/",
+          "url": "/lineage/health/",
           "art": "view-health",
           "description": "Microsoft's Best Practice Analyzer rules, with lineage checks for missing and unused fields."
         },
         {
           "title": "AI Readiness view",
-          "url": "/features/ai-readiness/",
+          "url": "/lineage/ai-readiness/",
           "art": "view-ai-readiness",
           "description": "Whether the model is set up the way Copilot needs, and what to fix."
         },
