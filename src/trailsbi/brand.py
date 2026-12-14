@@ -13,7 +13,7 @@ MARK_SVG = '<path fill="#13203B" d="M38.4 72.2 38.5 71.6 38.4 71.1 38.0 70.6 37.
 FAVICON = "data:image/svg+xml," + __import__("urllib.parse").parse.quote(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + MARK_VB + '">' + MARK_SVG + "</svg>"
 )
-VERSION = "1.9.1"
+VERSION = "1.9.2"
 # The one line the commands print after the files they wrote: an ask, never a network call.
 PARTNER_URL = "https://trailsbi.com/design-partners/"
 PARTNER_LINE = f"Help shape what TrailsBI does next: {PARTNER_URL}"

@@ -2,6 +2,10 @@
 
 All notable changes to TrailsBI.
 
+## 1.9.2 - 2026-12-14
+
+- **Design partners** A Design Partners link in the header and CLI.
+
 ## 1.9.1 - 2026-12-13
 
 - **Docs** The docs link to TrailsBI Lineage's view pages at their new addresses on trailsbi.com, under /lineage/.
