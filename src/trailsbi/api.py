@@ -10,7 +10,7 @@ wrote, so a notebook shows the same page and a build gets the same JSON::
     impact = trailsbi.diff("old", "new", fail_on="new-broken")
     impact.json["broken"]
 
-Nothing here talks to the network.
+Nothing here talks to the network: :mod:`trailsbi.fabric` does that, and only when asked.
 """
 
 from __future__ import annotations

@@ -10,7 +10,7 @@ trailsbi runs                                        the saved runs
 trailsbi mcp                                         TrailsBI for AI agents
 ```
 
-From Python, `trailsbi.lineage()`, `trailsbi.scan()` and `trailsbi.diff()` run the same commands: see [Python](python.md).
+From Python, `trailsbi.lineage()`, `trailsbi.scan()` and `trailsbi.diff()` run the same commands: see [Python and notebooks](python.md).
 
 ## trailsbi lineage
 

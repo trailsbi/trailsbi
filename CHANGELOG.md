@@ -2,9 +2,13 @@
 
 All notable changes to TrailsBI.
 
+## 1.9.4 - 2026-12-19
+
+- **Notebook** `notebooks/TrailsBI for Workspaces.ipynb` is a notebook to import into a Fabric workspace: it shows the Lineage and Scan pages of its own workspace or of several, keeps each run in the lakehouse and shows a Diff against the last run.
+
 ## 1.9.3 - 2026-12-18
 
-- **TailsBI MCP** `trailsbi mcp` runs TrailsBI as an MCP server (stdio) with five tools: where used, diff, scan, lineage and list. `trailsbi mcp --install-skill` copies a skill for Claude Code that says when to use TrailsBI and how to read what it finds. Listed in the MCP Registry as `io.github.trailsbi/trailsbi`.
+- **TrailsBI MCP** `trailsbi mcp` runs TrailsBI as an MCP server (stdio) with five tools: where used, diff, scan, lineage and list. `trailsbi mcp --install-skill` copies a skill for Claude Code that says when to use TrailsBI and how to read what it finds. Listed in the MCP Registry as `io.github.trailsbi/trailsbi`.
 
 - **Python** `import trailsbi` gives `trailsbi.lineage()`, `trailsbi.scan()` and `trailsbi.diff()`, which run the same commands and `.show()`, which shows the page in a notebook (Jupyter, Fabric or Synapse).
 

@@ -34,27 +34,18 @@ pip install trailsbi
 trailsbi lineage "D:\Reports\Sales" --open
 ```
 
-Python 3.9 or later, no other dependencies. [Setup](https://trailsbi.com/setup/) covers `uv`, running
-without installing, and the fix when `trailsbi` is not recognized. Every guide and option is in the
-[docs](https://trailsbi.com/docs/).
+Python 3.9 or later, no other dependencies. [Setup](https://trailsbi.com/setup/)
 
-## TrailsBI MCP
+## More ways to run it
 
-`trailsbi mcp` lets Claude Code, GitHub Copilot and other AI agents ask TrailsBI how a measure is
-calculated, where a field is used, what a change breaks and what a project shouldn't share, instead
-of searching the files. `trailsbi mcp --install-skill` tells Claude Code when to use it.
-
-```
-claude mcp add --scope user trailsbi -- python -m trailsbi mcp
-python -m trailsbi mcp --install-skill
-```
-
-[AI agents](https://github.com/trailsbi/trailsbi/blob/main/docs/agents.md) has the setup for Copilot and other clients.
+- **AI agents:** `trailsbi mcp` lets Claude Code, GitHub Copilot and other agents ask TrailsBI where a field is used and what a change breaks. [MCP for agents](https://trailsbi.com/docs/agents/)
+- **Fabric notebooks:** the Lineage and Scan of one or more Fabric workspaces, run by a notebook. [Python and notebooks](https://trailsbi.com/docs/python/)
+- **Pull requests:** the [TrailsBI Diff action](https://github.com/trailsbi/trailsbi-action) comments on each pull request with what it breaks. [Build servers](https://trailsbi.com/docs/build-servers/)
 
 ## Privacy and security
 
-TrailsBI reads metadata files only, makes no network calls and never writes to your project unless
-you ask for it with `--embed`. [Trust](https://trailsbi.com/trust/) has the details and
+TrailsBI reads metadata files only. It writes to your project only with `--embed`, and makes network
+calls only from `trailsbi.fabric`. [Trust](https://trailsbi.com/trust/) has the details and
 [SECURITY.md](https://github.com/trailsbi/trailsbi/blob/main/SECURITY.md) how to report a problem.
 
 ## Help shape what comes next
@@ -65,18 +56,7 @@ what [design partners](https://trailsbi.com/design-partners/) get.
 
 ## Develop
 
-```
-git clone https://github.com/trailsbi/trailsbi
-cd trailsbi
-python -m pip install -e . pytest "ruff==0.16.10"
-python -m pytest
-ruff check . && ruff format --check .
-```
-
-The page script is also linted with the rules Microsoft applies to Power BI custom visuals:
-`npm install --no-save eslint@9 eslint-plugin-powerbi-visuals && npx eslint src/trailsbi/web/js`.
-
-[CONTRIBUTING.md](https://github.com/trailsbi/trailsbi/blob/main/CONTRIBUTING.md) explains how the code is laid out.
+[CONTRIBUTING.md](https://github.com/trailsbi/trailsbi/blob/main/CONTRIBUTING.md) has the setup, the tests and how the code is laid out.
 
 ## Licence
 
