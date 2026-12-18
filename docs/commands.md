@@ -9,6 +9,8 @@ trailsbi scan                                        TrailsBI Scan: a security c
 trailsbi runs                                        the saved runs
 ```
 
+From Python, `trailsbi.lineage()`, `trailsbi.scan()` and `trailsbi.diff()` run the same commands: see [Python](python.md).
+
 ## trailsbi lineage
 
 Builds the TrailsBI Lineage page of a project, or of a folder with several.
@@ -65,6 +67,7 @@ trailsbi diff [OLD] [NEW] [options]
 |---|---|
 | `-o`, `--output` | Where to write the report: a file, whose extension (`.html`, `.md`, `.json`) can say the format, or a folder. Without it, `TrailsBI Diff - <project> - <date time>.html` in the folder you're in |
 | `--md`, `--json` | Writes Markdown, JSON or both, instead of the page |
+| `--html` | Writes the page too, with `--md` or `--json` |
 | `--open` | Opens what is written |
 | `--project PATH` | The project that saved runs belong to: the other side when it's a folder, else the one you're in |
 | `--fail-on CONDITION` | Ends with exit code 3 when this is met, to [fail a build](build-servers.md#fail-the-build-when-something-breaks): `new-broken`, `new-error`, `new-warning`, `new-info`, `readiness-drop`, `broken`, `error`, `warning`, `info`, `readiness:N` or a rule's ID. A number after a colon is a limit. Repeat it, or separate conditions with commas |
@@ -81,6 +84,7 @@ trailsbi scan [PROJECT ...] [options]
 |---|---|
 | `-o`, `--output` | Where to write the report, as for `diff`. Without it, `TrailsBI Scan - <project> - <date time>.html` in the folder you're in |
 | `--md`, `--json` | Writes Markdown, JSON or both, instead of the page |
+| `--html` | Writes the page too, with `--md` or `--json` |
 | `--open` | Opens what is written |
 | `-m`, `-r`, `-w` | Scans this semantic model, report or workspace of a folder |
 

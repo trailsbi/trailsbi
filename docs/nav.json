@@ -120,6 +120,11 @@
           "description": "Every command and option of TrailsBI: lineage, diff, scan and runs, with exit codes and variables."
         },
         {
+          "title": "Python",
+          "file": "python.md",
+          "description": "Run Lineage, Scan and Diff from Python and show the page in a notebook."
+        },
+        {
           "title": "Filter file",
           "file": "filter-file.md",
           "description": "The JSON file that --filter reads: what to build, and what to leave out of the analysis, with an example."

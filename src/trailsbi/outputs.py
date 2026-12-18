@@ -39,6 +39,7 @@ def add_flags(ap, default: str) -> None:
         help="where to write the report: a file, whose extension (.md or .json) can say the format, or a "
         f"folder (default: {default} in the current folder)",
     )
+    ap.add_argument("--html", action="store_true", help="write the HTML page too, with --md or --json")
     ap.add_argument("--md", action="store_true", help="write Markdown")
     ap.add_argument("--json", action="store_true", help="write JSON")
     ap.add_argument("--open", action="store_true", help="open what is written")
@@ -51,7 +52,7 @@ def file_name(name: str) -> str:
 
 def formats(args) -> list:
     """The formats asked for, or [] when it isn't said."""
-    found = [k for k in ("md", "json") if getattr(args, k)]
+    found = [k for k in ("html", "md", "json") if getattr(args, k, False)]
     if found or not args.output:
         return found
     kind = _KINDS.get(Path(args.output).suffix.lower())
