@@ -91,6 +91,14 @@ Each break has a cause: the change that removed, renamed or moved what it points
 
 When a file can't be read, or a whole model or report can't, the report starts with **Incomplete** and names it. What's in it isn't taken for removed, and Health findings aren't compared. A TMDL file with an unsolved merge conflict is read as it stands, so the report can be wrong.
 
+## Fail a build
+
+`--fail-on new-broken` ends `diff` with exit code 3 when the change breaks something, so a pull request's check fails. Other conditions look at new Health findings, readiness and rules: see [build servers](build-servers.md#fail-the-build-when-something-breaks).
+
+```
+trailsbi diff old new --md -o impact --fail-on new-broken,new-error
+```
+
 ## For other tools
 
 `--json` writes everything that the page shows, and more: see [the diff's JSON](diff-json.md).

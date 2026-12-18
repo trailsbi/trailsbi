@@ -8,6 +8,21 @@ from collections import defaultdict, deque
 from .bpa import BPA_RULES
 from .graph import Graph
 
+# The checks of this module's own, next to the Best Practice Analyzer's. --fail-on knows rules by these.
+LINEAGE_RULES = (
+    "MISSING_FIELDS",
+    "MEASURES_NOT_USED_IN_REPORTS",
+    "REPORT_MEASURES_IN_MODEL",
+    "COLUMNS_NOT_USED_IN_REPORTS",
+    "TABLES_NOT_USED_IN_REPORTS",
+    "CALC_GROUPS_NOT_USED_IN_REPORTS",
+    "WS_MODELS_WITHOUT_REPORTS",
+    "WS_REPEATED_REPORT_MEASURES",
+    "CALC_GROUPS_SAME_PRECEDENCE",
+    "CALC_ITEMS_IGNORE_THE_MEASURE",
+    "QUERIES_NOT_REFERENCED",
+)
+
 
 def health(G: Graph, models: list, reports: list) -> list:
     """The Health view's rules with their findings.
@@ -72,6 +87,7 @@ def health(G: Graph, models: list, reports: list) -> list:
     rules = []
 
     def own(rid, category, severity, name, desc, found):
+        assert rid in LINEAGE_RULES, rid
         rules.append(
             {
                 "id": rid,

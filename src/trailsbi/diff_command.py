@@ -4,9 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from dataclasses import dataclass
 
-from . import history, outputs
+from . import fail_on, history, outputs
 from .impact import impact
 from .impact_page import page
 from .impact_text import markdown, terminal
@@ -42,6 +43,13 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="PATH",
         help="the project saved runs belong to (default: the other side when it's a path, else the one here)",
     )
+    ap.add_argument(
+        "--fail-on",
+        action="append",
+        metavar="CONDITION",
+        help=f"ends with exit code 3 when this is met, to fail a build: {fail_on.WORDS}. A number after a "
+        "colon is a limit (warning:10). Repeat it, or separate conditions with commas",
+    )
     return ap
 
 
@@ -51,18 +59,30 @@ def diff_command(argv: list, read) -> int:
     args = ap.parse_args(argv)
     if len(args.sides) > 2:
         ap.error("diff compares two versions: OLD and NEW.")
+    try:
+        conditions = fail_on.parse(args.fail_on)
+    except fail_on.FailOnError as exc:
+        ap.error(str(exc))
     kinds = outputs.formats(args) or ["html"]
     outputs.places(args, kinds, "Diff", "x")  # says what is wrong with -o before anything is read
-    old, new = _sides(args, read)
+    old, new, same = _sides(args, read)
     if old is None:  # nothing to compare with that differs
-        print(new)
-        return 0
+        print(same)
+        return _failed(conditions, None, new.doc, None)
     doc = impact(old.doc, new.doc, old.label, new.label)
     print(terminal(doc), end="")
     files = outputs.places(args, kinds, "Diff", outputs.file_name(doc["project"]))
     texts = {"html": lambda: page(doc), "md": lambda: markdown(doc), "json": lambda: to_text(doc)}
     outputs.write(files, texts, args.open)
-    return 0
+    return _failed(conditions, old.doc, new.doc, doc)
+
+
+def _failed(conditions: list, old, new, doc) -> int:
+    """Prints the --fail-on conditions that were met, and returns the exit code."""
+    met, notes = fail_on.check(conditions, old, new, doc)
+    if notes or met:
+        print("", *notes, *met, sep="\n", file=sys.stderr)
+    return fail_on.FAILED if met else 0
 
 
 # ---------------------------------------------------------------- what it compares
@@ -75,14 +95,14 @@ def _sides(args, read) -> tuple:
         a = _document(old, args, new)
         b = _document(new, args, old)
         if a and b:
-            return a, b
+            return a, b, None
         # a project is read the way the run it's compared with was
         a = a or _project([old], read, b.doc["selection"] if b else None)
         b = b or _project([new], read, a.doc["selection"])
-        return a, b
+        return a, b, None
     if sides and sides[0].startswith(_RUN):
         a = _document(sides[0], args, None)
-        return a, _project(args.project or ["."], read, a.doc["selection"])
+        return a, _project(args.project or ["."], read, a.doc["selection"]), None
     if sides:
         b = _project(sides, read, None)
         where = args.project or sides
@@ -159,17 +179,20 @@ def _none(some: list) -> str:
 
 
 def _last(where: list, new: Read) -> tuple:
-    """The latest complete run with the same selection that differs from NEW."""
+    """(OLD, NEW, None): the latest complete run with the same selection that differs from NEW.
+
+    (None, NEW, why) when there is none that differs."""
     everything = history.runs(_history(where))
     selection, digest = history.selection_of(new.doc), history.digest_of(new.doc)
     like = [r for r in everything if history.same_selection(r.selection, selection)]
     whole = [r for r in like if r.complete]
     for r in reversed(whole):
         if r.digest != digest:
-            return _of(r), new
+            return _of(r), new, None
     if whole:
         return (
             None,
+            new,
             f"Nothing changed since run {whole[-1].number}, and there is no earlier run that differs.",
         )
     if everything and not like:

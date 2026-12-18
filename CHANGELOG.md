@@ -2,6 +2,10 @@
 
 All notable changes to TrailsBI.
 
+## 1.9.3 - 2026-12-18
+
+- **Fail a build** `trailsbi diff --fail-on CONDITION` ends with exit code 3 when what the diff found crosses a line, so a pull request's check can fail on a risky change.
+
 ## 1.9.2 - 2026-12-14
 
 - **Design partners** A Design Partners link in the header and CLI.

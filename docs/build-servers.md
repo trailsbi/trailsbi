@@ -5,13 +5,14 @@ TrailsBI runs on a build server as it does on your machine: it needs Python 3.9 
 ## What is different
 
 - **No runs are saved** when `CI`, `TF_BUILD` or `GITHUB_ACTIONS` is set. So `trailsbi diff` needs two folders there: the old version and the new one. To save runs all the same, set `TRAILSBI_HISTORY` to the full path of a folder that stays.
-- **Findings don't fail the build.** TrailsBI ends with 0 when it did its work, whatever it found. [Fail the build yourself](#fail-the-build-when-something-breaks) with the JSON.
+- **Findings fail the build only when you ask.** TrailsBI ends with 0 when it did its work, whatever it found. With [`--fail-on`](#fail-the-build-when-something-breaks), `trailsbi diff` ends with 3 when what it found crosses a line.
 
 | Exit code | When |
 |---|---|
-| 0 | It did what was asked |
+| 0 | It did what was asked, and no `--fail-on` condition was met |
 | 1 | A file could not be read or written |
 | 2 | The arguments are wrong, or there is nothing to work on |
+| 3 | It did what was asked and wrote everything, but a `--fail-on` condition was met |
 
 ## The impact of a pull request
 
@@ -47,10 +48,37 @@ Markdown shows names and code from the project to everyone who can see the run. 
 
 ## Fail the build when something breaks
 
-`impact.json` lists what the change breaks in `broken`. This step ends with 1 when there is anything in it:
+`--fail-on` ends `trailsbi diff` with exit code 3 when a condition is met, after the report is written, so the step fails and the report is still there to read:
 
 ```yaml
-      - run: python -c "import json, sys; sys.exit(bool(json.load(open('impact.json', encoding='utf-8'))['broken']))"
+      - run: trailsbi diff old new --md -o impact --fail-on new-broken
+```
+
+Each condition that was met is printed on standard error, such as `--fail-on new-broken: 4 visuals and 2 measures break.` Repeat `--fail-on`, or separate conditions with commas: `--fail-on new-broken,new-error,readiness-drop:5`.
+
+| Condition | Fails when |
+|---|---|
+| `new-broken` | This change breaks something: a visual, a measure, a relationship, anything [diff checks](impact.md#what-breaks) |
+| `new-error`, `new-warning`, `new-info` | This change brings new Health findings of that severity or worse. `new-warning:3` fails at more than 3 |
+| `readiness-drop` | Structural readiness falls. `readiness-drop:5` fails when it falls by more than 5 |
+| `broken` | Anything is broken in the new version, also what was broken before |
+| `error`, `warning`, `info` | The new version has Health findings of that severity or worse. `warning:10` fails at more than 10 |
+| `readiness:75` | Structural readiness of the new version is below 75 |
+| A rule's ID, such as `MISSING_FIELDS` | The new version has findings of that Health or AI Readiness rule. `MISSING_FIELDS:5` fails at more than 5 |
+
+A number after a colon is a limit: `<` and `>` would be read by the shell. Rule IDs are those of the Health and AI Readiness views, and the `rule` of each finding in [the diff's JSON](diff-json.md).
+
+- A gate doesn't pass on what TrailsBI couldn't read. When a file couldn't be read, `new-broken`, `new-…`, `readiness-drop` and `broken` are met.
+- When the two sides are of different selections (`--model`, `--report`, `--workspace`, `--filter`), findings and readiness aren't compared, so `new-error`, `new-warning`, `new-info` and `readiness-drop` are met.
+- When there is no readiness score, because no AI Readiness rule could be checked, `readiness:N` and `readiness-drop` print a note and don't fail.
+- When nothing changed since the last saved run, conditions on the change aren't met, and those on the new version are checked.
+- A condition that isn't one stops `diff` with 2 before anything is read.
+
+To fail on something `--fail-on` doesn't know, read the JSON. This step ends with 1 when the change breaks a visual:
+
+```yaml
+      - run: trailsbi diff old new --json -o impact.json
+      - run: python -c "import json, sys; sys.exit(bool(json.load(open('impact.json', encoding='utf-8'))['summary']['broken'].get('visual')))"
 ```
 
 The same works for the [security check](scan.md), which lists secrets in `findings`:

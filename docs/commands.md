@@ -67,6 +67,7 @@ trailsbi diff [OLD] [NEW] [options]
 | `--md`, `--json` | Writes Markdown, JSON or both, instead of the page |
 | `--open` | Opens what is written |
 | `--project PATH` | The project that saved runs belong to: the other side when it's a folder, else the one you're in |
+| `--fail-on CONDITION` | Ends with exit code 3 when this is met, to [fail a build](build-servers.md#fail-the-build-when-something-breaks): `new-broken`, `new-error`, `new-warning`, `new-info`, `readiness-drop`, `broken`, `error`, `warning`, `info`, `readiness:N` or a rule's ID. A number after a colon is a limit. Repeat it, or separate conditions with commas |
 
 ## trailsbi scan
 
@@ -103,4 +104,4 @@ trailsbi runs [PROJECT ...] [options]
 | `TRAILSBI_HISTORY` | Where [runs are saved](saved-runs.md#turn-them-off-or-put-them-elsewhere): the full path of a folder, or `off` |
 | `CI`, `TF_BUILD`, `GITHUB_ACTIONS` | When one is set, it's a [build server](build-servers.md), and no runs are saved unless `TRAILSBI_HISTORY` names a folder |
 
-[Exit codes](build-servers.md#what-is-different) are 0 when it did what was asked, 1 when a file could not be read or written, and 2 when the arguments are wrong or there is nothing to work on.
+[Exit codes](build-servers.md#what-is-different) are 0 when it did what was asked, 1 when a file could not be read or written, 2 when the arguments are wrong or there is nothing to work on, and 3 when `diff` did what was asked but a `--fail-on` condition was met.
