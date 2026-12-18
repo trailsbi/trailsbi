@@ -122,7 +122,12 @@
         {
           "title": "Python",
           "file": "python.md",
-          "description": "Run Lineage, Scan and Diff from Python and show the page in a notebook."
+          "description": "Run Lineage, Scan and Diff from Python, show the page in a notebook, and find where a field is used."
+        },
+        {
+          "title": "MCP for Agents",
+          "file": "agents.md",
+          "description": "The TrailsBI MCP server and skill, so Claude Code, Copilot and other agents check what a change breaks."
         },
         {
           "title": "Filter file",

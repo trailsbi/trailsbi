@@ -2,11 +2,11 @@
 
 All notable changes to TrailsBI.
 
-## 1.9.4 - 2026-12-18
+## 1.9.3 - 2026-12-18
+
+- **TailsBI MCP** `trailsbi mcp` runs TrailsBI as an MCP server (stdio) with five tools: where used, diff, scan, lineage and list. `trailsbi mcp --install-skill` copies a skill for Claude Code that says when to use TrailsBI and how to read what it finds. Listed in the MCP Registry as `io.github.trailsbi/trailsbi`.
 
 - **Python** `import trailsbi` gives `trailsbi.lineage()`, `trailsbi.scan()` and `trailsbi.diff()`, which run the same commands and `.show()`, which shows the page in a notebook (Jupyter, Fabric or Synapse).
-
-## 1.9.3 - 2026-12-18
 
 - **Fail a build** `trailsbi diff --fail-on CONDITION` ends with exit code 3 when what the diff found crosses a line, so a pull request's check can fail on a risky change.
 

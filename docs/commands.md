@@ -7,6 +7,7 @@ trailsbi lineage                                     TrailsBI Lineage: the page 
 trailsbi diff                                        TrailsBI Diff: what changed, and what breaks
 trailsbi scan                                        TrailsBI Scan: a security check
 trailsbi runs                                        the saved runs
+trailsbi mcp                                         TrailsBI for AI agents
 ```
 
 From Python, `trailsbi.lineage()`, `trailsbi.scan()` and `trailsbi.diff()` run the same commands: see [Python](python.md).
@@ -27,7 +28,7 @@ trailsbi lineage [PROJECT ...] [options]
 trailsbi "D:\Reports\Sales"
 ```
 
-A folder named `lineage`, `diff`, `scan` or `runs` in the folder you're in is reached as `trailsbi ./lineage`.
+A folder named `lineage`, `diff`, `scan`, `runs` or `mcp` in the folder you're in is reached as `trailsbi ./lineage`.
 
 | Option | What it does |
 |---|---|
@@ -100,6 +101,18 @@ trailsbi runs [PROJECT ...] [options]
 |---|---|
 | `--all` | Lists every project with saved runs |
 | `--delete RUN` | Deletes the run with this number or name, or `all` of the project's runs. With `--all`, the runs of every project |
+
+## trailsbi mcp
+
+Runs TrailsBI as an MCP server on standard input and output, for [AI agents](agents.md) such as Claude Code and GitHub Copilot. The agent's app starts it; you don't run it by hand.
+
+```text
+trailsbi mcp [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--install-skill [FOLDER]` | Writes the TrailsBI skill (`SKILL.md`) into the folder instead, then stops. Without a folder, `~/.claude/skills/trailsbi`, where Claude Code finds it |
 
 ## Environment variables
 

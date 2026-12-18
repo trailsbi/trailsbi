@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""TrailsBI from Python: notebooks and scripts call these.
+"""TrailsBI from Python: notebooks, scripts and the MCP server call these.
 
 Each function runs the same command as the command line and returns a :class:`Result` with what it
 wrote, so a notebook shows the same page and a build gets the same JSON::

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from trailsbi import cli, diff_command, runs_command, scan_command
+from trailsbi import cli, diff_command, mcp_server, runs_command, scan_command
 
 DOCS = Path(__file__).parents[1] / "docs"
 PARSERS = {
@@ -19,10 +19,11 @@ PARSERS = {
     "diff": diff_command.build_parser,
     "scan": scan_command.build_parser,
     "runs": runs_command.build_parser,
+    "mcp": mcp_server.build_parser,
 }
 FILES = sorted(DOCS.glob("*.md"))
 README = DOCS.parent / "README.md"
-COMPONENTS = ("lineage", "diff", "scan", "runs")
+COMPONENTS = ("lineage", "diff", "scan", "runs", "mcp")
 
 
 def commands(text: str) -> list:

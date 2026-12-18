@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.trailsbi/trailsbi",
+  "title": "TrailsBI",
+  "description": "Where a Power BI field is used, what a change breaks, and secrets in PBIP (TMDL, PBIR) projects.",
+  "repository": {
+    "url": "https://github.com/trailsbi/trailsbi",
+    "source": "github"
+  },
+  "websiteUrl": "https://trailsbi.com/",
+  "version": "1.9.3",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "trailsbi",
+      "version": "1.9.3",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

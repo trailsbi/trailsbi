@@ -61,6 +61,7 @@ SUITE_HELP = """TrailsBI: free tools that read a Power BI project (PBIP) on your
   scan      TrailsBI Scan: passwords, keys and typed data in a project's files
   diff      TrailsBI Diff: what changed between two versions, and what breaks
   runs      the runs saved on this machine
+  mcp       for AI agents: an MCP server for Claude Code, Copilot and others
 
 "trailsbi PATH" is short for "trailsbi lineage PATH", whose options follow.
 Each command has its own --help. A folder named like a command is reached as
@@ -678,7 +679,7 @@ def main(argv=None) -> int:
     2: the path does not lead to exactly one project, or --embed could not write the table.
     """
     argv = list(sys.argv[1:] if argv is None else argv)
-    command = argv[0] if argv[:1] in (["runs"], ["diff"], ["scan"]) else None
+    command = argv[0] if argv[:1] in (["runs"], ["diff"], ["scan"], ["mcp"]) else None
     if argv[:1] == ["lineage"]:
         args = build_parser("trailsbi lineage").parse_args(argv[1:])
     else:
@@ -692,6 +693,10 @@ def main(argv=None) -> int:
         try:
             if command == "diff":
                 return diff_command(argv[1:], read)
+            if command == "mcp":
+                from .mcp_server import mcp_command  # noqa: PLC0415
+
+                return mcp_command(argv[1:])
             return (runs_command if command == "runs" else scan_command)(argv[1:])
         except (ProjectError, HistoryError, DiffError, OutputError, SelectionError) as exc:
             print(f"\n{exc}", file=sys.stderr)

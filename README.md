@@ -38,6 +38,19 @@ Python 3.9 or later, no other dependencies. [Setup](https://trailsbi.com/setup/)
 without installing, and the fix when `trailsbi` is not recognized. Every guide and option is in the
 [docs](https://trailsbi.com/docs/).
 
+## TrailsBI MCP
+
+`trailsbi mcp` lets Claude Code, GitHub Copilot and other AI agents ask TrailsBI how a measure is
+calculated, where a field is used, what a change breaks and what a project shouldn't share, instead
+of searching the files. `trailsbi mcp --install-skill` tells Claude Code when to use it.
+
+```
+claude mcp add --scope user trailsbi -- python -m trailsbi mcp
+python -m trailsbi mcp --install-skill
+```
+
+[AI agents](https://github.com/trailsbi/trailsbi/blob/main/docs/agents.md) has the setup for Copilot and other clients.
+
 ## Privacy and security
 
 TrailsBI reads metadata files only, makes no network calls and never writes to your project unless
@@ -68,3 +81,5 @@ The page script is also linted with the rules Microsoft applies to Power BI cust
 ## Licence
 
 Apache License 2.0. See [LICENSE](https://github.com/trailsbi/trailsbi/blob/main/LICENSE) and [NOTICE](https://github.com/trailsbi/trailsbi/blob/main/NOTICE).
+
+<!-- mcp-name: io.github.trailsbi/trailsbi -->

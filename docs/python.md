@@ -1,6 +1,6 @@
 # Python
 
-`import trailsbi` runs Lineage, Scan and Diff from Python. Scripts and notebooks use it.
+`import trailsbi` runs Lineage, Scan and Diff from Python, and says where a field is used. Scripts, notebooks and the [MCP server](agents.md) use it.
 
 ## From Python
 
@@ -21,6 +21,7 @@ Each runs the same command as the command line and returns a result with the `fi
 
 | Function | Writes | Options |
 |---|---|---|
+| `trailsbi.where_used(project, name)` | Nothing: it returns a measure, column, table or query's DAX or Power Query, properties, and where it is used and comes from, as text (`str()`) and as `found` | `name` as `Total Sales` or `Sales[Total Sales]` |
 | `trailsbi.lineage(*projects)` | The Lineage page | `output`, `model`, `report`, `workspace`, `with_reports`, `split`, `save` (off by default: no run is saved) |
 | `trailsbi.scan(*projects)` | The Scan page and its [JSON](scan.md#the-json) | `output`, `model`, `report`, `workspace` |
 | `trailsbi.diff(old, new)` | The Diff page, Markdown and [JSON](diff-json.md) | `output`, `fail_on`: one condition or a list, as for [`--fail-on`](build-servers.md#fail-the-build-when-something-breaks) |

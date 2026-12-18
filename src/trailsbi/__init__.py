@@ -3,6 +3,7 @@
 
 From Python, ``trailsbi.lineage(path)``, ``trailsbi.scan(path)`` and ``trailsbi.diff(old, new)`` run
 the same commands as the command line and return what they wrote (see trailsbi.api).
+``trailsbi.where_used(path, name)`` says where a measure, column or table is used.
 """
 
 # The module trailsbi.scan is loaded first, so that the function below, not the module, is trailsbi.scan
@@ -10,6 +11,7 @@ the same commands as the command line and return what they wrote (see trailsbi.a
 from . import scan as _scan_module  # noqa: F401  isort: skip
 from .api import Result, TrailsBIError, diff, lineage, scan, show
 from .brand import PRODUCT, VERSION
+from .where_used import WhereUsed, where_used
 
 __version__ = VERSION
 __all__ = [
@@ -18,8 +20,10 @@ __all__ = [
     "Result",
     "TrailsBIError",
     "__version__",
+    "WhereUsed",
     "diff",
     "lineage",
     "scan",
     "show",
+    "where_used",
 ]
