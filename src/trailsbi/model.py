@@ -743,13 +743,35 @@ def read_model_reference(model_dir):
     }
 
 
+# Where an object's own DAX is: the rules' inventory has it.
+_OWN_DAX = {"expression", "filterExpression", "source.expression"}
+
+
 def _add_uses(model: Model) -> None:
     """Tells Microsoft's rules what is used in places their own inventory doesn't cover."""
     if not model.bpa_inv:
         return
-    found = [u.dep for u in uses(model.objects) if u.dep and u.dep is not u.holder]
+    every = [u for u in uses(model.objects) if u.dep]
+    found = [u.dep for u in every if u.dep is not u.holder]
     model.bpa_inv["usedColumns"] = {(o.parent.name, o.name) for o in found if o.kind == "column"}
+    # Columns whose hierarchy a variation or a calendar needs
+    hier = [o for u in every if u.prop in ("variations", "calendarColumnGroups") for o in (u.holder, u.dep)]
+    model.bpa_inv["mdxColumns"] = {(o.parent.name, o.name) for o in hier if o.kind == "column"}
     model.bpa_inv["usedMeasures"] = {o.name for o in found if o.kind == "measure"}
+    # The DAX and descriptions their inventory doesn't have: detail rows, format strings, KPIs and so on
+    dax, texts = [], []
+    for o in model.objects:
+        table = o.parent.name if o.parent else ""
+        for e in o.expressions:
+            if e["language"] == "DAX" and e["property"] not in _OWN_DAX:
+                dax.append((o.kind, table, o.name, e["text"]))
+        for key in ("kpi", "calculationGroup"):
+            block = o.props.get(key)
+            if isinstance(block, dict) and block.get("description"):
+                texts.append((o.kind, table, o.name, key, as_text(block["description"])))
+        if o.kind == "dataSource" and o.props.get("description"):
+            texts.append((o.kind, table, o.name, "", as_text(o.props["description"])))
+    model.bpa_inv["otherDax"], model.bpa_inv["otherTexts"] = dax, texts
 
 
 def load_model_dir(model_dir: Path, model: Model) -> str | None:

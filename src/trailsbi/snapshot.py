@@ -22,6 +22,7 @@ from .graph import NS_SEP, SEP, cid, id_namespace, mid, qid, tid
 from .ids import Items, live_id, model_ids, outside_id, report_ids, source_id
 from .project import platform_description
 from .references import References, missing
+from .report import DATE_HIERARCHY
 from .uses import uses
 from .utils import UNREAD, WARNINGS, is_auto_table, loads_maybe, plain_text, read_json
 
@@ -441,6 +442,8 @@ class _Builder:
 
         def use(kind, table, name, to, edge_kind, role, where):
             """Draws the link from a field to what uses it, or notes that the field is missing."""
+            if kind == DATE_HIERARCHY:
+                return  # the diff reads these from the definition (see impact.py)
             how = _role_transformation(role)
             if kind == "measure" and str(name or "").lower() in local:
                 self.edge(local[str(name).lower()], to, edge_kind, how, role)

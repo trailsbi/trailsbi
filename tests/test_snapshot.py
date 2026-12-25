@@ -689,7 +689,9 @@ def test_a_column_of_automatic_date_tables_is_not_guessed(tmp_path):
 
 def test_findings_and_readiness(doc):
     missing = [f for f in doc["findings"] if f["rule"] == "MISSING_FIELDS"]
-    assert [(f["label"], f["object"], f["area"]) for f in missing] == [("Missing", None, "health")]
+    # what the model's DAX names, and the measure that v2 looks for in the wrong table, count too
+    assert {f["label"] for f in missing} == {"Missing", "Nowhere", "Gone", "Total"}
+    assert {(f["object"], f["area"]) for f in missing} == {(None, "health")}
     unused = [
         f for f in doc["findings"] if f["rule"] == "MEASURES_NOT_USED_IN_REPORTS" and f["label"] == "Taxed"
     ]

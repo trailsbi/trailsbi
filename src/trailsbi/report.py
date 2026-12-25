@@ -81,6 +81,9 @@ def _role_from_path(path):
     return "Other"
 
 
+DATE_HIERARCHY = "dateHierarchy"  # the kind of a use of a column's automatic date hierarchy
+
+
 def walk_fields(node, out, path=(), aliases=None, role=None):
     """Collects every column / measure / hierarchy-level reference in a JSON tree."""
     aliases = aliases or {}
@@ -111,6 +114,8 @@ def walk_fields(node, out, path=(), aliases=None, role=None):
                 ent = _entity(pvs.get("Expression"), aliases)
                 if ent:
                     out.add(("column", ent, pvs.get("Property"), r))
+                    # the date hierarchy itself is there only while the column has it (see graph.py)
+                    out.add((DATE_HIERARCHY, ent, pvs.get("Property"), r))
             else:
                 ent = _entity(hexpr, aliases)
                 if ent:

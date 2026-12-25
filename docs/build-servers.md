@@ -66,7 +66,7 @@ Each condition that was met is printed on standard error, such as `--fail-on new
 | `readiness:75` | Structural readiness of the new version is below 75 |
 | A rule's ID, such as `MISSING_FIELDS` | The new version has findings of that Health or AI Readiness rule. `MISSING_FIELDS:5` fails at more than 5 |
 
-A number after a colon is a limit: `<` and `>` would be read by the shell. Rule IDs are those of the Health and AI Readiness views, and the `rule` of each finding in [the diff's JSON](diff-json.md).
+A number after a colon is a limit: `<` and `>` would be read by the shell. [The list of rules](https://trailsbi.com/rules/) has every rule with its ID, which is also the `rule` of each finding in [the diff's JSON](diff-json.md).
 
 - A gate doesn't pass on what TrailsBI couldn't read. When a file couldn't be read, `new-broken`, `new-…`, `readiness-drop` and `broken` are met.
 - When the two sides are of different selections (`--model`, `--report`, `--workspace`, `--filter`), findings and readiness aren't compared, so `new-error`, `new-warning`, `new-info` and `readiness-drop` are met.

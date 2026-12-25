@@ -120,6 +120,11 @@
           "description": "Every command and option of TrailsBI: lineage, diff, scan and runs, with exit codes and variables."
         },
         {
+          "title": "Rules",
+          "url": "/rules/",
+          "description": "Every Health and AI Readiness rule: what it checks, why it matters, an example and how to fix it."
+        },
+        {
           "title": "Python and notebooks",
           "file": "python.md",
           "description": "Run Lineage, Scan and Diff from Python, show the page in a notebook, read a Fabric workspace, and find where a field is used."

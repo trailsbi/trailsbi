@@ -21,6 +21,7 @@ src/trailsbi/
   bpa.py            Best Practice Analyzer rules
   ai_readiness.py   AI readiness rules
   health.py         the Health view: rule results plus lineage checks
+  rules.py          every rule in one list, and the address of its page on trailsbi.com
   render.py         assembles the HTML page
   function_help.py  DAX and Power Query function help for the page (dax_functions.py, data/)
   brand.py          product name, version and logo
@@ -67,6 +68,12 @@ Some functions are long because they follow the file formats closely: `graph.bui
 and `_build_model_part`, `bpa.bpa_evaluate` and the diagram layout in `web/js/10-diagram.js`.
 Splitting them is welcome when it makes them easier to follow, with the tests passing before
 and after.
+
+## Rule pages
+
+Every Health and AI Readiness rule has a page at https://trailsbi.com/rules/, written in `docs/rules/<slug>.md`.
+After adding or changing a rule, run `python tools/rule_index.py`, and write or update its page: what it
+checks, why it matters, an example that the rule finds before and not after, how to fix it, and when to leave it.
 
 ## Checks
 

@@ -118,7 +118,7 @@ def test_each_condition_met_is_printed(home, shop, breaks, capsys):
     assert "--fail-on new-broken: " in err
     assert "--fail-on broken: 3 references are broken." in err
     assert "--fail-on readiness:90: structural readiness is " in err
-    assert "--fail-on new-info: this change brings 2 new Health findings at info or worse." in err
+    assert "--fail-on new-info: this change brings 3 new Health findings at info or worse." in err
 
 
 @pytest.mark.parametrize("severity", ["error", "warning", "info"])

@@ -176,12 +176,13 @@ def _found(kind: str, props: dict, own_expression=None, name="expression") -> tu
 # ---------------------------------------------------------------- TMDL
 
 
-def _tmdl_value(key: str, v):
-    if key in _NAMES and not isinstance(v, str):  # given twice, or with something inside it
+def _tmdl_value(key: str, v, inside: str = ""):
+    many = key == "column" and inside == "calendarColumnGroup" and isinstance(v, list)
+    if key in _NAMES and not isinstance(v, str) and not many:  # given twice, or with something inside it
         v = v[-1] if isinstance(v, list) else v
         v = v if isinstance(v, str) else ""
     if isinstance(v, dict):
-        return {k: _tmdl_value(k, x) for k, x in v.items() if k not in _LEFT_OUT}
+        return {k: _tmdl_value(k, x, key) for k, x in v.items() if k not in _LEFT_OUT}
     if isinstance(v, list):
         return [_tmdl_value(key, x) for x in v]
     if v is True:

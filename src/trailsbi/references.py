@@ -149,7 +149,7 @@ class References:
         said = []
         clean = dax_clean(text, said)
         words, strings = calls(clean), {s.lower() for s in said}
-        in_function = function_parts(clean) is not None  # a table it is given can have any column
+        in_function = bool((function_parts(clean) or ((), ""))[0])  # a table it's given has any column
         made = strings | {m.group(1) for m in map(_IN_BRACKETS.search, strings) if m}
         date_parts = {n.replace("]]", "]").lower() for n in _DATE_PART.findall(clean)}
         makes_columns = any(w in self.functions or w.startswith("info.") for w in words)

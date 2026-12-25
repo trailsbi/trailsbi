@@ -153,7 +153,8 @@ def parse_tmdl_text(text: str, unknown: list | None = None) -> list:
         ln = lines[i]
         s = ln.strip()
         if s.startswith("///"):
-            pending_desc.append(s[3:].strip())
+            # only spaces and tabs: a control character at either end is part of what is wrong with it
+            pending_desc.append(ln.strip(" \t\r")[3:].strip(" \t"))
             i += 1
             continue
         if not s or s.startswith("//"):
@@ -221,7 +222,10 @@ def parse_tmdl_text(text: str, unknown: list | None = None) -> list:
 
         if parent is not None and re.fullmatch(r"[A-Za-z_]\w*", s):
             parent["props"][s] = True  # flag such as isHidden / calculationGroup
-            _note(blocks, d, s, True)
+            inside = _note(blocks, d, s, True)
+            if pending_desc and s in ("kpi", "calculationGroup"):
+                inside.append(("description", "\n".join(pending_desc), []))
+                pending_desc = []
         elif parent is not None and m and m.group("rest") is None and m.group("kw") != "ref":
             _note(blocks, d, m.group("kw"), True).append(("name", unquote(m.group("name")), []))
         elif blocks and not p:

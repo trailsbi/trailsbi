@@ -9,6 +9,7 @@ from collections import defaultdict
 
 from .impact import _PLURAL, count, noun
 from .report import pretty_visual
+from .rules import rule_url
 
 LIMIT = 50  # lines in a list
 MARKDOWN_LIMIT = 59_000  # a GitHub comment takes 65,536 characters; some tickets take fewer
@@ -121,12 +122,18 @@ class _Spans:
         """A sentence, in a code span when something in it could be more than text."""
         return span(text) if re.search(r"[`*_<>@#|\\&~\[\]]|://", text) else one_line(text)
 
+    @staticmethod
+    def rule(rule_id: str, name: str) -> str:
+        """A rule's name, linked to the page that says how to fix it."""
+        return f"[{name}]({rule_url(rule_id)})"
+
 
 class Report:
     """The sentences the texts and the page are made of."""
 
     def __init__(self, doc: dict, style):
         self.doc, self.n, self.text, self.least = doc, style.name, style.text, style.least
+        self.rule = getattr(style, "rule", lambda _id, name: name)
         self.called, self.where = {}, {}  # of each model and report, when there are several of its kind
         for kind, word in (("semanticModel", "model"), ("report", "report")):
             some = [i for i in doc["items"] if i["kind"] == kind]
@@ -294,16 +301,17 @@ class Report:
         me = first(self.what(b["kind"], b["name"], b.get("table"), b.get("visualType")))
         return f"{me}{where}: {self.missing(b)}"
 
-    def finding(self, f) -> str:
+    def finding(self, f, link=True) -> str:
         where = f" in {self.n(f['table'])}" if f["table"] else ""
         gone = " (it was removed)" if f.get("removed") else ""
-        return f"{f['name']}: {self.n(f['label'])}{where}{self.where.get(f['item'], '')}{gone}"
+        rule = self.rule(f["rule"], f["name"]) if link else f["name"]
+        return f"{rule}: {self.n(f['label'])}{where}{self.where.get(f['item'], '')}{gone}"
 
     def findings(self, limit: int) -> list:
         """New and fixed findings, each as many as the limit."""
         out = []
         for key, word in (("new", "New"), ("fixed", "Fixed")):
-            out += _cut([f"{word}: {self.finding(f)}" for f in self.doc["findings"][key]], limit)
+            out += _cut([f"{word}: {self.finding(f, key == 'new')}" for f in self.doc["findings"][key]], limit)
         return out
 
     # ------------------------------------------------------------ the numbers at the top

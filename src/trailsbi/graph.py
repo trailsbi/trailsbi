@@ -7,11 +7,13 @@ import re
 from collections import defaultdict
 from contextlib import contextmanager
 
-from .bpa import bpa_evaluate
+from . import dax_code
+from .bpa import bpa_evaluate, polled
 from .dax import calls, dax_clean, dax_refs
 from .icons import visual_icon
 from .powerquery import analyze_m
-from .report import pretty_visual, visual_labels
+from .references import References
+from .report import DATE_HIERARCHY, pretty_visual, visual_labels
 from .uses import uses
 from .utils import is_auto_table, warn
 
@@ -62,7 +64,8 @@ class Graph:
         # {(source node, what it feeds): what powerquery.analyze_m found}. One node may stand for
         # several sources, such as models of one name in different workspaces.
         self.sources = defaultdict(list)
-        self.secured = set()  # tables that a role filters
+        self.secured = set()  # tables that a role filters, columns that detect data changes reads
+        self.keys = set()  # columns of a relationship, other than one with an automatic date table
 
     def node(self, nid, ntype, label, **kw):
         if nid not in self.nodes:
@@ -95,6 +98,17 @@ class Resolver:
         }
         self.calendars = {o.name.lower(): o.parent.name for o in model.objects if o.kind == "calendar"}
         self._of_function, self._own = {}, {}
+        self.with_dates = {  # columns with an automatic date hierarchy, or another variation
+            (o.parent.name.lower(), o.name.lower())
+            for o in model.objects
+            if o.kind == "column" and o.props.get("variations")
+        }
+        self.refs = References(model.objects)
+
+    def no_dates(self, table, col):
+        """The column, when it's there and has no date hierarchy; its `Date Hierarchy` is gone then."""
+        c = self.column(table, col)
+        return c if c and (c[0].lower(), c[1].lower()) not in self.with_dates else None
 
     def table(self, name):
         return self.tables.get((name or "").lower())
@@ -125,6 +139,16 @@ class Resolver:
             for name in calls(dax_clean(expr or "")) & self.functions.keys():
                 deps |= self.function(name)
         return deps
+
+    def with_functions(self, expr):
+        """The formula and the DAX functions it calls, without comments and text."""
+        todo, seen, out = [dax_clean(expr or "")], set(), []
+        while todo:
+            out.append(todo.pop())
+            more = (calls(out[-1]) & self.functions.keys()) - seen
+            seen |= more
+            todo += [dax_clean(self.functions[name]) for name in more]
+        return "\n".join(out)
 
     def _named(self, expr, home=None):
         qual, bare, tbls = dax_refs(expr)
@@ -230,6 +254,12 @@ def _build_model_part(G, model):
         rel_by_table[r["to_table"]].append(txt)
     rel_cols = {(r["from_table"], r["from_col"]) for r in model.relationships} | {
         (r["to_table"], r["to_col"]) for r in model.relationships
+    }
+    own_rel_cols = {
+        end
+        for r in model.relationships
+        if not is_auto_table(r["from_table"]) and not is_auto_table(r["to_table"])
+        for end in ((r["from_table"], r["from_col"]), (r["to_table"], r["to_col"]))
     }
 
     table_m, field_param_tables = {}, {}
@@ -345,6 +375,8 @@ def _build_model_part(G, model):
             ):
                 if c.get(key):
                     cprops.append([label, c[key]])
+            if (tname, cname) in own_rel_cols:
+                G.keys.add(cid(tname, cname))
             if (tname, cname) in rel_cols:
                 cprops.append(["Relationship key", "Yes"])
             if c["hidden"]:
@@ -383,7 +415,7 @@ def _build_model_part(G, model):
                     icon="calcitem",
                     order=i,
                     auto=auto,
-                    selm=bool(_SELECTED.search(md["expr"] or "")),
+                    selm=bool(_SELECTED.search(R.with_functions(md["expr"]))),
                     detail={"props": iprops, "code": icode},
                 )
                 continue
@@ -513,8 +545,9 @@ _USE_NAMES = {
     "columnPermissions": "column security",
     "dataCoverageDefinition": "data coverage",
 }
+SAME_NAME = "same name"  # from a measure to a missing field that has its name
 # Uses that don't make a measure a helper of another one.
-USE_ROLES = set(_USE_NAMES.values())
+USE_ROLES = {*_USE_NAMES.values(), SAME_NAME}
 
 
 def _use_name(prop: str) -> str | None:
@@ -560,8 +593,37 @@ def _wire_uses(G, model, R):
         return False
 
     needs = defaultdict(set)
-    for u in uses(model.objects):
+    every = uses(model.objects)
+    calls_ = defaultdict(set)  # DAX function -> the functions it calls
+    gone = defaultdict(list)  # DAX function -> what is missing in it
+    for u in every:
+        if u.holder.kind == "function":
+            if u.missing:
+                gone[u.holder].append(u.missing)
+            elif u.dep and u.dep.kind == "function":
+                calls_[u.holder].add(u.dep)
+
+    def gone_in(function):
+        """What is missing in a DAX function and in those it calls."""
+        seen, todo = {function}, [function]
+        while todo:
+            more = calls_[todo.pop()] - seen
+            seen |= more
+            todo += more
+        return [what for f in seen for what in gone[f]]
+
+    for u in every:
         name = _use_name(u.prop)
+        if u.missing:
+            b = node(u.holder)
+            if b in G.nodes and not G.nodes[b].get("auto"):
+                G.edge(_missing_node(G, **u.missing), b, name or "DAX")
+            continue
+        if u.dep and u.dep.kind == "function":
+            b = node(u.holder)
+            if b in G.nodes and not G.nodes[b].get("auto"):
+                for what in gone_in(u.dep):
+                    G.edge(_missing_node(G, **what), b, name or "DAX")
         if not name or not u.dep or u.ambiguous:
             continue
         if u.dep.kind == "column" and is_auto_table(u.dep.parent.name):
@@ -578,6 +640,16 @@ def _wire_uses(G, model, R):
                 out[a].add(b)
             else:
                 needs[b].add(a)
+    for o in model.objects:
+        b = node(o)
+        if b not in G.nodes or G.nodes[b].get("auto"):
+            continue
+        for e in o.expressions:
+            if e["language"] == "DAX":
+                for table, col in dax_code.date_parts(dax_code.tokens(e["text"])):
+                    c = R.no_dates(table, col)
+                    if c:
+                        G.edge(_missing_node(G, "hierarchy", c[0], c[1] + ".Date Hierarchy"), b, "DAX")
     back = defaultdict(set)
     for b, some in needs.items():
         G.nodes[b]["needs"] = sorted(some)
@@ -586,6 +658,26 @@ def _wire_uses(G, model, R):
     for title, lists in (("Also needs", needs), ("Also needed by", back)):
         for nid, ids in lists.items():
             G.nodes[nid]["detail"].setdefault("links", []).append({"title": title, "ids": sorted(ids)})
+
+
+def _missing_node(G, kind, table, name, **more):
+    """The node of something that is named and isn't in the semantic model."""
+    label = "Table" if kind == "table" else "Hierarchy" if kind == "hierarchy" else kind.title()
+    shown = "column" if kind == "hierarchy" else kind
+    xid = f"x:{shown}:{_NS[0]}{table}{SEP}{name}"
+    props = [["Table", table]] if table and kind != "table" else []
+    G.node(
+        xid,
+        shown,
+        name,
+        table="" if kind == "table" else table,
+        broken=True,
+        icon=shown,
+        sub="missing",
+        detail={"props": [*props, ["Kind", label], ["Status", "Not found in the semantic model"]]},
+        **more,
+    )
+    return xid
 
 
 def _build_report_part(G, rep, model, R, page_rows, field_params):
@@ -636,7 +728,29 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
         )
         report_measures[rm["name"].lower()] = (nid, rm)
 
-    def field_node(kind, ent, prop):
+    def in_report(xid):
+        n = G.nodes[xid]
+        n["mkey"] = rep["model"]
+        n.setdefault("rkeys", [])
+        if rkey not in n["rkeys"]:
+            n["rkeys"].append(rkey)
+        return xid
+
+    def asked(fields):
+        """The fields in order. A date hierarchy counts only when the column no longer has it."""
+        for kind, ent, prop, role in sorted(fields, key=str):
+            if kind != DATE_HIERARCHY:
+                yield kind, ent, prop, role
+            elif R is not None and model_loaded and R.table(ent) not in field_params:
+                c = R.no_dates(ent, prop)
+                if c:
+                    yield DATE_HIERARCHY, c[0], c[1] + ".Date Hierarchy", role
+
+    def field_node(kind, ent, prop, dax=False):
+        """The node of a field. A visual stores the table a measure is in, and shows an error when the
+        measure is somewhere else; DAX finds a measure by its name alone (`dax`)."""
+        if kind == DATE_HIERARCHY:
+            return in_report(_missing_node(G, "hierarchy", ent, prop))
         if kind == "measure" and (prop or "").lower() in report_measures:
             return report_measures[prop.lower()][0]
         if R is None:
@@ -671,7 +785,9 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             if tt:
                 for hn, levels in model.tables[tt]["hierarchies"].items():
                     if hn.lower() == (hname or "").lower():
-                        col = next((c for ln, c in levels if ln == level), None)
+                        col = next((c for ln, c in levels if ln.lower() == (level or "").lower()), None)
+            if not col and model_loaded and tt not in field_params:
+                return in_report(_missing_node(G, "hierarchy", ent, f"{hname}.{level}"))
             prop, kind = (col or level), "column"
         tt = R.table(ent)
         if tt and tt in field_params:
@@ -680,8 +796,9 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             c = R.column(ent, prop)
             if c:
                 return cid(*c)
-        if (prop or "").lower() in R.measures:
-            return mid(*R.measures[prop.lower()])
+        same_name = R.measures.get((prop or "").lower())
+        if same_name and dax:
+            return mid(*same_name)
         if kind == "measure" and R.table(ent):
             md = model.tables[R.table(ent)]["measures"]
             hit = next((m for m in md if m.lower() == (prop or "").lower()), None)
@@ -705,12 +822,14 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
                 ]
             },
         )
-        n = G.nodes[xid]
-        n["mkey"] = rep["model"]
-        n.setdefault("rkeys", [])
-        if rkey not in n["rkeys"]:
-            n["rkeys"].append(rkey)
-        return xid
+        if same_name and model_loaded:
+            # Most likely what the visual means, so it isn't unused; the visual shows an error all the same.
+            now = "Measure with this name"
+            props = G.nodes[xid]["detail"]["props"]
+            if not any(p[0] == now for p in props):
+                props.append([now, f"In the table {same_name[0]}"])
+            G.edge(mid(*same_name), xid, SAME_NAME)
+        return in_report(xid)
 
     # What each report measure uses: the measures its references list (model measures, or
     # other report measures), and the columns its DAX names.
@@ -721,8 +840,8 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             if r["name"].lower() in report_measures:
                 G.edge(report_measures[r["name"].lower()][0], nid, "DAX")
             else:
-                G.edge(field_node("measure", r["table"] or rm["table"], r["name"]), nid, "DAX")
-        qual, bare, _tables = dax_refs(rm["expr"])
+                G.edge(field_node("measure", r["table"] or rm["table"], r["name"], dax=True), nid, "DAX")
+        qual, bare, tables = dax_refs(rm["expr"])
         made = []  # the names its strings give to columns
         dax_clean(rm["expr"], made)
         made = {s.lower() for s in made}
@@ -740,15 +859,30 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             if low in report_measures:
                 G.edge(report_measures[low][0], nid, "DAX")
             else:
-                G.edge(field_node("measure", rm["table"], name), nid, "DAX")
+                G.edge(field_node("measure", rm["table"], name, dax=True), nid, "DAX")
         for t, name in qual:
             low = name.lower()
             if low in used or low in report_measures:
                 continue
             if R is not None and low in R.measures and not R.column(t, name):
-                G.edge(field_node("measure", t, name), nid, "DAX")
+                G.edge(field_node("measure", t, name, dax=True), nid, "DAX")
             else:
                 G.edge(field_node("column", t, name), nid, "DAX")
+        if R is None or not model_loaded:
+            continue
+        for t in tables:  # whole tables, such as COUNTROWS(Sales)
+            if R.table(t):
+                G.edge(tid(R.table(t)), nid, "DAX")
+        _found, gone = R.refs.dax(rm["expr"] or "", rm["table"], dict.fromkeys(report_measures, nid))
+        # A column of a table that is gone is missing already, unlike a measure that names it
+        shown = {t.lower() for t, n in qual if n.lower() not in R.measures}
+        for what in gone:
+            if what["kind"] == "table" and what["name"].lower() not in shown:
+                G.edge(in_report(_missing_node(G, **what)), nid, "DAX")
+        for table, col in dax_code.date_parts(dax_code.tokens(rm["expr"])):
+            c = R.no_dates(table, col)
+            if c:
+                G.edge(field_node(DATE_HIERARCHY, c[0], c[1] + ".Date Hierarchy"), nid, "DAX")
 
     if rep["filters"]:
         rid = f"pg:{rkey}{SEP}__report__"
@@ -761,7 +895,7 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             icon="allpages",
             detail={"props": [["Kind", "Report-level filters"]]},
         )
-        for kind, ent, prop, _role in rep["filters"]:
+        for kind, ent, prop, _role in asked(rep["filters"]):
             G.edge(field_node(kind, ent, prop), rid, "Filter")
     for page in sorted(rep["pages"], key=lambda p: p["order"]):
         pid = f"pg:{rkey}{SEP}{page['id']}"
@@ -795,11 +929,11 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             "height": page["height"],
             "layout": [],
         }
-        for kind, ent, prop, _role in sorted(page["filters"], key=str):
+        for kind, ent, prop, _role in asked(page["filters"]):
             fid = field_node(kind, ent, prop)
             G.edge(fid, pid, "Page filter")
             prow["filters"].append(fid)
-        for kind, ent, prop, role in sorted(page["uses"], key=str):
+        for kind, ent, prop, role in asked(page["uses"]):
             G.edge(field_node(kind, ent, prop), pid, role)
         names = visual_labels(page)
         for v in sorted(page["visuals"], key=lambda v: (v["y"], v["x"])):
@@ -822,7 +956,7 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             label = v.get("label") or names[v["id"]]  # a filtered page keeps its full-page names
             vid = f"v:{rkey}{SEP}{page['id']}{SEP}{v['id']}"
             fields = []
-            for kind, ent, prop, role in sorted(v["fields"], key=str):
+            for kind, ent, prop, role in asked(v["fields"]):
                 fields.append({"role": role, "id": field_node(kind, ent, prop)})
             G.node(
                 vid,
@@ -907,6 +1041,10 @@ def build_graph(models: list, reports: list) -> tuple:
         with id_namespace(m["key"] + NS_SEP):
             before = set(G.nodes)
             R, fps, pids = _build_model_part(G, m["model"])
+            for t in (getattr(m["model"], "bpa_inv", None) or {}).get("tables", ()):
+                G.secured |= {cid(t["name"], name) for name in polled(t)}
+                if t.get("noSelection") and tid(t["name"]) in G.nodes:
+                    G.nodes[tid(t["name"])]["always"] = True  # changes measures with nothing selected
             by_key[m["key"]] = (m["model"], R, fps)
             m["live_src"] = _live_source(G, m) if getattr(m["model"], "live_ref", None) else None
             for it in getattr(m["model"], "outline", []):
@@ -927,7 +1065,9 @@ def build_graph(models: list, reports: list) -> tuple:
             m["bpa_skipped"] = set()
             if getattr(m["model"], "bpa_inv", None):
                 try:
-                    found, skipped = bpa_evaluate(m["model"].bpa_inv)
+                    own = [r for r in reports if r["model"] == m["key"]]
+                    extra = [x["expr"] for r in own for x in r.get("measures") or ()]
+                    found, skipped = bpa_evaluate(m["model"].bpa_inv, extra)
                 except Exception as exc:
                     warn(f"Best practice rules failed on {m['name']}: {exc}")
                     found, skipped = {}, set()
