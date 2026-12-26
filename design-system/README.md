@@ -72,6 +72,7 @@ Rules from the first review of step 3 (27 Dec 2026), also on the Cards board and
 - A divider has the same gap on both sides, equal to the gap between its neighbours (8px in the card footer). In the card footer it runs the full height, from the footer's top line to the card's edge, in the same colour as that line.
 - Every kind of card counts what depends on it after the divider; data sources and parameters count queries and tables.
 - Left out in Cleanup means the `tb-left-out` hatching and nothing else (no strike-through, no red outline), page previews included.
+- Mono greys every entity colour (icons, stripes, type buttons) whichever way the theme was set, a dark system setting included: the mono block is `:root[data-icons="mono"]` so it outranks the system-dark block. Check Mono with the system in dark mode, not only with Dark picked.
 
 1. Inline `assets/trailsbi.css` in the page next to `styles.css`, the way `render.py` inlines `styles.css` today. Add `tool-bridge.css` after it while old views remain.
 2. Put `tb-root` on `<body>`. Rebuild the shell (app bar, sidebar, content panel), then each view, with the `tb-` parts.

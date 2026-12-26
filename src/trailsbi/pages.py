@@ -139,7 +139,7 @@ def _appearance_css() -> str:
     tokens, old = web_text("ds/trailsbi.css"), theme()
     light = _block(tokens, ':root, [data-theme="light"]')
     dark = _block(tokens, '[data-theme="dark"]')
-    mono = _block(tokens, '[data-icons="mono"], [data-icons="mono"] [data-theme]')
+    mono = _block(tokens, ':root[data-icons="mono"], [data-icons="mono"], [data-icons="mono"] [data-theme]')
     old_light, old_dark = _block(old, ":root"), _block(old, ':root[data-theme="dark"]')
     on, off = "{display:inline}", "{display:none}"
     pressed = (

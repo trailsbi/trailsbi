@@ -283,7 +283,7 @@
   --tb-shadow-window: 0 10px 40px rgba(0, 0, 0, 0.4);
   }
 }
-[data-icons="mono"], [data-icons="mono"] [data-theme]{
+:root[data-icons="mono"], [data-icons="mono"], [data-icons="mono"] [data-theme]{
   --tb-entity-source: var(--tb-text-subtle);
   --tb-entity-query: var(--tb-text-subtle);
   --tb-entity-table: var(--tb-text-subtle);
