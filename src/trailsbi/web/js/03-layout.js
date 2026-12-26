@@ -338,8 +338,8 @@ function countPairs(n) {
   out.push(pairSvg("ui_down", down, "tot" + (down ? "" : " zero"), x, plural(down, "item", "items") + " depend on this, directly or further on"));
   x += step(down);
   if (want.length) {
-    // The same 8px either side of the divider as between pairs.
-    out.push(sg("path", {"class": "vdiv", d: "M" + (x + 2) + "," + (NODE_TOP + 7) + "V" + (NODE_TOP + 21)}));
+    // The divider runs the footer's full height, top line to card edge, with 8px either side as between pairs.
+    out.push(sg("path", {"class": "vdiv", d: "M" + (x + 2) + "," + (NODE_TOP + 0.5) + "V" + (NODE_H - 0.5)}));
     x += 9;
     want.forEach(function (i) {
       var num = String(d[i]), name = PAIR_ICON[i][1];

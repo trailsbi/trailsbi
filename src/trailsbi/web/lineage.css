@@ -93,7 +93,7 @@ svg:not(.detailed) .n .t1{ font-weight: 500 }
 .n .cnt-n{ font-size: var(--tb-caption-size); fill: var(--tb-text-subtle) }
 .n .cnt.tot .cnt-ic{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle) }
 .n .cnt.tot .cnt-n{ fill: var(--tb-text-subtle); font-weight: 400 }
-.n .vdiv{ stroke: var(--tb-border) }
+.n .vdiv{ stroke: var(--tb-border-subtle) }   /* the same line as the footer's top, so the two meet */
 .n .st{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke) }
 .n .st.bad{ stroke: var(--tb-danger); color: var(--tb-danger) }
 .n .nact > rect{ rx: 6px }
