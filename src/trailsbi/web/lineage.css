@@ -217,5 +217,4 @@ svg.focusing .e.lit.downe{ stroke: var(--tb-edge-down) }
 /* Reports, Cleanup: a left-out visual on the page preview is hatched like every other left-out item. */
 .pv-box > rect.pv-hatch{ display: none; pointer-events: none }
 #reportDoc.cleaning .pv-box.is-out > rect.pv-hatch{ display: inline }
-#reportDoc.cleaning .pv-box.is-out > rect:first-child{ fill: var(--tb-surface) }
 .pv-hatch-line{ fill: var(--tb-hatch) }

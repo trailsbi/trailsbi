@@ -64,6 +64,15 @@ the Details pane follow the Lineage, Controls, Cards, Canvas and Details pane bo
 and block headings in `web/js/02-graph-state.js` and `03-layout.js`); the Details pane is restyled only, its markup unchanged.
 Scan and Diff follow their boards with the `tb-kpi`, `tb-table` and `tb-panel` parts, and names in Diff carry their kind's icon.
 
+Rules from the first review of step 3 (27 Dec 2026), also on the Cards board and in the design system's LineageNode and Antipatterns pages:
+
+- A card or row action (Show in Model, Show in Reports) uses the sidebar icon of the view it opens, the same glyph drawn the same way.
+- Style a button's own background with `> rect`, never every `rect` inside it: an icon's own rectangles must keep their corners and fill.
+- A control that shows only on hover keeps its room at all times. In Compact, a visual's type and the name end before the open icon.
+- A divider has the same gap on both sides, equal to the gap between its neighbours (8px in the card footer).
+- Every kind of card counts what depends on it after the divider; data sources and parameters count queries and tables.
+- Left out in Cleanup means the `tb-left-out` hatching and nothing else (no strike-through, no red outline), page previews included.
+
 1. Inline `assets/trailsbi.css` in the page next to `styles.css`, the way `render.py` inlines `styles.css` today. Add `tool-bridge.css` after it while old views remain.
 2. Put `tb-root` on `<body>`. Rebuild the shell (app bar, sidebar, content panel), then each view, with the `tb-` parts.
 3. The Lineage details pane keeps its 1.9.x markup, so the 1.9.6 work (Docked / Popup) can land as 2.0.1 without a clash. Restyle it through the bridge and CSS on its existing classes only.

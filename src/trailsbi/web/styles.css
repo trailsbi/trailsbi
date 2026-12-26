@@ -744,11 +744,10 @@ a.fcard[data-item],a.fcard[data-item]:hover{text-decoration:none}
 .pwrap > .cmark{position:absolute;top:50%;right:8px;transform:translateY(-50%)}
 #reportDoc.cleaning .pwrap > .pcard{padding-right:96px}
 #reportDoc:not(.cleaning) .gone{display:none}
-#reportDoc.cleaning .is-out > .rep-h,#reportDoc.cleaning .pcard.is-out,#reportDoc.cleaning .vrow.is-out{background-image:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px)}
-#reportDoc.cleaning .is-out > .rep-h,#reportDoc.cleaning .pcard.is-out b,#reportDoc.cleaning .vrow.is-out .vname b{text-decoration:line-through;color:var(--faint)}
-#reportDoc.cleaning .pcard.is-out,#reportDoc.cleaning .vrow.is-out{--c:var(--bad)}
-#reportDoc.cleaning .pv-box.is-out > rect{stroke:var(--bad);stroke-dasharray:4 3;fill:var(--hatch)}
-#reportDoc.cleaning .pv-box.is-out text{text-decoration:line-through;fill:var(--faint)}
+/* Left out in Cleanup: the design system's hatching (tb-left-out), and nothing else. */
+#reportDoc.cleaning .is-out > .rep-h,#reportDoc.cleaning .pcard.is-out,#reportDoc.cleaning .vrow.is-out{background-image:repeating-linear-gradient(135deg,var(--hatch) 0 5px,transparent 5px 10px)}
+#reportDoc.cleaning .is-out > .rep-h,#reportDoc.cleaning .pcard.is-out b,#reportDoc.cleaning .vrow.is-out .vname b{color:var(--faint)}
+#reportDoc.cleaning .pv-box.is-out text{fill:var(--faint)}
 #reportDoc.cleaning .pv-box{cursor:pointer}
 #reportDoc.cleaning .pv-box.pv-other{cursor:pointer}
 .vrow.gone .vfields .muted{font-size:12.5px}
@@ -771,7 +770,8 @@ a.fcard[data-item],a.fcard[data-item]:hover{text-decoration:none}
 .ct-row input{accent-color:var(--brand);margin:0;flex:none}
 .ct-row .ct-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ct-row .ct-side{margin-left:auto;color:var(--faint);font-size:12px;white-space:nowrap;padding-left:8px}
-.ct-row.is-out .ct-l{color:var(--faint);text-decoration:line-through}
+.ct-row.is-out{background-image:repeating-linear-gradient(135deg,var(--hatch) 0 5px,transparent 5px 10px)}
+.ct-row.is-out .ct-l{color:var(--faint)}
 .ct-tw{width:18px;flex:none;border:0;background:none;color:var(--muted);cursor:pointer;padding:0;font-size:12px;text-align:center}
 .ct-row.d1{padding-left:22px}.ct-row.d2{padding-left:44px}
 .cb-saved{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 16px;padding:10px 44px 10px 14px;background:var(--card);border:1px solid var(--brand-line);border-radius:8px;font-size:13px}
