@@ -324,6 +324,7 @@ function countPairs(n) {
   var d = n.down || [0, 0, 0, 0, 0], want = [];
   if (n.type === "query" && n.sub === "parameter") want = [3, 4];
   else if (n.type === "query") want = [3, 4].filter(function (i) { return d[i]; });
+  else if (n.type === "source") want = d[3] ? [3, 4] : [4];
   else if (n.type === "table") want = [0, 1, 2];
   else if (n.type === "calcgroup" || n.type === "calcitem") want = [0, 2];
   else if (n.type === "column" || n.type === "measure") want = n.broken || n.external ? [2] : [1, 2];
@@ -337,8 +338,9 @@ function countPairs(n) {
   out.push(pairSvg("ui_down", down, "tot" + (down ? "" : " zero"), x, plural(down, "item", "items") + " depend on this, directly or further on"));
   x += step(down);
   if (want.length) {
-    out.push(sg("path", {"class": "vdiv", d: "M" + (x - 4) + "," + (NODE_TOP + 7) + "V" + (NODE_TOP + 21)}));
-    x += 5;
+    // The same 8px either side of the divider as between pairs.
+    out.push(sg("path", {"class": "vdiv", d: "M" + (x + 2) + "," + (NODE_TOP + 7) + "V" + (NODE_TOP + 21)}));
+    x += 9;
     want.forEach(function (i) {
       var num = String(d[i]), name = PAIR_ICON[i][1];
       out.push(pairSvg(PAIR_ICON[i][0], num, "t-" + PAIR_ICON[i][1] + (d[i] ? "" : " zero"), x,
