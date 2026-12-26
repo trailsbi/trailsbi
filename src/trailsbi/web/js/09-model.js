@@ -59,6 +59,7 @@ state.mdShowAuto = false;                               // Power BI's hidden dat
 state.mdShowRel = false;
 state.mdShowRoles = false;
 state.mdHoverActions = true;
+state.mdSort = "";                                      // the model's own order
 function mHiddenKind(g) { return (g === "relationship" && !state.mdShowRel) || (g === "role" && !state.mdShowRoles); }
 
 /* Inside a table: partitions, columns, calculated columns, hierarchies, then measures.
@@ -98,6 +99,7 @@ function mArrange(list) {
     var tbl = Object.assign({}, it), parts = kids.filter(function (g) { return g[0].k === "partition"; });
     tbl.t = mTableLabel(it, kids);
     tbl.table = true;
+    tbl.size = mTableSize(it, kids);
     if (parts.length === 1) {                             // one partition: its expression lives on the table card
       if (parts[0][0].x) { tbl.x = parts[0][0].x; tbl.l = parts[0][0].l; }
       kids = kids.filter(function (g) { return g[0].k !== "partition"; });
@@ -108,6 +110,33 @@ function mArrange(list) {
         .forEach(function (x) { Array.prototype.push.apply(out, x.g); });
     i = j;
   }
+  return out;
+}
+
+/* What Sort by goes by. The label is for the counts a table's row doesn't have already. */
+var MSORTS = {steps: ["Power Query step", "Power Query steps"], columns: null,
+              calculated: ["calculated column", "calculated columns"], measures: null};
+function mTableSize(tbl, kids) {
+  var node = tbl.id ? byId.get(tbl.id) : null, heads = kids.map(function (g) { return g[0]; });
+  var cols = heads.filter(function (x) { return x.k === "column"; });
+  return {steps: ((node && node.detail && node.detail.steps) || []).length, columns: cols.length,
+          calculated: cols.filter(function (x) { return /calculated/.test(x.t); }).length,
+          measures: heads.filter(function (x) { return x.k === "measure"; }).length};
+}
+/* The rows with the biggest tables first, each with what is in it. Tables of the same size, and
+   everything that isn't a table, stay in the model's order. */
+function mSortTables(list, by) {
+  if (!by) return list;
+  var blocks = [];
+  list.forEach(function (it) {
+    if (it.d === 0 || !blocks.length) blocks.push([it]); else blocks[blocks.length - 1].push(it);
+  });
+  var tables = blocks.filter(function (b) { return b[0].table; });
+  var sorted = tables.map(function (b, i) { return {b: b, i: i}; })
+    .sort(function (x, y) { return y.b[0].size[by] - x.b[0].size[by] || x.i - y.i; });
+  var words = MSORTS[by], at = 0, out = [];
+  if (words) tables.forEach(function (b) { b[0].t += " · " + plural(b[0].size[by], words[0], words[1]); });
+  blocks.forEach(function (b) { Array.prototype.push.apply(out, b[0].table ? sorted[at++].b : b); });
   return out;
 }
 
@@ -151,7 +180,7 @@ function issueButtons(it) {
           e.a ? meta("ai", e.a, plural(e.a, "AI readiness finding", "AI readiness findings"), "nav_ai") : null];
 }
 function modelBlock(m) {
-  var out = mArrange((m.outline || []).filter(mShown)), cnt = {table: 0, column: 0, measure: 0};
+  var out = mSortTables(mArrange((m.outline || []).filter(mShown)), state.mdSort), cnt = {table: 0, column: 0, measure: 0};
   out.forEach(function (it) { if (cnt[it.k] !== undefined) cnt[it.k]++; });
   var body = h("div", {"class": "mbody"});
   var sec = h("section", {"class": "rep mdl", id: "mod-" + m.key, "data-mkey": m.key}, [
@@ -325,10 +354,13 @@ function syncMdTypes() {
 function syncMdView() {
   $("mdShowAuto").checked = state.mdShowAuto;
   var listOnly = state.mdMode !== "diagram";
+  $("mdSortBox").hidden = !listOnly || openTab() !== "model";
+  $("mdSort").value = state.mdSort;
   $("mdViewPop").querySelectorAll("label.mdlist").forEach(function (l) { l.hidden = !listOnly; });
   $("mdShowRel").checked = state.mdShowRel;
   $("mdShowRoles").checked = state.mdShowRoles;
-  $("mdHoverActions").checked = state.mdHoverActions;
+  $("mdHoverActions").checked = $("hvHoverActions").checked = state.mdHoverActions;   // one setting, on both views
+  fill($("hvViewBtn"), viewButtonKids(state.mdHoverActions ? 0 : 1));
   document.body.classList.toggle("show-actions", !state.mdHoverActions);
   var changed = (state.mdShowAuto ? 1 : 0) + (listOnly ? (state.mdShowRel ? 1 : 0) +
                 (state.mdShowRoles ? 1 : 0) + (state.mdHoverActions ? 0 : 1) : 0);
@@ -347,9 +379,35 @@ $("mdViewPop").addEventListener("click", function (e) { e.stopPropagation(); });
 $("mdShowAuto").addEventListener("change", function (e) {
   state.mdShowAuto = e.target.checked; syncMdView(); buildModel(); buildDiagram();
 });
+/* Sorting rebuilds the list; what was open or collapsed stays so. */
+$("mdSort").addEventListener("change", function (e) {
+  var doc = $("modelDoc"), key = function (r) { return r.closest("section.mdl").getAttribute("data-mkey") + "\u241f" + r.getAttribute("data-id"); };
+  var open = new Set(Array.from(doc.querySelectorAll('.mrow[data-id][data-open="1"]')).map(key));
+  var shut = new Set(Array.from(doc.querySelectorAll("section.mdl.collapsed")).map(function (s) { return s.getAttribute("data-mkey"); }));
+  state.mdSort = e.target.value;
+  buildModel();
+  doc.querySelectorAll(".mrow[data-id][data-open]").forEach(function (r) { r.setAttribute("data-open", open.has(key(r)) ? "1" : "0"); });
+  doc.querySelectorAll("section.mdl").forEach(function (s) {
+    if (!shut.has(s.getAttribute("data-mkey"))) return;
+    s.classList.add("collapsed");
+    s.querySelector(".rep-h").setAttribute("aria-expanded", "false");
+  });
+  if (WORKSPACE) applyScopeToDocs();
+  applyModelView();
+});
 $("mdShowRel").addEventListener("change", function (e) { state.mdShowRel = e.target.checked; syncMdView(); syncMdTypes(); applyModelView(); });
 $("mdShowRoles").addEventListener("change", function (e) { state.mdShowRoles = e.target.checked; syncMdView(); syncMdTypes(); applyModelView(); });
-$("mdHoverActions").addEventListener("change", function (e) { state.mdHoverActions = e.target.checked; syncMdView(); });
+["mdHoverActions", "hvHoverActions"].forEach(function (id) {
+  $(id).addEventListener("change", function (e) { state.mdHoverActions = e.target.checked; syncMdView(); });
+});
+$("hvViewBtn").addEventListener("click", function (e) {
+  e.stopPropagation();
+  var open = $("hvViewPop").hidden;
+  closeMenus("hvViewPop");
+  $("hvViewPop").hidden = !open;
+  $("hvViewBtn").setAttribute("aria-expanded", String(open));
+});
+$("hvViewPop").addEventListener("click", function (e) { e.stopPropagation(); });
 syncMdView();
 syncMdTypes();
 $("modelDoc").addEventListener("click", function (e) {
@@ -359,6 +417,7 @@ $("modelDoc").addEventListener("click", function (e) {
     e.stopPropagation();
     state.issueEntity = {id: iss.getAttribute("data-id"), label: iss.getAttribute("data-label"),
                          kind: iss.getAttribute("data-kind"), table: iss.getAttribute("data-table")};
+    if (!issueMatches(state.query, state.issueEntity)) clearSearch();   // a search here may match what Health doesn't look at
     switchTab(iss.getAttribute("data-issue") === "ai" ? "ai" : "health");
     buildHealth();
     buildAI();

@@ -32,6 +32,9 @@ _SECRET_KEYS = (
     *("sharedkey", "secretkey", "masterkey", "storagekey", "appkey", "authkey", "consumerkey"),
     *("privatekey", "encryptionkey"),
 )
+# The letters of a name need one of these to be the name of a secret.
+_MAYBE_SECRET = re.compile(r"pwd|passw|passphrase|secret|token|sas|authorization|bearer|credential|key")
+_NO_LETTERS = re.compile(r"[^A-Za-z]+")
 # A name that ends like this is of something about the secret: TokenUrl, SecretName.
 _ABOUT = re.compile(r"(?i)(?:url|uri|endpoint|name|type|kind|title|label|column|status|count)$")
 _PASSWORD = r"(?:pwd|password|passwd|passphrase)"
@@ -45,6 +48,12 @@ _MOST = 100  # on one line; more than that is no list anyone reads
 _HINT = re.compile(
     r"(?i)pwd|passw|passphrase|secret|token|key|code|sig|sas|credential|authorization|bearer|basic|://"
     r"|A[KS]IA|gh[pousr]_|github_pat_|GOCSPX|AIza|xox|_live_|dapi|eyJ|sk-|Q~|ToBinary"
+)
+# The same for a line in lower case, which is several times faster to look through. It lets more lines
+# pass, so _HINT still has the last word.
+_QUICK_HINT = re.compile(
+    r"pwd|passw|passphrase|secret|token|key|code|sig|sas|credential|authorization|bearer|basic|://"
+    r"|a[ks]ia|gh[pousr]_|github_pat_|gocspx|aiza|xox|_live_|dapi|eyj|sk-|q~|tobinary"
 )
 _SHAPES = [
     ("Private key", re.compile(r"-----BEGIN (?P<v>[A-Z ]{0,20}PRIVATE KEY)-----")),
@@ -118,6 +127,8 @@ _EMPTY = re.compile(r'([=:]\s{0,9})""(?=[\s,)\]};]|$)')
 
 
 def is_secret_name(name: str) -> bool:
+    if not _MAYBE_SECRET.search(_NO_LETTERS.sub("", name).lower()):
+        return False
     if _ABOUT.search(name.strip()):
         return False
     words = [w.lower() for w in _WORD.findall(name)]
@@ -142,6 +153,8 @@ def secrets_in(line: str) -> list:
 
 def _secrets(line: str) -> list:
     """(kind, value, where it starts)"""
+    if line.isascii() and not _QUICK_HINT.search(line.lower()):
+        return []
     if not _HINT.search(line):
         return []
     line = _plain(line)
@@ -378,7 +391,7 @@ def _file(f: Path, rel: str, text: str) -> list:
     for i, line in enumerate(text.split("\n")):
         at = place.starts[i]
         some = _secrets(line)
-        if not some and '"' in line and place.is_secret(at) and (not place.bim or '\\"' in line):
+        if not some and ('\\"' if place.bim else '"') in line and place.is_secret(at):
             m = _ONLY_TEXT.fullmatch(_plain(line))
             some = (
                 [("Key or token", m.group("v").strip(), m.start("v"))] if m and m.group("v").strip() else []

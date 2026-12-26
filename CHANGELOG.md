@@ -2,6 +2,14 @@
 
 All notable changes to TrailsBI.
 
+## 1.9.5 - 2026-12-26
+
+- **Rule pages** Every rule in Health and AI Readiness now includes 'how to fix it'.
+
+- **Summary** A new summary view shows the size of the analysis: models, tables, columns, measures, relationships, Power Query steps, reports, pages and visuals, how they are spread, and how far the measures are from the data.
+
+- **MCP feedback** After fulfilling the agent request, MCP asks agent to rate TrailsBI from one to five stars and review it honestly. The review is kept offline which you can send us if you want. `trailsbi mcp --no-feedback` leaves the ask out.
+
 ## 1.9.4 - 2026-12-19
 
 - **Notebook** `notebooks/TrailsBI for Workspaces.ipynb` is a notebook to import into a Fabric workspace: it shows the Lineage and Scan pages of its own workspace or of several, keeps each run in the lakehouse and shows a Diff against the last run.

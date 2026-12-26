@@ -75,6 +75,12 @@ Every Health and AI Readiness rule has a page at https://trailsbi.com/rules/, wr
 After adding or changing a rule, run `python tools/rule_index.py`, and write or update its page: what it
 checks, why it matters, an example that the rule finds before and not after, how to fix it, and when to leave it.
 
+## Changelog
+
+Every change that can be seen gets an image on https://trailsbi.com/changelog/: a new view, control, page or
+layout, or a changed look. When you add one to CHANGELOG.md, start it with a bold title and add its image in the
+site's repository, as its README says. Changes to rules, commands or files need none.
+
 ## Checks
 
 ```

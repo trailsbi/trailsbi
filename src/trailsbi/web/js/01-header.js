@@ -33,7 +33,7 @@ function setTheme(t, remember) {
 $("themeBtn").addEventListener("click", function () { setTheme(themeNow() === "dark" ? "light" : "dark", true); });
 
 document.querySelectorAll(".rail .rail-ic").forEach(function (el) {
-  el.insertBefore(icon(el.getAttribute("data-icon"), 22), el.firstChild);
+  el.insertBefore(icon(el.getAttribute("data-icon"), +el.getAttribute("data-size") || 22), el.firstChild);
 });
 document.querySelectorAll(".rail button[data-tab]").forEach(function (b) {
   b.addEventListener("click", function () { switchTab(b.dataset.tab); });
@@ -48,23 +48,27 @@ function switchTab(name) {
     t.classList.toggle("on", t.id === "tab-" + name);
   });
   var onGraph = name === "graph", onModel = name === "model", onRep = name === "report";
-  var onRules = name === "health" || name === "ai";
+  var onRules = name === "health" || name === "ai", onSum = name === "sum";
   var ws = !!D.meta.workspace;
   var onWs = name === "ws";
   var canClean = onRep && typeof cleanAvailable === "function" && cleanAvailable();
-  $("toolbar").hidden = !(onGraph || onModel || onWs || (onRules && !!state.issueEntity) || (ws && (onRules || onRep)) || canClean || !!D.meta.filter);
+  $("toolbar").hidden = !(onGraph || onModel || onWs || onRules || (ws && onRep) || canClean || !!D.meta.filter || (onRep && D.pages.length));
   if (typeof syncCleanBtn === "function") syncCleanBtn(onRep);
   $("scopeBox").hidden = !(ws && (onGraph || onWs || onModel || onRules || onRep));
   $("wsTypes").hidden = !onWs;
   $("types").hidden = !onGraph;
   $("viewBox").hidden = !onGraph;
   $("mdViewBox").hidden = !onModel;
+  $("mdSortBox").hidden = !onModel || state.mdMode === "diagram";
+  $("rpViewBox").hidden = !onRep || !D.pages.length;
   $("mdModeSeg").hidden = !onModel;
+  $("hvViewBox").hidden = $("ruleModeSeg").hidden = !onRules;
   if (onRules) { buildHealth(); buildAI(); }
+  if (onSum) buildSummary();
   if (name === "ws" && typeof wsFitText === "function") wsFitText();
   if (typeof syncFilterBar === "function") syncFilterBar();
   $("mdTypes").hidden = !onModel || state.mdMode === "diagram";
-  $("densitySeg").hidden = onModel || onRep || onRules;
+  $("densitySeg").hidden = onModel || onRep || onRules || onSum;
   if (typeof graphOnShow === "function") graphOnShow();
   // Cards drawn while their view was hidden could not be measured: trim them now.
   if (typeof fitCardLines === "function") {

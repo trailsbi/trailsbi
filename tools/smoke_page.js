@@ -43,7 +43,7 @@ async function check(browser, file) {
     await page.check("#gLocal"); await page.click('#gDepthSeg button[data-depth="1"]'); await page.uncheck("#gLocal");
     await page.click("#zFit"); await page.click("#lnMap");
   });
-  for (const tab of ["model", "report", "health", "ai", "graph"].concat(ws ? ["ws"] : [])) {
+  for (const tab of ["model", "report", "health", "ai", "sum", "graph"].concat(ws ? ["ws"] : [])) {
     await step(`open ${tab}`, () => page.click(`.rail button[data-tab="${tab}"]`));
   }
   if (await page.$("#filterChip:not([hidden])")) {
@@ -106,6 +106,24 @@ async function check(browser, file) {
     });
     if (problem) throw new Error(problem);
     if (!(await page.$("#healthDoc .hrow"))) throw new Error("no entity rows in Health");
+  });
+  await step("health by item and search", async () => {
+    await page.click('.rail button[data-tab="health"]');
+    await page.click("#rvItem");
+    const table = await page.$("#healthDoc .htable summary");
+    if (table) {
+      await table.click();
+      await page.waitForSelector("#healthDoc .htable[open] .hfind .mfix", { state: "attached", timeout: 5000 });
+    }
+    await page.fill("#q", "zzzz no such thing"); await page.waitForTimeout(300);
+    if (await page.$("#healthDoc .htable")) throw new Error("the search left tables that don't match");
+    await page.press("#q", "Escape"); await page.click("#rvRule");
+  });
+  await step("summary", async () => {
+    await page.click('.rail button[data-tab="sum"]');
+    if (!(await page.$("#sumDoc .hstat"))) throw new Error("no figures");
+    await page.click("#sumDoc .tbtn:nth-of-type(2)");
+    await page.waitForSelector("#sumDoc .tbtn:has-text('Copied'), #toast", { timeout: 3000 });
   });
   await step("model diagram", async () => {
     await page.click('.rail button[data-tab="model"]');

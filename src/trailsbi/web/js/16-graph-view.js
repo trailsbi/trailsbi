@@ -96,9 +96,9 @@ var GS_SPEC = [
     ["linkWidth", "Link thickness", 0.2, 3, 0.1, 1],
     ["arrows", "Arrows", 0, 1, 1, 0]]]
 ];
-// The rings' spacing: the gap between the queries and the tables' circles, and between
-// the tables' circles and the ring of pages and visuals.
-var RING_TABLES = 24, RING_PAGES = 30;
+// The gaps between the queries and the tables' circles, and between those and the first
+// circle of pages and visuals.
+var RING_TABLES = 30, RING_PAGES = 30;
 var GS = {};
 function gsDefaults() { GS_SPEC.forEach(function (g) { g[1].forEach(function (x) { GS[x[0]] = x[5]; }); }); }
 gsDefaults();
@@ -225,6 +225,80 @@ function clusterSlots(par, kids, pad) {
 }
 /* Where an item's group circle is centred now (it follows the item when dragged). */
 function groupCentre(tb) { return {x: tb.x + (tb.c0 || 0) * Math.cos(tb.ang), y: tb.y + (tb.c0 || 0) * Math.sin(tb.ang)}; }
+/* Packs the tables' circles round the middle, the biggest first, each as close in as it fits. A
+   semantic model's tables stay together: they take the free place nearest the middle of the model's
+   own slice of the turn, and may only leave the slice when that saves going much further out. */
+function packTables(tables, base) {
+  var SAFE = 14, slices = new Map(), all = 0, at = -Math.PI / 2;
+  var room2 = function (tb) { return Math.pow(tb.cr + SAFE / 2, 2); };
+  tables.forEach(function (tb) {
+    var key = tb.n.mkey || "~", s = slices.get(key);
+    if (!s) slices.set(key, s = {area: 0, from: new Map()});
+    s.area += room2(tb); all += room2(tb);
+    tb.slice = s;
+  });
+  slices.forEach(function (s) { s.half = Math.PI * s.area / all; s.mid = at + s.half; at += 2 * s.half; });
+  var BAND = 64, bands = new Map(), step = tables.length > 400 ? 12 : 5;
+  var order = tables.slice().sort(function (a, b) { return b.cr - a.cr; }), biggest = order.length ? order[0].cr : 0;
+  order.forEach(function (tb) {
+    // one of about the same size went in at `from`: nothing nearer had room for it
+    var s = tb.slice, first = Math.max(base + tb.cr, 1), size = Math.ceil(tb.cr / 6);
+    for (var r = Math.max(first, s.from.get(size) || 0); ; r += step) {
+      var edge = Math.asin(Math.min(1, (tb.cr + SAFE / 2) / r));
+      var may = slices.size === 1 ? Math.PI : Math.min(Math.PI, Math.max(0, s.half - edge) + (r - first) * 0.006);
+      var off = freeTurn(bands, BAND, r, tb.cr + SAFE, biggest, s.mid, may);
+      if (off === null) continue;
+      tb.tr = r; tb.ang = s.mid + off;
+      s.from.set(size, r);
+      var b = Math.floor(r / BAND);
+      if (!bands.has(b)) bands.set(b, []);
+      bands.get(b).push(tb);
+      break;
+    }
+    delete tb.slice;
+  });
+}
+/* The smallest turn from `mid`, at most `may`, where a circle at distance r touches none placed so far. */
+function freeTurn(bands, BAND, r, need, biggest, mid, may) {
+  var taken = [];
+  for (var b = Math.floor((r - need - biggest) / BAND); b <= Math.floor((r + need + biggest) / BAND); b++) {
+    (bands.get(b) || []).forEach(function (q) {
+      var d = need + q.cr;
+      if (Math.abs(r - q.tr) >= d) return;
+      var c = (r * r + q.tr * q.tr - d * d) / (2 * r * q.tr);
+      var half = c <= -1 ? Math.PI : Math.acos(Math.min(1, c)) + 1e-6;
+      var x = Math.atan2(Math.sin(q.ang - mid), Math.cos(q.ang - mid));
+      if (Math.abs(x) - half <= may) taken.push([x - half, x + half]);
+      if (x + half > TAU - may) taken.push([x - TAU - half, x - TAU + half]);
+      if (x - half < may - TAU) taken.push([x + TAU - half, x + TAU + half]);
+    });
+  }
+  var right = 0, left = 0;
+  taken.sort(function (p, q) { return p[0] - q[0]; });
+  taken.forEach(function (t) { if (t[0] < right && t[1] > right) right = t[1]; });
+  taken.sort(function (p, q) { return q[1] - p[1]; });
+  taken.forEach(function (t) { if (t[1] > left && t[0] < left) left = t[0]; });
+  var off = right <= -left ? right : left;
+  return Math.abs(off) <= may ? off : null;
+}
+/* Shares the pages out over circles, from r0 outwards, each page with its visuals on one circle.
+   As few circles as hold them all: one while they fit round it. */
+var VGAP = 24, RGAP = 44;                                  // between dots on a circle, and between circles
+function pageCircles(holders, r0) {
+  var n = 1, r = r0;
+  for (;;) {
+    var circles = [];
+    for (var i = 0; i < n; i++) circles.push({r: r + i * RGAP, load: 0, h: []});
+    holders.forEach(function (pg) {                        // to the circle it leaves the emptiest
+      var best = circles[0];
+      circles.forEach(function (c) { if ((c.load + pg.slotsN) / c.r < (best.load + pg.slotsN) / best.r - 1e-9) best = c; });
+      best.h.push(pg); best.load += pg.slotsN;
+    });
+    if (circles.every(function (c) { return c.load * VGAP <= TAU * c.r; })) break;
+    if (n >= 40) r += 12; else n++;
+  }
+  return circles.filter(function (c) { return c.h.length; });
+}
 function ringLayout(animate) {
   var prev = new Map();
   GV.nodes.forEach(function (nd) { prev.set(nd, [nd.x, nd.y]); nd.par = null; });
@@ -272,38 +346,8 @@ function ringLayout(animate) {
   // the middle: parameters and sources, with queries round them
   var R0c = center.length > 1 ? Math.max(24, center.length * 22 / TAU) : 0;
   var R0q = queries.length ? Math.max(R0c + 40, queries.length * 24 / TAU) : R0c;
-  // Each table comes in as close to the middle as its own circle allows: its inner edge sits
-  // the Tables ring gap outside the queries, so small tables are close in and big ones further
-  // out. The turn is shared by the room each circle needs at its own distance; if that is more
-  // than a full turn everything moves out together, and any two circles still too close are
-  // pushed apart, the outer one outwards.
-  var SAFE = 18, a0 = -Math.PI / 2, base = R0q + RING_TABLES;
-  tables.forEach(function (tb) { tb.tr = Math.max(base + tb.cr, 60); });
-  var wOf = function (tb) { var half = (tb.cr + SAFE / 2) / tb.tr; return half >= 1 ? Math.PI : 2 * Math.asin(half); };
-  for (var iter = 0; iter < 80 && tables.length > 1; iter++) {
-    var tot = tables.reduce(function (t, tb) { return t + wOf(tb); }, 0);
-    if (tot <= TAU) break;
-    tables.forEach(function (tb) { tb.tr += 6; });
-  }
-  var wsA = tables.map(wOf);
-  var spareA = Math.max(0, TAU - wsA.reduce(function (t, x) { return t + x; }, 0)) / Math.max(tables.length, 1);
-  var accA = 0;
-  tables.forEach(function (tb, i) {                        // share out any room left evenly
-    tb.ang = a0 + accA + spareA / 2 + wsA[i] / 2; accA += wsA[i] + spareA;
-  });
-  for (iter = 0; iter < 200; iter++) {
-    var worst = 0;
-    for (var i = 0; i < tables.length; i++) {
-      for (var j = i + 1; j < tables.length; j++) {
-        var A = tables[i], B = tables[j];
-        var dx = A.tr * Math.cos(A.ang) - B.tr * Math.cos(B.ang), dy = A.tr * Math.sin(A.ang) - B.tr * Math.sin(B.ang);
-        var over = A.cr + B.cr + SAFE - Math.sqrt(dx * dx + dy * dy);
-        if (over > 0.5) { (A.tr >= B.tr ? A : B).tr += Math.max(1, over * 0.5); worst = Math.max(worst, over); }
-      }
-    }
-    if (!worst) break;
-  }
-  var Rout = tables.reduce(function (m, tb) { return Math.max(m, tb.tr); }, base);
+  packTables(tables, center.length + queries.length ? R0q + RING_TABLES : 20);
+  var Rout = tables.reduce(function (m, tb) { return Math.max(m, tb.tr); }, R0q);
   var tr = function (tb) { return tb.tr; };
   var put = function (nd, r, a) { nd.x = r * Math.cos(a); nd.y = r * Math.sin(a); nd.ang = a; };
   tables.forEach(function (tb) {
@@ -401,9 +445,9 @@ function ringLayout(animate) {
     IN.get(id).forEach(function (u) { var q = tPos.get(u); if (q) { sx += q.x; sy += q.y; n++; } });
     return n ? {x: sx / n, y: sy / n} : null;
   };
-  // each page sits on the ring with its visuals beside it on the same ring, left and right,
-  // in the order of the tables they use; a little gap between one page's run and the next
-  var VGAP = 24, PGAP = 2;                                 // spacing along the ring; slots of gap between pages
+  // each page sits on a circle with its visuals beside it, left and right, near the tables
+  // they use; a little gap between one page's run and the next
+  var PGAP = 2;                                            // slots of gap between pages
   holders.forEach(function (pg) {
     var vs = byPage.get(pg.id);
     pg.kids = vs;
@@ -412,22 +456,25 @@ function ringLayout(animate) {
     pg.want = as.length ? angMean(as) : angMean(reach(pg.id, "up", 3));
     pg.slotsN = vs.length + (pg.ghost ? 0 : 1) + PGAP;
   });
-  var nSlots = holders.reduce(function (t, pg) { return t + pg.slotsN; }, 0);
-  var R2 = Math.max(reachR + RING_PAGES, nSlots * VGAP / TAU);
-  var slotA = TAU / Math.max(nSlots, 1);
   holders.sort(function (a, b) { return norm(a.want === null ? 0 : a.want) - norm(b.want === null ? 0 : b.want); });
-  var cur = holders.length ? norm(holders[0].want === null ? 0 : holders[0].want) - holders[0].slotsN * slotA / 2 : 0;
-  holders.forEach(function (pg) {
-    var mid = cur + pg.slotsN * slotA / 2;
-    var rel = function (v) { return v.aimA === null ? 0 : Math.atan2(Math.sin(v.aimA - mid), Math.cos(v.aimA - mid)); };
-    var run = pg.kids.slice().sort(function (a, b) { return rel(a) - rel(b); });
-    if (!pg.ghost) run.splice(Math.floor(run.length / 2), 0, pg);   // the page in the middle of its visuals
-    var first = mid - (run.length - 1) * slotA / 2;
-    run.forEach(function (nd, i) { putC(nd, R2, first + i * slotA); });
-    cur += pg.slotsN * slotA;
+  var circles = pageCircles(holders, reachR + RING_PAGES);
+  circles.forEach(function (c) {
+    // one circle: its dots share the whole turn. Several: they stay together, near their tables
+    var slotA = circles.length === 1 ? TAU / c.load : VGAP / c.r, spare = (TAU - c.load * slotA) / c.h.length, cur = 0;   // room left over goes between the pages
+    c.h.forEach(function (pg) { pg.mid = cur + (pg.slotsN * slotA + spare) / 2; cur += pg.slotsN * slotA + spare; });
+    // the whole circle turns to where its pages are nearest to their tables
+    var turn = angMean(c.h.map(function (pg) { return (pg.want === null ? 0 : pg.want) - pg.mid; })) || 0;
+    c.h.forEach(function (pg) {
+      var mid = pg.mid + turn;
+      var rel = function (v) { return v.aimA === null ? 0 : Math.atan2(Math.sin(v.aimA - mid), Math.cos(v.aimA - mid)); };
+      var run = pg.kids.slice().sort(function (a, b) { return rel(a) - rel(b); });
+      if (!pg.ghost) run.splice(Math.floor(run.length / 2), 0, pg);   // the page in the middle of its visuals
+      var first = mid - (run.length - 1) * slotA / 2;
+      run.forEach(function (nd, i) { putC(nd, c.r, first + i * slotA); });
+    });
   });
   GV.rings = [{r: R0c, x: 0, y: 0}, {r: queries.length ? R0q : 0, x: 0, y: 0}, {r: Rout, x: 0, y: 0},
-              {r: holders.length ? R2 : 0, x: cx, y: cy}];
+              {r: circles.length ? circles[circles.length - 1].r : 0, x: cx, y: cy}];
   // Homes: where each item rests. A table's fields rest at their place relative to the table
   // as it is now, so they follow it on a spring when it moves; pages and visuals move alone.
   holders.forEach(function (pg) { pg.kids = null; });
@@ -578,7 +625,8 @@ function graphDraw() {
   var lw = GS.linkWidth;
   c.lineWidth = lw / k;
   c.strokeStyle = faint;
-  c.globalAlpha = hl || hitSet ? 0.1 : 0.35;
+  // the more links, the fainter each one, so a big graph doesn't turn into a grey disc
+  c.globalAlpha = hl || hitSet ? 0.1 : Math.max(0.08, Math.min(0.35, 0.35 * Math.sqrt(500 / Math.max(GV.links.length, 1))));
   c.beginPath();
   GV.links.forEach(function (l) {
     var tone = null;

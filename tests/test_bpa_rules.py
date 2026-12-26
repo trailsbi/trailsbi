@@ -130,8 +130,10 @@ def dax(find):
         ("USE_THE_DIVIDE_FUNCTION_FOR_DIVISION", "[Total Sales] / [Total Cost]"),
         ("USE_THE_DIVIDE_FUNCTION_FOR_DIVISION", "VAR a = 1 VAR b = [Total Cost] RETURN a / b"),
         ("USE_THE_DIVIDE_FUNCTION_FOR_DIVISION", "1 / [Total Cost]"),
-        ("USE_THE_TREATAS_FUNCTION_INSTEAD_OF_INTERSECT",
-         "CALCULATE([Total Sales], INTERSECT(ALL(Customer[Email]), VALUES(Sales[Customer Key])))"),
+        (
+            "USE_THE_TREATAS_FUNCTION_INSTEAD_OF_INTERSECT",
+            "CALCULATE([Total Sales], INTERSECT(ALL(Customer[Email]), VALUES(Sales[Customer Key])))",
+        ),
         ("FILTER_COLUMN_VALUES", "CALCULATE([Total Sales], FILTER(Sales, Sales[Amount] > 5))"),
         ("FILTER_COLUMN_VALUES", "CALCULATE([Total Sales], ALL(Customer), FILTER(Sales, Sales[Amount] > 5))"),
         ("FILTER_COLUMN_VALUES", "CALCULATE(DIVIDE([Total Sales], 2), FILTER('Sales', 'Sales'[Amount] > 5))"),
@@ -145,9 +147,14 @@ def dax(find):
         ("DAX_COLUMNS_FULLY_QUALIFIED", 'SUMX(Sales, [Amount]) & "Amount"'),
         ("USE_THE_DIVIDE_FUNCTION_FOR_DIVISION", "[Total Sales] / 0"),
         ("USE_THE_DIVIDE_FUNCTION_FOR_DIVISION", "[Total Sales] / 2 ^ [Total Cost]"),
-        ("FILTER_COLUMN_VALUES",
-         "VAR f = FILTER(Sales, Sales[Amount] > 5) VAR g = f RETURN CALCULATE([Total Sales], KEEPFILTERS(g))"),
-        ("FILTER_MEASURE_VALUES_BY_COLUMNS", "CALCULATE([Total Sales], FILTER(Sales, SELECTEDMEASURE() > 5))"),
+        (
+            "FILTER_COLUMN_VALUES",
+            "VAR f = FILTER(Sales, Sales[Amount] > 5) VAR g = f RETURN CALCULATE([Total Sales], KEEPFILTERS(g))",
+        ),
+        (
+            "FILTER_MEASURE_VALUES_BY_COLUMNS",
+            "CALCULATE([Total Sales], FILTER(Sales, SELECTEDMEASURE() > 5))",
+        ),
         ("AVOID_USING_THE_IFERROR_FUNCTION", "IFERROR([Total Sales], 0)"),
         ("AVOID_USING_THE_IFERROR_FUNCTION", "IF(ISERROR([Total Sales]), 0, 1)"),
         ("EVALUATEANDLOG_SHOULD_NOT_BE_USED_IN_PRODUCTION_MODELS", "EVALUATEANDLOG([Total Sales])"),
@@ -173,22 +180,34 @@ def test_dax_that_is_reported(dax, rule, code):
         ("USE_THE_DIVIDE_FUNCTION_FOR_DIVISION", "[Total Sales] / 1000"),
         ("USE_THE_DIVIDE_FUNCTION_FOR_DIVISION", "VAR k = 1000 RETURN [Total Sales] / k"),
         ("USE_THE_DIVIDE_FUNCTION_FOR_DIVISION", 'FORMAT([Total Sales], "0") & "(a)/b"'),
-        ("USE_THE_TREATAS_FUNCTION_INSTEAD_OF_INTERSECT",
-         "COUNTROWS(INTERSECT(VALUES(Sales[Amount]), VALUES(Sales[Cost])))"),
+        (
+            "USE_THE_TREATAS_FUNCTION_INSTEAD_OF_INTERSECT",
+            "COUNTROWS(INTERSECT(VALUES(Sales[Amount]), VALUES(Sales[Cost])))",
+        ),
         ("USE_THE_TREATAS_FUNCTION_INSTEAD_OF_INTERSECT", '"INTERSECT("'),
         ("FILTER_COLUMN_VALUES", "CALCULATE([Total Sales], FILTER(Sales, [Total Cost] > 5))"),
-        ("FILTER_COLUMN_VALUES", "VAR t = Sales RETURN CALCULATE([Total Sales], FILTER(t, Sales[Amount] > 5))"),
+        (
+            "FILTER_COLUMN_VALUES",
+            "VAR t = Sales RETURN CALCULATE([Total Sales], FILTER(t, Sales[Amount] > 5))",
+        ),
         ("FILTER_MEASURE_VALUES_BY_COLUMNS", "CALCULATE([Total Sales], FILTER(Sales, [Amount] > 5))"),
         ("AVOID_USING_'1-(X/Y)'_SYNTAX", "VAR Rate1 = 2 RETURN Rate1 - DIVIDE([Total Cost], [Total Sales])"),
-        ("AVOID_USING_'1-(X/Y)'_SYNTAX",
-         "IF(NOT ISBLANK([Total Sales]), 1 - DIVIDE([Total Cost], [Total Sales]))"),
+        (
+            "AVOID_USING_'1-(X/Y)'_SYNTAX",
+            "IF(NOT ISBLANK([Total Sales]), 1 - DIVIDE([Total Cost], [Total Sales]))",
+        ),
         ("AVOID_USING_'1-(X/Y)'_SYNTAX", "1 - DIVIDE([Total Cost], 100)"),
-        ("AVOID_USING_'1-(X/Y)'_SYNTAX",
-         "SWITCH(TRUE(), ISBLANK([Total Sales]), BLANK(), 1 - DIVIDE([Total Cost], [Total Sales]))"),
+        (
+            "AVOID_USING_'1-(X/Y)'_SYNTAX",
+            "SWITCH(TRUE(), ISBLANK([Total Sales]), BLANK(), 1 - DIVIDE([Total Cost], [Total Sales]))",
+        ),
         ("USE_THE_DIVIDE_FUNCTION_FOR_DIVISION", "[Total Sales] / 10 ^ 3"),
         ("AVOID_USING_THE_IFERROR_FUNCTION", '"IFERROR("'),
         ("EVALUATEANDLOG_SHOULD_NOT_BE_USED_IN_PRODUCTION_MODELS", '"EVALUATEANDLOG("'),
-        ("MEASURES_SHOULD_NOT_BE_DIRECT_REFERENCES_OF_OTHER_MEASURES", "CALCULATE([Total Sales], ALL(Sales))"),
+        (
+            "MEASURES_SHOULD_NOT_BE_DIRECT_REFERENCES_OF_OTHER_MEASURES",
+            "CALCULATE([Total Sales], ALL(Sales))",
+        ),
         ("AVOID_DUPLICATE_MEASURES", 'SUM(Sales[Amount]) & "a b"'),
     ],
 )
@@ -197,7 +216,7 @@ def test_dax_that_is_left_alone(dax, rule, code):
 
 
 def test_spaces_in_strings_tell_measures_apart(find):
-    two = "\n\tmeasure A = \"New York\"\n\n\tmeasure B = \"NewYork\"\n"
+    two = '\n\tmeasure A = "New York"\n\n\tmeasure B = "NewYork"\n'
     assert find("AVOID_DUPLICATE_MEASURES", {"Sales": SALES + two}) == []
 
 
@@ -323,8 +342,11 @@ def test_automatic_filtering_can_be_both_ways(find):
 
 def test_a_relationship_counts_once_as_heavy(find):
     m2m = rel(
-        "r1", "Sales.'Customer Key'", "Customer.'Customer Key'",
-        "toCardinality: many", "crossFilteringBehavior: bothDirections",
+        "r1",
+        "Sales.'Customer Key'",
+        "Customer.'Customer Key'",
+        "toCardinality: many",
+        "crossFilteringBehavior: bothDirections",
     )
     files = {"Sales": SALES, "Customer": CUSTOMER, "Region": REGION, "relationships": m2m + TO_REGION}
     [(_name, note)] = find("AVOID_EXCESSIVE_BI-DIRECTIONAL_OR_MANY-TO-MANY_RELATIONSHIPS", files)
@@ -358,7 +380,7 @@ def role(table, code):
         ("Customer[Email] = USERPRINCIPALNAME ()", True),
         ("Customer[Email] = CUSTOMDATA()", True),
         ("Customer[Email] = [Who]", True),
-        ("Customer[Email] = \"x\" // USERNAME()", False),
+        ('Customer[Email] = "x" // USERNAME()', False),
     ],
 )
 def test_who_is_signed_in(find, code, dynamic):
@@ -385,10 +407,14 @@ def test_many_to_many_on_dynamic_security(find):
 def test_text_functions_in_role_filters(find):
     rule = "LIMIT_ROW_LEVEL_SECURITY_(RLS)_LOGIC"
     files = {"Customer": CUSTOMER}
-    assert find(rule, {**files, "roles": role("Customer", "MID(Customer[Email], 1, 2) = \"a\"")}) == [
+    assert find(rule, {**files, "roles": role("Customer", 'MID(Customer[Email], 1, 2) = "a"')}) == [
         ("Customer", "role R: MID")
     ]
-    for code in ("[Email] = LOWER(USERPRINCIPALNAME())", "[Email] = \"Upper (North)\"", "TRUE() // LEFT([Email])"):
+    for code in (
+        "[Email] = LOWER(USERPRINCIPALNAME())",
+        '[Email] = "Upper (North)"',
+        "TRUE() // LEFT([Email])",
+    ):
         assert find(rule, {**files, "roles": role("Customer", code)}) == [], code
 
 
@@ -403,10 +429,10 @@ def test_userelationship_with_security_on_the_one_side(find):
         "relationships": off + TO_REGION,
     }
     column = files["Sales"].replace("measure X", "column X")
-    secured = {**files, "roles": role("Customer", "[Email] = \"a\"")}
+    secured = {**files, "roles": role("Customer", '[Email] = "a"')}
     assert find(rule, {**secured, "Sales": column}) == []
-    assert find(rule, {**files, "roles": role("Customer", "[Email] = \"a\"")}) == [("Customer", "")]
-    assert find(rule, {**files, "roles": role("Region", "[Name] = \"a\"")}) == [
+    assert find(rule, {**files, "roles": role("Customer", '[Email] = "a"')}) == [("Customer", "")]
+    assert find(rule, {**files, "roles": role("Region", '[Name] = "a"')}) == [
         ("Customer", "filtered through Region")
     ]
     assert find(rule, {**files, "roles": role("Sales", "[Amount] > 1")}) == []
@@ -417,7 +443,7 @@ def test_a_role_filter_needs_no_table_names(find):
     rule, files = "DAX_COLUMNS_FULLY_QUALIFIED", {"Sales": SALES, "Customer": CUSTOMER}
     assert find(rule, {**files, "roles": role("Customer", "[Email] = USERPRINCIPALNAME()")}) == []
     bare = SALES + "\n\tmeasure X = SUMX(Sales, [Amount])\n"
-    secured = {**files, "Sales": bare, "roles": role("Customer", "[Email] = \"a\"")}
+    secured = {**files, "Sales": bare, "roles": role("Customer", '[Email] = "a"')}
     assert find(rule, secured) == [("X", "[Amount]")]  # the measure, not the role
 
 
@@ -521,7 +547,10 @@ def test_costly_power_query_steps(find):
 
 
 def test_hidden_columns_that_need_their_hierarchy(find):
-    off, on = "ISAVAILABLEINMDX_FALSE_NONATTRIBUTE_COLUMNS", "SET_ISAVAILABLEINMDX_TO_TRUE_ON_NECESSARY_COLUMNS"
+    off, on = (
+        "ISAVAILABLEINMDX_FALSE_NONATTRIBUTE_COLUMNS",
+        "SET_ISAVAILABLEINMDX_TO_TRUE_ON_NECESSARY_COLUMNS",
+    )
     date = """table Date
 
 	column Date
@@ -640,7 +669,9 @@ def test_model_bim_is_read_the_same_way(tmp_path):
         "name": "Date",
         "dataCategory": "Time",
         "columns": columns,
-        "partitions": [{"name": "p", "mode": "import", "source": {"type": "calculated", "expression": "CALENDARAUTO()"}}],
+        "partitions": [
+            {"name": "p", "mode": "import", "source": {"type": "calculated", "expression": "CALENDARAUTO()"}}
+        ],
     }
     doc = {"model": {"tables": [table], "functions": [{"name": "F", "expression": "() => 1"}]}}
     (tmp_path / "model.bim").write_text(json.dumps(doc), encoding="utf-8")
@@ -685,17 +716,17 @@ def test_every_column_of_a_calendar_group_needs_its_hierarchy(find):
 @pytest.mark.parametrize(
     "code, copied",
     [
-        ("ADDCOLUMNS(GENERATESERIES(1, 12), \"Half\", INT([Value] / 7))", False),
-        ("VAR a = MIN(Sales[Order Date]) RETURN ADDCOLUMNS(CALENDAR(a, TODAY()), \"Y\", YEAR([Date]))", False),
+        ('ADDCOLUMNS(GENERATESERIES(1, 12), "Half", INT([Value] / 7))', False),
+        ('VAR a = MIN(Sales[Order Date]) RETURN ADDCOLUMNS(CALENDAR(a, TODAY()), "Y", YEAR([Date]))', False),
         ("CALENDAR(MIN(Sales [Order Date]), [Last])", False),
-        ("{(\"Amount\", NAMEOF(Sales[Amount]), 0)}", False),
+        ('{("Amount", NAMEOF(Sales[Amount]), 0)}', False),
         ("CROSSJOIN(CALENDARAUTO(), Customer)", True),
-        ("SELECTCOLUMNS(Sales, \"F\", NAMEOF(Sales[Amount]))", True),
+        ('SELECTCOLUMNS(Sales, "F", NAMEOF(Sales[Amount]))', True),
         ("Rows()", True),
-        ("ROW(\"Total\", [Total Sales])", True),
+        ('ROW("Total", [Total Sales])', True),
     ],
 )
-def test_calculated_tables_that_copy_data(find, code, copied):
+def test_calculated_tables_copy_data_also_through_functions_and_joins(find, code, copied):
     files = {
         "Sales": SALES,
         "Customer": CUSTOMER,
@@ -821,7 +852,7 @@ def test_empty_perspectives_and_calculation_groups(find):
 def test_data_sources_that_a_query_names(find):
     rule = "REMOVE_DATA_SOURCES_NOT_REFERENCED_BY_ANY_PARTITIONS"
     source = "dataSource 'My Sales' = structured\n\ndataSource Sales = structured\n"
-    table = "table T\n\n\trefreshPolicy\n\t\tsourceExpression = #\"my sales\" // Sales\n"
+    table = 'table T\n\n\trefreshPolicy\n\t\tsourceExpression = #"my sales" // Sales\n'
     assert find(rule, {"d": source, "T": table}) == [("Sales", "")]
 
 

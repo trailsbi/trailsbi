@@ -59,8 +59,9 @@ function showPanel(id) {
       markers(n).filter(function (x) { return x[0] !== "missing"; }).map(function (x) {
         return h("span", null, [icon(x[0], 14, "is-muted"), " " + x[1]]);
       })));
-  if (n.broken) out.push(h("div", {"class": "warn"}, "The report uses this field, but the semantic model has no " + n.type +
-                                                     " with this name. Rename it back or update the visuals."));
+  if (n.broken) out.push(h("div", {"class": "warn"}, "This is used, but the semantic model has no " + n.type + " with this name" +
+                                                     (n.type === "table" ? "" : " in this table") +
+                                                     ". Rename it back or update what uses it."));
   if (n.type !== "visual" && n.type !== "page" && !n.broken && n.used === false)
     out.push(h("div", {"class": "warn"}, "Nothing in the report depends on this " + kindName(n).toLowerCase() + "."));
   if (d.note) out.push(h("div", {"class": "note"}, d.note));

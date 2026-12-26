@@ -239,7 +239,9 @@ def test_page_uses_the_same_categories_and_says_what_the_score_is():
 def test_names_that_only_look_technical_short_or_like_keys():
     plain = ("Factory", "Refund Amount", "Reference", "Dimension", "YoY", "LinkedIn", "IBAN", "Ref Number")
     assert [n for n in plain if _technical(n)] == []
-    assert [_technical(n) for n in ("DimDate", "Dim Date", "refTable", "prod_name", "OrderAmount", "CUSTOMER")] == [
+    assert [
+        _technical(n) for n in ("DimDate", "Dim Date", "refTable", "prod_name", "OrderAmount", "CUSTOMER")
+    ] == [
         "technical prefix",
         "technical prefix",
         "technical prefix",
@@ -247,14 +249,20 @@ def test_names_that_only_look_technical_short_or_like_keys():
         "CamelCase",
         "ALL CAPS",
     ]
-    assert [n for n in ("No Sales", "Cat Food", "Disc Brakes", "MoM Growth", "Sales") if _abbreviations(n)] == []
+    assert [
+        n for n in ("No Sales", "Cat Food", "Disc Brakes", "MoM Growth", "Sales") if _abbreviations(n)
+    ] == []
     assert _abbreviations("CustName") == ["Cust"]
     assert _abbreviations("Order No") == ["No"]
     assert _abbreviations("Disc %") == ["Disc"]
     assert [n for n in ("Amount Paid", "Valid", "Turkey", "Monkey", "Key Account") if _is_key(n)] == []
     assert [n for n in ("Amount Paid", "Turkey", "Zipper Cost") if _is_identifier(n)] == []
-    assert all(map(_is_identifier, ("Customer ID", "Postcode", "Fiscal Year", "MonthNo", "Month_Number", "Zip")))
-    assert all(map(_is_key, ("Customer ID", "CustomerId", "CustomerSK", "Customer_SK", "ProductKey", "ID Number")))
+    assert all(
+        map(_is_identifier, ("Customer ID", "Postcode", "Fiscal Year", "MonthNo", "Month_Number", "Zip"))
+    )
+    assert all(
+        map(_is_key, ("Customer ID", "CustomerId", "CustomerSK", "Customer_SK", "ProductKey", "ID Number"))
+    )
 
 
 def test_ai_rules_read_names_and_places(build, fixtures, tmp_path):
@@ -267,7 +275,11 @@ def test_ai_rules_read_names_and_places(build, fixtures, tmp_path):
         encoding="utf-8",
     )
     sales = tables(proj) / "Sales.tmdl"
-    edit(sales, "\tmeasure 'Sales LY'", "\tmeasure 'Sales (YTD)' = 1\n\n\tmeasure 'YTD Cost' = 1\n\n\tmeasure 'Sales LY'")
+    edit(
+        sales,
+        "\tmeasure 'Sales LY'",
+        "\tmeasure 'Sales (YTD)' = 1\n\n\tmeasure 'YTD Cost' = 1\n\n\tmeasure 'Sales LY'",
+    )
     note = 'VAR a = 1\n\t\t\tVAR b = 2\n\t\t\tVAR c = "https://x"\n\t\t\tRETURN a + b'
     edit(sales, "\tmeasure 'Sales LY'", f"\tmeasure Linked =\n\t\t\t{note}\n\n\tmeasure 'Sales LY'")
     _, data = build(proj)
@@ -299,7 +311,9 @@ def test_descriptions_that_add_a_unit_or_a_meaning(build, fixtures, tmp_path):
         ("1+COUNTROWS(Sales)", "Rows"),
     ):
         dax = "1 + COUNTROWS ( Sales )" if name == "Rows" else "1"
-        edit(sales, "\tmeasure 'Sales LY'", f"\t/// {desc}\n\tmeasure '{name}' = {dax}\n\n\tmeasure 'Sales LY'")
+        edit(
+            sales, "\tmeasure 'Sales LY'", f"\t/// {desc}\n\tmeasure '{name}' = {dax}\n\n\tmeasure 'Sales LY'"
+        )
     _, data = build(proj)
     assert labels(data, "AI_DESCRIPTION_RESTATES_DAX") == ["Rows"]
     assert set(labels(data, "AI_DESCRIPTION_RESTATES_NAME")) & {"Net", "Net Price", "Margin"} == {"Net"}

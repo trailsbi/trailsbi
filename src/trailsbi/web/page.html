@@ -66,6 +66,7 @@
   <button data-tab="health" title="Health"><span class="rail-ic" data-icon="nav_health"><span class="rail-filter"></span></span>Health</button>
   <button data-tab="ai" title="AI Readiness"><span class="rail-ic" data-icon="nav_ai"><span class="rail-filter"></span></span>AI Readiness</button>
   <div class="rail-end">
+    <button data-tab="sum" class="hbtn" title="Summary" aria-label="Summary"><span class="rail-ic" data-icon="nav_summary" data-size="16"></span></button>
     <button id="themeBtn" class="hbtn"></button>
     <button id="aboutBtn" class="hbtn" title="About TrailsBI Lineage" aria-label="About TrailsBI Lineage" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7.25" y="7" width="1.5" height="4.6" rx=".7" fill="currentColor"/><circle cx="8" cy="4.9" r=".95" fill="currentColor"/></svg></button>
   </div>
@@ -92,11 +93,23 @@
         <label><input type="checkbox" id="optHome"> Show measures under their home table</label>
       </div>
     </div>
-    <div class="seg" id="mdModeSeg" role="group" aria-label="Model view" hidden>
-      <button id="mdList" aria-pressed="true">Details</button>
-      <button id="mdDiag" aria-pressed="false">Diagram</button>
-    </div>
     <div class="hfilter" id="filterBar" hidden></div>
+    <label class="sortby" id="mdSortBox" hidden>Sort by
+      <select id="mdSort" title="Which tables come first">
+        <option value="" selected>Model order</option>
+        <option value="steps">Most Power Query steps</option>
+        <option value="columns">Most columns</option>
+        <option value="calculated">Most calculated columns</option>
+        <option value="measures">Most measures</option>
+      </select>
+    </label>
+    <div class="menu" id="rpViewBox" hidden>
+      <button class="tbtn" id="rpViewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="rpViewPop"></button>
+      <div class="pop" id="rpViewPop" role="dialog" aria-label="Report view options" hidden>
+        <h5>View options</h5>
+        <label title="Shapes, images, buttons and text boxes"><input type="checkbox" id="rpOther" checked> Show non-data visuals</label>
+      </div>
+    </div>
     <div class="menu" id="mdViewBox" hidden>
       <button class="tbtn" id="mdViewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="mdViewPop"></button>
       <div class="pop" id="mdViewPop" role="dialog" aria-label="Model view options" hidden>
@@ -118,6 +131,21 @@
     <div class="seg" id="lnModeSeg" role="group" aria-label="Lineage view">
       <button id="lnMap" aria-pressed="true" title="Columns from data source to page">Map</button>
       <button id="lnGraph" aria-pressed="false" title="Everything as one network">Graph</button>
+    </div>
+    <div class="seg" id="mdModeSeg" role="group" aria-label="Model view" hidden>
+      <button id="mdList" aria-pressed="true">Details</button>
+      <button id="mdDiag" aria-pressed="false">Diagram</button>
+    </div>
+    <div class="menu" id="hvViewBox" hidden>
+      <button class="tbtn" id="hvViewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="hvViewPop"></button>
+      <div class="pop" id="hvViewPop" role="dialog" aria-label="View options" hidden>
+        <h5>View options</h5>
+        <label><input type="checkbox" id="hvHoverActions" checked> Show actions on hover only</label>
+      </div>
+    </div>
+    <div class="seg" id="ruleModeSeg" role="group" aria-label="Group findings" hidden>
+      <button id="rvRule" class="on" aria-pressed="true" title="Each rule, with what breaks it">By rule</button>
+      <button id="rvItem" aria-pressed="false" title="Each table and what is in it, with the rules it breaks">By item</button>
     </div>
     <div class="seg" id="densitySeg" role="group" aria-label="Card detail">
       <button id="dCompact" aria-pressed="true">Compact</button>
@@ -218,6 +246,7 @@
 </div></section>
 <section class="tab" id="tab-health"><div class="doc"><div id="healthDoc"></div></div></section>
 <section class="tab" id="tab-ai"><div class="doc"><div id="aiDoc"></div></div></section>
+<section class="tab" id="tab-sum"><div class="doc"><div id="sumDoc"></div></div></section>
 </div>
 </div>
 

@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import ast
+import inspect
 import json
 import re
 import shlex
@@ -10,7 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from trailsbi import cli, diff_command, mcp_server, runs_command, scan_command
+import trailsbi
+from trailsbi import cli, diff_command, fabric, mcp_server, runs_command, scan_command
 
 DOCS = Path(__file__).parents[1] / "docs"
 PARSERS = {
@@ -98,3 +101,36 @@ def test_package_describes_the_suite():
     assert all(name in description for name in ("TrailsBI", "Lineage", "Scan", "Diff")), description
     keywords = json.loads(re.search(r"^keywords = (.*)$", text, re.M).group(1))
     assert {"diff", "compare", "scan", "secrets"} <= set(keywords), keywords
+
+
+PYTHON = {
+    "trailsbi.lineage": (trailsbi.lineage, "Lineage options"),
+    "trailsbi.scan": (trailsbi.scan, "Scan options"),
+    "trailsbi.diff": (trailsbi.diff, "Diff options"),
+    "trailsbi.where_used": (trailsbi.where_used, "Where used"),
+    "fabric.download": (fabric.download, "A Fabric workspace"),
+}
+
+
+@pytest.mark.parametrize("name", PYTHON)
+def test_every_python_option_is_in_python_md(name):
+    function, heading = PYTHON[name]
+    text = (DOCS / "python.md").read_text(encoding="utf-8")
+    part = text.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+    for option in inspect.signature(function).parameters:
+        if option not in ("projects", "project", "api"):  # api: the address, for tests
+            assert f"`{option}`" in part, f"{name}: {option}"
+
+
+def test_the_python_in_python_md_calls_functions_as_they_are():
+    text = (DOCS / "python.md").read_text(encoding="utf-8")
+    called = set()
+    for block in re.findall(r"^```python\n(.*?)^```", text, re.M | re.S):
+        if block.startswith("%"):  # %pip, in a notebook
+            continue
+        for node in ast.walk(ast.parse(block)):
+            if isinstance(node, ast.Call) and ast.unparse(node.func) in PYTHON:
+                name = ast.unparse(node.func)
+                called.add(name)
+                inspect.signature(PYTHON[name][0]).bind(*node.args, **{k.arg: k.value for k in node.keywords})
+    assert called == set(PYTHON)

@@ -31,3 +31,6 @@ package-lock.json
 
 # Plugins Files
 .superpowers/
+
+# Executables
+*.exe

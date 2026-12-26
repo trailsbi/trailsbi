@@ -384,7 +384,18 @@ AI_OK_ACRONYMS = {
     "OPEX",
 }
 # Names written this way by the people who own them.
-_BRANDS = {"linkedin", "youtube", "github", "paypal", "iphone", "ipad", "ebay", "whatsapp", "tiktok", "sharepoint"}
+_BRANDS = {
+    "linkedin",
+    "youtube",
+    "github",
+    "paypal",
+    "iphone",
+    "ipad",
+    "ebay",
+    "whatsapp",
+    "tiktok",
+    "sharepoint",
+}
 AI_ABBREV = {
     "amt",
     "qty",
@@ -669,7 +680,9 @@ def ai_evaluate(inv, model_dir, report_dirs, graph_info):
             add("AI_REPORT_MEASURES", "measure", ms, ent, "defined in report " + rname)
     active = [r for r in rels if r["active"]]
     for t in T:
-        if any(r["fromTable"] == t["name"] for r in active) and any(r["toTable"] == t["name"] for r in active):
+        if any(r["fromTable"] == t["name"] for r in active) and any(
+            r["toTable"] == t["name"] for r in active
+        ):
             add("AI_SNOWFLAKE", "table", t["name"])
     for r in active:
         if r["fromCard"] == r["toCard"] == "one":
@@ -917,7 +930,9 @@ def ai_evaluate(inv, model_dir, report_dirs, graph_info):
     for t, c in visible_cols:
         key = (t["name"], c["name"])
         is_date = c["dataType"] == "datetime"
-        if (key in rel_cols and not (is_date and key in one_side)) or _is_key(c["name"]):  # people ask by Date
+        if (key in rel_cols and not (is_date and key in one_side)) or _is_key(
+            c["name"]
+        ):  # people ask by Date
             add(
                 "AI_VISIBLE_KEYS",
                 "column",
@@ -935,9 +950,9 @@ def ai_evaluate(inv, model_dir, report_dirs, graph_info):
     if graph_info.get("unused") is None:
         skipped.add("AI_UNUSED_VISIBLE")
     for kind, name, tname in visible_objs:
-        if kind in ("table", "column") and (
-            (tname or name, name) if kind == "column" else (name, "")
-        ) in (graph_info.get("unused") or ()):
+        if kind in ("table", "column") and ((tname or name, name) if kind == "column" else (name, "")) in (
+            graph_info.get("unused") or ()
+        ):
             add("AI_UNUSED_VISIBLE", kind, name, tname)
     return out, skipped
 

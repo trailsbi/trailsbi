@@ -24,6 +24,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .picker import names, picker
+
 __all__ = ["Result", "TrailsBIError", "diff", "lineage", "scan"]
 
 _WROTE = re.compile(r"^Wrote (?:(\d+) pages to )?(.+?)\s*$", re.M)
@@ -81,43 +83,68 @@ class Result:
         p = self.file(".md")
         return p.read_text(encoding="utf-8") if p else ""
 
-    def iframe(self, height: int = 900) -> str:
-        """The page inside an <iframe>, so a notebook can show it without mixing it into its own page."""
+    def _pages(self, model: str | None = None) -> list:
+        """The pages written, or the one of this model."""
+        pages = [f for f in self.files if f.suffix.lower() == ".html"]
+        if model is None:
+            return pages
+        called = names(pages)
+        want = model.casefold()
+        for page, name in zip(pages, called):
+            if want in (name.casefold(), page.stem.casefold()):
+                return [page]
+        raise TrailsBIError(f'No page of "{model}". Pages: {", ".join(called) or "none"}', self)
+
+    def iframe(self, height: int = 900, model: str | None = None) -> str:
+        """The page inside an <iframe>, so a notebook can show it without mixing it into its own page.
+
+        After split=True it holds every page, with a picker; model shows the page of one model.
+        """
+        pages = self._pages(model)
+        page = picker(pages) if len(pages) > 1 else pages[0].read_text(encoding="utf-8") if pages else ""
         return (
-            f'<iframe srcdoc="{_html.escape(self.html, quote=True)}" '
+            f'<iframe srcdoc="{_html.escape(page, quote=True)}" '
             f'style="width:100%;height:{int(height)}px;border:0" title="TrailsBI"></iframe>'
         )
 
     def _repr_html_(self) -> str:  # Jupyter shows a Result as its page
         return self.iframe() if self.html_path else f"<pre>{_html.escape(self.output)}</pre>"
 
-    def show(self, height: int = 900) -> None:
-        """Shows the page in a notebook: Fabric's and Synapse's displayHTML, else Jupyter's display."""
-        show(self, height)
+    def show(self, model: str | None = None, height: int = 900) -> None:
+        """Shows the page in a notebook: Fabric's and Synapse's displayHTML, else Jupyter's display.
+
+        After split=True it shows every page, with a picker; show("Sales") shows the page of one model.
+        """
+        if isinstance(model, int):  # show(600), as in 1.9.3 and 1.9.4
+            model, height = None, model
+        show(self, height, model)
 
     def __repr__(self) -> str:
         names = ", ".join(f.name for f in self.files) or "no files"
         return f"<TrailsBI {self.command}: exit code {self.exit_code}, {names}>"
 
 
-def show(result: Result, height: int = 900) -> None:
+def show(result: Result, height: int = 900, model: str | None = None) -> None:
     """Shows a result's page in the notebook it runs in."""
-    if not result.html_path:
+    pages = result._pages(model)
+    if not pages:
         print(result.output)
         return
     try:
         from IPython import get_ipython  # noqa: PLC0415
-    except ImportError:  # not a notebook: say where the page is
-        print(f"The page is at {result.html_path}")
+    except ImportError:  # not a notebook: say where the pages are
+        for page in pages:
+            print(f"The page is at {page}")
         return
     shell = get_ipython()
     display_html = (getattr(shell, "user_ns", None) or {}).get("displayHTML")
     if display_html:  # Fabric and Synapse notebooks
-        display_html(result.iframe(height))
+        display_html(result.iframe(height, model))
         return
-    from IPython.display import HTML, display  # noqa: PLC0415
+    from IPython.display import display  # noqa: PLC0415
 
-    display(HTML(result.iframe(height)))
+    # Not HTML(): it warns about an <iframe>, above the page and with a path of this computer.
+    display({"text/html": result.iframe(height, model)}, raw=True)
 
 
 # ------------------------------------------------------------------------------- the commands
@@ -157,10 +184,8 @@ def _run(command: str, argv: list, check: bool) -> Result:
         except SystemExit as exc:  # argparse refused the arguments
             code = exc.code if isinstance(exc.code, int) else 2
     text = buf.getvalue()
-    files = []
-    for m in _WROTE.finditer(text):
-        where = Path(m.group(2))
-        files += sorted(where.glob("*.html")) if m.group(1) else [where]
+    # --split names each page, then says "Wrote 2 pages to" their folder: that line isn't a file
+    files = [Path(m.group(2)) for m in _WROTE.finditer(text) if not m.group(1)]
     result = Result(command, code, text, files)
     if check and not result.ok:
         last = [line for line in text.strip().splitlines() if line.strip()][-1:] or ["no output"]

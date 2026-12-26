@@ -308,9 +308,9 @@ def adds_number_to_ratio(toks: list) -> bool:
         elif t.lower() == "switch" and toks[i + 1] == "(":
             end = closing(toks, i + 1)
             args = arguments(toks[i + 2 : end])
-            if args and args[0][:1] and args[0][0].lower() == "true":
-                if any("isblank" in called(a) for a in args[1:-1:2]):
-                    guards.append((i, end))
+            on_true = args and args[0][:1] and args[0][0].lower() == "true"
+            if on_true and any("isblank" in called(a) for a in args[1:-1:2]):
+                guards.append((i, end))
     for i, t in enumerate(toks):
         if t not in "+-" or not i or any(a < i < b for a, b in guards):
             continue

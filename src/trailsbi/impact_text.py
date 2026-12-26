@@ -311,7 +311,8 @@ class Report:
         """New and fixed findings, each as many as the limit."""
         out = []
         for key, word in (("new", "New"), ("fixed", "Fixed")):
-            out += _cut([f"{word}: {self.finding(f, key == 'new')}" for f in self.doc["findings"][key]], limit)
+            found = self.doc["findings"][key]
+            out += _cut([f"{word}: {self.finding(f, key == 'new')}" for f in found], limit)
         return out
 
     # ------------------------------------------------------------ the numbers at the top

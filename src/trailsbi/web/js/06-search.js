@@ -4,17 +4,20 @@ var PLACEHOLDER = {
   graph: "Search tables, columns, measures and visuals",
   report: "Search reports, pages, visuals and fields",
   model: "Search tables, columns, measures and other model objects",
-  ws: "Search data sources, semantic models and reports"
+  ws: "Search data sources, semantic models and reports",
+  health: "Search rules, models, tables, columns and measures",
+  ai: "Search rules, models, tables, columns and measures"
 };
 function openTab() { var b = document.querySelector(".rail button.on"); return b ? b.dataset.tab : "graph"; }
 function updateSearchUi() {
   var tab = openTab();
   $("q").placeholder = PLACEHOLDER[tab] || "";
-  document.querySelector(".gsearch").style.visibility = PLACEHOLDER[tab] ? "" : "hidden";   // Health and AI Readiness have no search
+  document.querySelector(".gsearch").style.visibility = PLACEHOLDER[tab] ? "" : "hidden";   // the Summary has no search
   var q = state.query, n = hits.length;
   if (tab === "report") { n = RHITS.length; }
   if (tab === "model") { n = MHITS.length; }
   if (tab === "ws" && typeof WSV !== "undefined") { n = WSV.hits.length; }
+  if (tab === "health" || tab === "ai") { n = state.ruleHits[tab] || 0; }
   $("hits").textContent = q ? (n ? n + " found" : "No matches") : "";
 }
 /* One search box, three views. Only the one being looked at is searched now; the
@@ -26,6 +29,8 @@ function searchTab(tab) {
   else if (tab === "report") { if (typeof reportSearch === "function") reportSearch(state.query || ""); }
   else if (tab === "model") { if (typeof applyModelView === "function") applyModelView(); }
   else if (tab === "ws") { if (typeof wsApplySearch === "function") wsApplySearch(); }
+  else if (tab === "health") buildHealth();             // both are built again each time they open
+  else if (tab === "ai") buildAI();
   else return;
   SEARCH_STALE[tab] = false;
 }
@@ -71,6 +76,7 @@ $("q").addEventListener("keydown", function (e) {
     flashRow(MHITS[state.mHitIdx]);
     return;
   }
+  if (openTab() === "health" || openTab() === "ai") { nextRuleHit(); return; }
   if (openTab() === "ws") {
     if (!WSV.hits.length) return;
     WSV.hitIdx = (WSV.hitIdx + 1) % WSV.hits.length;

@@ -88,7 +88,11 @@ def test_calculation_items_and_groups(build, shop):
     assert ("G", "A") in found(data, "CALC_ITEMS_IGNORE_THE_MEASURE")
     assert ("G", "B") not in found(data, "CALC_ITEMS_IGNORE_THE_MEASURE")
     assert "G" in {label for _, label in found(data, "CALC_GROUPS_NOT_USED_IN_REPORTS")}
-    edit(tables(shop) / "G.tmdl", "calculationGroup\n", "calculationGroup\n\n\t\tnoSelectionExpression = [Kept]\n")
+    edit(
+        tables(shop) / "G.tmdl",
+        "calculationGroup\n",
+        "calculationGroup\n\n\t\tnoSelectionExpression = [Kept]\n",
+    )
     edit(tables(shop) / "Sales.tmdl", "\tmeasure 'Sales LY'", "\tmeasure Kept = 1\n\n\tmeasure 'Sales LY'")
     data = build(shop)[1]
     assert found(data, "CALC_GROUPS_NOT_USED_IN_REPORTS") == set()
@@ -230,7 +234,11 @@ def test_a_date_column_is_no_key_for_its_automatic_date_table(build, shop):
     """Every date column has a relationship to a hidden date table of its own when auto date/time is on."""
     auto = "LocalDateTable_11111111-1111-1111-1111-111111111111"
     first = "\tcolumn Amount\n"
-    edit(tables(shop) / "Sales.tmdl", first, "\tcolumn Shipped\n\t\tdataType: dateTime\n\t\tsourceColumn: Shipped\n\n" + first)
+    edit(
+        tables(shop) / "Sales.tmdl",
+        first,
+        "\tcolumn Shipped\n\t\tdataType: dateTime\n\t\tsourceColumn: Shipped\n\n" + first,
+    )
     text = f"table {auto}\n\tisHidden\n\n\tcolumn Date\n\t\tdataType: dateTime\n\t\tsourceColumn: [Date]\n"
     (tables(shop) / f"{auto}.tmdl").write_text(text, encoding="utf-8")
     folder = shop / "Shop.SemanticModel" / "definition"

@@ -44,10 +44,11 @@ function outlineFor(id) {
 }
 /* A finding's item: name, its table, chips for the note, and on the right the
    same DAX or M and Lineage buttons as the Model view. */
-function healthCard(it) {
+function healthCard(it, inTable) {
   var n = it.id ? byId.get(it.id) : null, o = outlineFor(it.id);
   var table = it.kind === "tablePermission" ? "table permission on " + it.table : (it.table || (n && n.table) || "");
-  var chips = (it.note || "").split(" · ").map(function (s) { return s.trim(); }).filter(Boolean);
+  if (inTable) table = "";                              // it is listed under its table
+  var chips = (inTable ? "" : it.note || "").split(" · ").map(function (s) { return s.trim(); }).filter(Boolean);
   if (o && /^calculated/.test(o.t || "") && !chips.some(function (c) { return /calculated/.test(c); })) chips.push("calculated");
   var hidden = !!((n && n.hidden) || (o && o.h));
   var label = (n && n.label) || it.label;
@@ -67,18 +68,34 @@ function healthCard(it) {
   if (!(o && o.x)) return card;
   return [card, codeBlock(o.x, o.l === "DAX" ? "dax" : "m", {"class": "mcode", hidden: true})];
 }
+/* The rule's page on trailsbi.com. The address has the rule's ID in it and nothing from the project;
+   rules.py makes the same one. It opens when it's clicked, and only then: the page itself loads nothing. */
+function ruleUrl(id) {
+  return "https://trailsbi.com/rules/" + id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "/";
+}
+function ruleLink(r, cls, text, label) {
+  return h("a", {"class": cls, href: ruleUrl(r.id), target: "_blank", rel: "noopener noreferrer", "aria-label": label || null,
+                 title: "Opens this rule's page on trailsbi.com"}, text);
+}
+/* The rule's page as a small icon, with the other actions of a row. */
+function fixIcon(r) {
+  var a = ruleLink(r, "mfix", icon("ui_fix", 14), "How to fix it: " + r.name);
+  a.title = "How to fix it (opens this rule's page on trailsbi.com)";
+  return h("span", {"class": "macts"}, a);
+}
 function healthRule(r) {
   var sev = HSEV[r.severity], n = r.items.length, LIMIT = 100;
   return h("details", {"class": "hrule sev-" + sev.k, "data-sev": r.severity}, [
     h("summary", {"class": "card", style: "--c:" + sev.c}, [
       h("span", {"class": "bar"}), h("span", {"class": "hbadge"}, sev.label), h("span", {"class": "hname"}, r.name),
       r.source === "lineage" ? h("span", {"class": "hsrc", title: "Check from this tool, not the BPA rule set"}, "lineage check") : null,
-      h("span", {"class": "hcnt"}, n)
+      h("span", {"class": "hcnt"}, n),
+      fixIcon(r)
     ]),
     h("div", {"class": "hbody"}, [
       h("p", {"class": "muted"}, r.desc),
       h("div", {"class": "pcards"}, [
-        r.items.slice(0, LIMIT).map(healthCard),
+        r.items.slice(0, LIMIT).map(function (it) { return healthCard(it); }),
         n > LIMIT ? h("p", {"class": "muted"}, "… and " + (n - LIMIT) + " more.") : null
       ])
     ])
@@ -102,6 +119,127 @@ function syncRailFilter() {
       el.title = on ? "Filtered to " + state.issueEntity.label : "";
     });
 }
+/* The search looks at a rule's name, and at an item's name, its table and its model or report. */
+function issueMatches(q, it) {
+  return !q || [it.label, it.table, itemOwner(it)].some(function (s) { return !!s && s.toLowerCase().indexOf(q) >= 0; });
+}
+/* The name of the semantic model a finding is in, or of the report when it has no model. */
+function itemOwner(it) {
+  var n = it.id ? byId.get(it.id) : null, key = it.mkey || (n && n.mkey), rep = REPORT_BY_KEY.get(it.rkey || (n && n.rkey));
+  if (key && MODEL_BY_KEY.has(key)) return MODEL_BY_KEY.get(key).name;
+  return rep ? rep.name : (n && n.extmodel) || "";
+}
+/* The findings by what they are about: [{key, count, tables: [{name, counts, own, items}]}]. `own` is
+   what the table itself breaks, `items` each column, measure or other part with its findings. The most
+   findings come first, after what belongs to no table. */
+function byItem(rules, ownerOf) {
+  var groups = new Map();
+  var worst = function (list) { list.sort(function (a, b) { return b.rule.severity - a.rule.severity; }); return list; };
+  rules.forEach(function (r) {
+    r.items.forEach(function (it) {
+      var key = ownerOf(it), g = groups.get(key);
+      if (!g) groups.set(key, g = {key: key, count: 0, tables: new Map()});
+      var ofTable = it.kind === "partition" || it.kind === "table" || /^t:/.test(it.id || "");
+      var name = ofTable && it.kind !== "partition" ? it.label : it.table || "", t = g.tables.get(name);
+      if (!t) g.tables.set(name, t = {name: name, counts: {1: 0, 2: 0, 3: 0}, own: [], items: new Map(), it: null});
+      var x = {rule: r, it: it};
+      g.count++; t.counts[r.severity]++;
+      if (ofTable) { t.own.push(x); return; }
+      var id = it.id || (it.kind || "") + "|" + it.label, i = t.items.get(id);
+      if (!i) t.items.set(id, i = {it: it, found: []});
+      i.found.push(x);
+    });
+  });
+  var total = function (t) { return t.counts[1] + t.counts[2] + t.counts[3]; };
+  return Array.from(groups.values()).map(function (g) {
+    return {key: g.key, count: g.count, tables: Array.from(g.tables.values()).map(function (t) {
+      return {name: t.name, counts: t.counts, own: worst(t.own), items: Array.from(t.items.values()).map(function (i) {
+        return {it: i.it, found: worst(i.found)};
+      }).sort(function (a, b) {
+        return b.found[0].rule.severity - a.found[0].rule.severity || b.found.length - a.found.length || a.it.label.localeCompare(b.it.label);
+      })};
+    }).sort(function (a, b) { return (a.name ? 1 : 0) - (b.name ? 1 : 0) || total(b) - total(a) || a.name.localeCompare(b.name); })};
+  });
+}
+function sevPills(counts) {
+  return h("span", {"class": "hpills"}, [3, 2, 1].filter(function (k) { return counts[k]; }).map(function (k) {
+    var word = HSEV[k].label.toLowerCase();
+    return h("span", {"class": "hpill", style: "--c:" + HSEV[k].c, title: counts[k] + " " + word + (k === 1 || counts[k] === 1 ? "" : "s")}, counts[k]);
+  }));
+}
+function itemFindings(found) {
+  return found.map(function (x) {
+    return h("div", {"class": "hfind", style: "--c:" + HSEV[x.rule.severity].c}, [
+      h("span", {"class": "hbadge"}, HSEV[x.rule.severity].label), h("span", {"class": "hftxt", title: x.rule.desc}, x.rule.name),
+      x.it.note ? h("span", {"class": "muted hfnote", title: x.it.note}, x.it.note) : null, fixIcon(x.rule)
+    ]);
+  });
+}
+/* One table's row. What is in it is drawn when it opens: a big model has thousands of findings. */
+function itemTable(t, openKey, open) {
+  var body = h("div", {"class": "hbody"}), drawn = false;
+  var draw = function () {
+    if (drawn) return;
+    drawn = true;
+    fill(body, [
+      t.own.length ? h("div", {"class": "hitem"}, [h("p", {"class": "hself"}, "The table itself"), itemFindings(t.own)]) : null,
+      t.items.map(function (i) { return h("div", {"class": "hitem"}, [healthCard(i.it, true), itemFindings(i.found)]); })
+    ]);
+  };
+  var d = h("details", {"class": "hrule htable"}, [
+    h("summary", {"class": "card", style: "--c:var(--table)"}, [
+      h("span", {"class": "bar"}), icon(t.name ? "table" : "ws_model", 16, t.name ? "t-table" : "k-model"),
+      h("span", {"class": "hname"}, t.name || "The model itself"),
+      t.items.length ? h("span", {"class": "muted"}, plural(t.items.length, "item", "items")) : null, sevPills(t.counts)
+    ]), body
+  ]);
+  if (open || state.openTables.has(openKey)) { draw(); d.open = true; }
+  d.addEventListener("toggle", function () {
+    if (d.open) { draw(); state.openTables.add(openKey); } else state.openTables.delete(openKey);
+  });
+  return d;
+}
+function itemSections(docId, rules) {
+  var groups = byItem(rules, itemOwner);
+  var few = !!state.query && groups.reduce(function (n, g) { return n + g.tables.length; }, 0) <= 5;
+  return groups.map(function (g) {
+    var tables = g.tables.filter(function (t) { return t.name; }).length;
+    return h("section", {"class": "rep hcat"}, [
+      h("button", {"class": "rep-h", "aria-expanded": "true"}, [
+        icon("ws_model", 20, "k-model"), g.key || "Other",
+        h("span", {"class": "muted"}, plural(g.count, "finding", "findings") + (tables ? " in " + plural(tables, "table", "tables") : "")),
+        h("span", {"class": "rep-chev"})
+      ]),
+      h("div", {"class": "hbodywrap"}, g.tables.map(function (t) {
+        return itemTable(t, docId + "\u241f" + g.key + "\u241f" + t.name, few || !!state.issueEntity);
+      }))
+    ]);
+  });
+}
+state.ruleView = "rule";                                 // or "item"
+state.ruleHits = {};                                     // findings the search matches, by view
+state.openTables = new Set();
+function setRuleView(v) {
+  state.ruleView = v;
+  [["rvRule", "rule"], ["rvItem", "item"]].forEach(function (x) {
+    $(x[0]).classList.toggle("on", v === x[1]);
+    $(x[0]).setAttribute("aria-pressed", String(v === x[1]));
+  });
+  buildHealth();
+  buildAI();
+}
+$("rvRule").addEventListener("click", function () { setRuleView("rule"); });
+$("rvItem").addEventListener("click", function () { setRuleView("item"); });
+/* Enter in the search box: the next rule or table that has a match. */
+function nextRuleHit() {
+  var rows = document.querySelectorAll("#tab-" + openTab() + " details.hrule");
+  if (!rows.length || !state.query) return;
+  state.hitIdx = (state.hitIdx + 1) % rows.length;
+  var head = rows[state.hitIdx].querySelector("summary");   // not the whole row: an open one can be longer than the screen
+  head.scrollIntoView({block: "center"});
+  head.classList.add("hit");
+  setTimeout(function () { head.classList.remove("hit"); }, 1200);
+}
 function ruleItemsInView(r) {
   return r.items.filter(function (it) {
     if (state.issueEntity && it.id !== state.issueEntity.id) return false;
@@ -114,14 +252,21 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
     var kept = ruleItemsInView(r);
     return kept.length === r.items.length ? r : Object.assign({}, r, {items: kept});
   });
-  var tally = {1: 0, 2: 0, 3: 0}, passed = 0, scored = 0, scoredPassed = 0;
+  var tally = {1: 0, 2: 0, 3: 0}, passed = 0, scored = 0, scoredPassed = 0, q = state.query;
   rules.forEach(function (r) {
-    tally[r.severity] += r.items.length;
     if (!r.items.length) passed++;
     if (r.scored === false) return;
     scored++;
     if (!r.items.length) scoredPassed++;
   });
+  // The search comes after the score and the rules passed: it changes what is listed, not how the model does
+  var named = function (r) { return !!q && r.name.toLowerCase().indexOf(q) >= 0; };
+  var passing = rules.filter(function (r) { return !r.items.length && (!q || named(r)); });
+  if (q) rules = rules.map(function (r) {
+    return named(r) ? r : Object.assign({}, r, {items: r.items.filter(function (it) { return issueMatches(q, it); })});
+  });
+  rules.forEach(function (r) { tally[r.severity] += r.items.length; });
+  state.ruleHits[docId === "aiDoc" ? "ai" : "health"] = tally[1] + tally[2] + tally[3];
   var cols = (withScore ? 1 : 0) + 3 + (state.issueEntity ? 0 : 1);
   var stats = [];
   if (withScore) {
@@ -141,14 +286,16 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
       [h("span", {"class": "bar"}), h("b", null, passed), h("small", null, "rule" + (passed === 1 ? "" : "s") + " passed")]));
   var out = [h("div", {"class": "hstats", style: "grid-template-columns:repeat(" + cols + ",minmax(0,1fr))"}, stats)];
   if (withScore && catNotes && catNotes[""]) out.push(h("p", {"class": "muted pnote"}, catNotes[""]));
-  cats.forEach(function (cat) {
+  if (state.ruleView === "item") {
+    out = out.concat(itemSections(docId, rules.filter(function (r) { return !sevSet.size || sevSet.has(r.severity); })));
+  } else cats.forEach(function (cat) {
     var inCat = rules.filter(function (r) { return r.category === cat; });
     if (!inCat.length) return;
     var failing = inCat.filter(function (r) { return r.items.length && (!sevSet.size || sevSet.has(r.severity)); })
                        .sort(function (a, b) { return b.severity - a.severity || b.items.length - a.items.length; });
-    var ok = inCat.filter(function (r) { return !r.items.length; });
+    var ok = passing.filter(function (r) { return r.category === cat; });
     var filtering = !!state.issueEntity || sevSet.size > 0;
-    if (filtering && !failing.length) return;                 // only show what matches
+    if ((filtering || q) && !failing.length && (filtering || !ok.length)) return;   // only show what matches
     var counts = {1: 0, 2: 0, 3: 0};
     failing.forEach(function (r) { counts[r.severity] += r.items.length; });
     out.push(h("section", {"class": "rep hcat"}, [
@@ -162,13 +309,15 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
       h("div", {"class": "hbodywrap"}, [
         catNotes && catNotes[cat] ? h("p", {"class": "muted pnote"}, catNotes[cat]) : null,
         failing.map(healthRule),
-        ok.length && !filtering ? h("details", {"class": "hpass"}, [
+        ok.length && !filtering ? h("details", {"class": "hpass", open: !!q}, [
           h("summary", null, ok.length + " rule" + (ok.length === 1 ? "" : "s") + " passed"),
-          h("ul", null, ok.map(function (r) { return h("li", null, [h("span", {"class": "hok"}, "✓"), r.name]); }))
+          h("ul", null, ok.map(function (r) { return h("li", null, [h("span", {"class": "hok"}, "✓"), ruleLink(r, "hpname", r.name)]); }))
         ]) : null
       ])
     ]));
   });
+  if (q && !out.some(function (el) { return el.tagName === "SECTION"; }))
+    out.push(h("p", {"class": "muted pnote"}, "No finding matches “" + $("q").value.trim() + "”."));
   fill($(docId), out);
   syncRailFilter();
   syncFilterBar();

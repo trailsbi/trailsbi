@@ -204,7 +204,7 @@ def test_no_sign_in_outside_a_notebook(tmp_path):
 
 def test_several_workspaces_join_reports_to_models_in_another(api, tmp_path):
     got = fabric.download(["Sales", "Fin*"], tmp_path, token="t", api=api, quiet=True)
-    both = tmp_path / "Sales + Finance reports"
+    both = tmp_path / "Multiple workspaces"  # not every name: ten of them make a path too long
     assert got.folder == both and got.workspaces == ["Sales", "Finance reports"]
     assert got.workspace == "Sales + Finance reports"
     assert ("Report", "Finance reports/Shop thin") in got.items

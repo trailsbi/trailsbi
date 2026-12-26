@@ -730,7 +730,8 @@ def bpa_inventory_tmdl(def_dir: Path) -> dict:
                         "tables": sum(
                             1
                             for c in o["children"]
-                            if c["kw"] == "perspectiveTable" and (c["children"] or _flag(c["props"], "includeAll"))
+                            if c["kw"] == "perspectiveTable"
+                            and (c["children"] or _flag(c["props"], "includeAll"))
                         ),
                     }
                 )
@@ -956,25 +957,87 @@ def bpa_inventory_bim(path: Path) -> dict:
     return inv
 
 
-TI_FUNCS = set(
-    """closingbalancemonth closingbalancequarter closingbalanceweek closingbalanceyear dateadd datesbetween
-    datesinperiod datesmtd datesqtd dateswtd datesytd endofmonth endofquarter endofweek endofyear firstdate
-    firstnonblank firstnonblankvalue lastdate lastnonblank lastnonblankvalue nextday nextmonth nextquarter
-    nextweek nextyear openingbalancemonth openingbalancequarter openingbalanceweek openingbalanceyear
-    parallelperiod previousday previousmonth previousquarter previousweek previousyear sameperiodlastyear
-    startofmonth startofquarter startofweek startofyear totalmtd totalqtd totalwtd totalytd""".split()
-)
+TI_FUNCS = {
+    "closingbalancemonth",
+    "closingbalancequarter",
+    "closingbalanceweek",
+    "closingbalanceyear",
+    "dateadd",
+    "datesbetween",
+    "datesinperiod",
+    "datesmtd",
+    "datesqtd",
+    "dateswtd",
+    "datesytd",
+    "endofmonth",
+    "endofquarter",
+    "endofweek",
+    "endofyear",
+    "firstdate",
+    "firstnonblank",
+    "firstnonblankvalue",
+    "lastdate",
+    "lastnonblank",
+    "lastnonblankvalue",
+    "nextday",
+    "nextmonth",
+    "nextquarter",
+    "nextweek",
+    "nextyear",
+    "openingbalancemonth",
+    "openingbalancequarter",
+    "openingbalanceweek",
+    "openingbalanceyear",
+    "parallelperiod",
+    "previousday",
+    "previousmonth",
+    "previousquarter",
+    "previousweek",
+    "previousyear",
+    "sameperiodlastyear",
+    "startofmonth",
+    "startofquarter",
+    "startofweek",
+    "startofyear",
+    "totalmtd",
+    "totalqtd",
+    "totalwtd",
+    "totalytd",
+}
 # What tells a role who is signed in.
 _WHO = {"username", "userprincipalname", "customdata", "userobjectid"}
-_AGGREGATE = """count countblank sum average values distinct distinctcount min max counta averagea maxa
-    mina""".split()
+_AGGREGATE = [
+    "count",
+    "countblank",
+    "sum",
+    "average",
+    "values",
+    "distinct",
+    "distinctcount",
+    "min",
+    "max",
+    "counta",
+    "averagea",
+    "maxa",
+    "mina",
+]
 # Functions that give one value, not rows.
 _ONE_VALUE = {"calendar", "min", "max", "minx", "maxx", "mina", "maxa", "calculate", "countrows", "sumx"}
 _ONE_VALUE |= {"sum", "count", "average", "lookupvalue", "firstdate", "lastdate", "related", "coalesce"}
 # Functions that name the columns they make in a string.
 _MAKE_COLUMNS = {"addcolumns", "selectcolumns", "summarize", "summarizecolumns", "groupby", "row"}
 _MAKE_COLUMNS |= {"datatable", "substitutewithindex"}
-_TEXT_FUNCS = """right left mid upper lower find search containsstring containsstringexact""".split()
+_TEXT_FUNCS = [
+    "right",
+    "left",
+    "mid",
+    "upper",
+    "lower",
+    "find",
+    "search",
+    "containsstring",
+    "containsstringexact",
+]
 _MONTHS = [
     ("jan", "january"),
     ("feb", "february"),
@@ -983,11 +1046,21 @@ _MONTHS = [
     ("may",),
     ("jun", "june"),
 ]
-_PQ_STEPS = set(
-    """Table.Combine Table.Join Table.NestedJoin Table.AddColumn Table.Group Table.Sort Table.Pivot
-    Table.Unpivot Table.UnpivotOtherColumns Table.Distinct Value.NativeQuery OleDb.Query
-    Odbc.Query""".split()
-)
+_PQ_STEPS = {
+    "Table.Combine",
+    "Table.Join",
+    "Table.NestedJoin",
+    "Table.AddColumn",
+    "Table.Group",
+    "Table.Sort",
+    "Table.Pivot",
+    "Table.Unpivot",
+    "Table.UnpivotOtherColumns",
+    "Table.Distinct",
+    "Value.NativeQuery",
+    "OleDb.Query",
+    "Odbc.Query",
+}
 _DATE_WORD = re.compile(r"(?:dim|tbl)?(?:date|calendar)s?(?:table|dim|key)?")
 
 
@@ -1141,8 +1214,7 @@ def bpa_evaluate(inv: dict, report_dax=()) -> tuple:
         """The storage modes of a table's partitions."""
         default = inv["model"].get("mode") or "import"
         return {
-            p["mode"] or ("directlake" if p["type"] == "entity" else default)
-            for p in t["partitions"]
+            p["mode"] or ("directlake" if p["type"] == "entity" else default) for p in t["partitions"]
         } - {"default"} or {default}
 
     def imported(t):
@@ -1443,7 +1515,12 @@ def bpa_evaluate(inv: dict, report_dax=()) -> tuple:
             )
         broken = _number(r["ann"], "Vertipaq_RIViolationInvalidRows")
         if broken > 0:
-            add("FIX_REFERENTIAL_INTEGRITY_VIOLATIONS", "relationship", rel_label(r), note=f"{broken:,} row{'s' * (broken != 1)}")
+            add(
+                "FIX_REFERENTIAL_INTEGRITY_VIOLATIONS",
+                "relationship",
+                rel_label(r),
+                note=f"{broken:,} row{'s' * (broken != 1)}",
+            )
     related = defaultdict(set)  # table -> tables it points at
     for r in active:
         related[r["fromTable"]].add(r["toTable"])
@@ -1754,7 +1831,9 @@ def bpa_evaluate(inv: dict, report_dax=()) -> tuple:
     queries_m += [t.get(k, "") for t in T for k in ("policySource", "polling")]
     queries_m += [e["expr"] for e in inv["expressions"]]
     used_sources = {p["dataSource"].lower() for t in T for p in t["partitions"]}
-    used_sources |= {tok[1].lower() for q in queries_m for tok in m_tokens(q) if tok[0] in ("str", "id", "qid")}
+    used_sources |= {
+        tok[1].lower() for q in queries_m for tok in m_tokens(q) if tok[0] in ("str", "id", "qid")
+    }
     for d in inv["dataSources"]:
         if d["name"].lower() not in used_sources:
             add("REMOVE_DATA_SOURCES_NOT_REFERENCED_BY_ANY_PARTITIONS", "dataSource", d["name"])

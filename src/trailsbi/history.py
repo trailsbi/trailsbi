@@ -126,11 +126,16 @@ def folder() -> Path | None:
         if inside:
             raise HistoryError(f"{VARIABLE} is inside {inside}. Set it to a folder outside your project.")
         return place
+    return app_folder() / "runs"
+
+
+def app_folder() -> Path:
+    """TrailsBI's own folder on this machine, which holds the runs and agents' feedback."""
     if sys.platform == "win32":
-        return _place("LOCALAPPDATA", "~/AppData/Local") / "TrailsBI" / "runs"
+        return _place("LOCALAPPDATA", "~/AppData/Local") / "TrailsBI"
     if sys.platform == "darwin":
-        return _home("~/Library/Application Support") / "TrailsBI" / "runs"
-    return _place("XDG_DATA_HOME", "~/.local/share") / "trailsbi" / "runs"
+        return _home("~/Library/Application Support") / "TrailsBI"
+    return _place("XDG_DATA_HOME", "~/.local/share") / "trailsbi"
 
 
 def _place(variable: str, otherwise: str) -> Path:

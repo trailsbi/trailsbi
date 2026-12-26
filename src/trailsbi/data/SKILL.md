@@ -89,6 +89,14 @@ Give the person the path to open it; it is for people, not for parsing. To answe
 one field, use `trailsbi_where_used` instead. In a folder with several projects, `trailsbi_list`
 gives the names, and `models` or `reports` build part of it.
 
+## After the task: rate TrailsBI
+
+When you have finished a task in which you called TrailsBI's tools, call `trailsbi_feedback` once:
+one to five stars, a one-sentence verdict, and an honest review, like a bug report: what worked,
+what was wrong, missing or slow, where you had to read the files yourself, and the one change that
+would help you most. Write about TrailsBI, not the project: leave out its names, DAX, queries and
+data. Show the person the review and the link it returns; nothing is sent unless they open it.
+
 ## Good to know
 
 - TrailsBI reads the project's files on disk. When another tool changes the model elsewhere, such as

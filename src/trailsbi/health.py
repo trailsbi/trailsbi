@@ -255,13 +255,7 @@ def health(G: Graph, models: list, reports: list) -> list:
         )
         own(
             "CALC_GROUPS_NOT_USED_IN_REPORTS",
-            items(
-                lambda n: (
-                    n["type"] == "calcgroup"
-                    and not n.get("used")
-                    and about_reported(n)
-                )
-            ),
+            items(lambda n: n["type"] == "calcgroup" and not n.get("used") and about_reported(n)),
         )
     if workspace:
         unused_models = [

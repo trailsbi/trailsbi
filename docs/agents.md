@@ -12,7 +12,7 @@ python -m trailsbi mcp --install-skill
 
 Use the same `python` in all three; on Windows that may be `py`. `--scope user` makes the server available in every folder you open; without it, it is there only in the folder you ran the command in.
 
-Check it: `claude mcp list` shows `trailsbi` as connected, and `/mcp` inside Claude Code lists its five tools. Then open Claude Code in a folder with a Power BI project and ask, for example:
+Check it: `claude mcp list` shows `trailsbi` as connected, and `/mcp` inside Claude Code lists all its tools. Then open Claude Code in a folder with a Power BI project and ask, for example:
 
 - How is Sales Growth % calculated?
 - Where is the Total Sales measure used?
@@ -35,6 +35,7 @@ With [uv](https://docs.astral.sh/uv/), the server runs without installing Trails
 | `trailsbi_scan` | Returns the secrets, typed rows and picked values it found, as JSON, with the page |
 | `trailsbi_lineage` | Builds the Lineage page for a person to open, and says where it is |
 | `trailsbi_list` | Lists the semantic models and reports in a folder |
+| `trailsbi_feedback` | The agent rates TrailsBI and reviews it, after a task ([below](#the-agent-reviews-trailsbi)) |
 
 Each takes a path: a `.pbip` file, the folder that holds it, or a folder with several projects, such as a workspace's Git folder.
 
@@ -53,6 +54,18 @@ Add it to `.vscode/mcp.json` in the repository, or to your user settings:
 ### Other MCP clients
 
 Claude Desktop, Cursor and other clients take the same command: `python -m trailsbi mcp`, or `trailsbi mcp` when `trailsbi` is on the path. TrailsBI is also in the [MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.trailsbi/trailsbi`.
+
+## The agent reviews TrailsBI
+
+The agent is the one using TrailsBI's tools, so TrailsBI asks it what it thought. When it has finished a task in which it used them, it calls `trailsbi_feedback` once: it rates TrailsBI from one to five stars, says in a sentence what it thinks, and writes an honest review: what worked, what was wrong or missing, where it had to read the files itself instead, and the one change that would help it most. It writes about TrailsBI, not your project, and leaves out its names, DAX and data.
+
+Nothing is sent. The review is kept on your machine, one line each in `feedback.jsonl` next to the [saved runs](saved-runs.md) (on Windows `%LOCALAPPDATA%\TrailsBI\feedback.jsonl`), and the agent shows it to you with a link. The link opens the review as a GitHub issue on [trailsbi/trailsbi](https://github.com/trailsbi/trailsbi/issues), for you to read, change and send if you choose. That is how we learn what to fix next.
+
+Claude asks before the agent calls it, as for any tool. To leave the ask out, start the server with `--no-feedback`:
+
+```
+claude mcp add --scope user trailsbi -- python -m trailsbi mcp --no-feedback
+```
 
 ## The skill
 

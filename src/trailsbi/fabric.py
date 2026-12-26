@@ -32,6 +32,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 API = "https://api.fabric.microsoft.com/v1"
+SEVERAL = "Multiple workspaces"  # the folder for more than one: all their names make too long a path
 KINDS = {"SemanticModel": ".SemanticModel", "Report": ".Report"}
 _GUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 _BAD = re.compile(r'[\\/:*?"<>|\x00-\x1f]+')
@@ -240,8 +241,8 @@ def download(
     several, such as ["", "Shared models"] for this one and another; * matches names ("Sales*").
     With several, each gets its own subfolder and reports are joined to the models they use in the
     other workspaces read, so Lineage follows a field from a model in one to a report in another.
-    folder: where to write (default: a new temporary folder); it gets one subfolder for the
-    workspace, or for the set of them.
+    folder: where to write (default: a new temporary folder); it gets one subfolder, named after the
+    workspace, or "Multiple workspaces" when there are several.
     token: an access token for the Fabric API, or a function that returns one (default: the
     notebook's own sign-in).
     models, reports: names to read, with * wildcards (default: all). Give one of them alone to read
@@ -252,7 +253,7 @@ def download(
     root = Path(folder) if folder else Path(tempfile.mkdtemp(prefix="trailsbi-fabric-"))
     names = [name for _, name in spaces]
     several = len(spaces) > 1
-    target = root / _folder_name(" + ".join(names))
+    target = root / (SEVERAL if several else _folder_name(names[0]))
     target.mkdir(parents=True, exist_ok=True)
     result = Download(target, " + ".join(names), workspaces=names)
     wanted = {"SemanticModel": models, "Report": reports}
@@ -261,6 +262,7 @@ def download(
     homes = {}  # workspace name, lowercased -> its folder
     for ws_id, ws_name in spaces:
         home = target / _folder_name(ws_name) if several else target
+        home.mkdir(exist_ok=True)  # also when nothing in it can be read: its folder says it was read
         homes[ws_name.lower()] = home
         items = [i for i in client.pages(f"/workspaces/{ws_id}/items") if i.get("type") in only]
         items = [i for i in items if _matches(i.get("displayName", ""), wanted[i["type"]])]

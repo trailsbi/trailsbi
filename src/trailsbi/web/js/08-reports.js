@@ -284,6 +284,25 @@ function buildReport() {
   sizePreviewActions();
 }
 
+/* View options: shapes, images, buttons and text boxes on the canvas. Not what a filter left out,
+   which has no fields here either. */
+state.rpOther = true;
+function syncRpView() {
+  $("rpOther").checked = state.rpOther;
+  $("reportDoc").classList.toggle("data-only", !state.rpOther);
+  fill($("rpViewBtn"), viewButtonKids(state.rpOther ? 0 : 1));
+}
+$("rpViewBtn").addEventListener("click", function (e) {
+  e.stopPropagation();
+  var open = $("rpViewPop").hidden;
+  closeMenus("rpViewPop");
+  $("rpViewPop").hidden = !open;
+  $("rpViewBtn").setAttribute("aria-expanded", String(open));
+});
+$("rpViewPop").addEventListener("click", function (e) { e.stopPropagation(); });
+$("rpOther").addEventListener("change", function (e) { state.rpOther = e.target.checked; syncRpView(); });
+syncRpView();
+
 function syncPageFilterCount(sec) {
   var open = sec.querySelector(".pfilters:not([hidden])");
   var n = open ? open.querySelectorAll(".fcard").length : 0;

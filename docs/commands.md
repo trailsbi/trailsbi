@@ -113,6 +113,7 @@ trailsbi mcp [options]
 | Option | What it does |
 |---|---|
 | `--install-skill [FOLDER]` | Writes the TrailsBI skill (`SKILL.md`) into the folder instead, then stops. Without a folder, `~/.claude/skills/trailsbi`, where Claude Code finds it |
+| `--no-feedback` | Doesn't ask the agent to [rate and review TrailsBI](agents.md#the-agent-reviews-trailsbi) after a task |
 
 ## Environment variables
 

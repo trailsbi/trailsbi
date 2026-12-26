@@ -51,7 +51,9 @@ def test_initialize_and_list_tools():
         "trailsbi_lineage",
         "trailsbi_diff",
         "trailsbi_scan",
+        "trailsbi_feedback",
     ]
+    assert "call trailsbi_feedback once" in init["result"]["instructions"]
     assert all(t["inputSchema"]["type"] == "object" and t["description"] for t in tools["result"]["tools"])
 
 
@@ -138,3 +140,63 @@ def test_registry_entry_matches_this_version():
     assert server["version"] == server["packages"][0]["version"] == mcp_server.VERSION
     assert len(server["description"]) <= 100
     assert f"<!-- mcp-name: {server['name']} -->" in (root / "README.md").read_text(encoding="utf-8")
+
+
+def keep_feedback_in(tmp_path, monkeypatch):
+    for variable in ("LOCALAPPDATA", "XDG_DATA_HOME", "HOME", "USERPROFILE"):
+        monkeypatch.setenv(variable, str(tmp_path))
+    return mcp_server.feedback_file()
+
+
+def test_feedback_is_kept_here_and_returns_a_link_to_send_it(tmp_path, monkeypatch):
+    kept = keep_feedback_in(tmp_path, monkeypatch)
+    assert str(kept).startswith(str(tmp_path))
+    result = call(
+        "trailsbi_feedback",
+        stars=4,
+        verdict="Saved me reading the TMDL by hand.",
+        review="where_used found every visual & filter; diff needed two folders.",
+        improvement="Let diff compare with git HEAD itself",
+        would_use_again="With reservations",
+        task="rename a column and check what breaks",
+        tools_used=["trailsbi_where_used", "trailsbi_diff"],
+        agent="Claude Opus 5.5 in Claude Code",
+    )
+    text = result["content"][0]["text"]
+    assert not result["isError"]
+    assert "Nothing was sent." in text and "\u2605\u2605\u2605\u2605\u2606 Saved me" in text
+    assert "https://github.com/trailsbi/trailsbi/issues/new?title=Agent%20review%3A%204%2F5" in text
+    assert "%26%20filter" in text  # the body is quoted, so & doesn't end it
+    (line,) = kept.read_text(encoding="utf-8").splitlines()
+    entry = json.loads(line)
+    assert entry["stars"] == 4 and entry["would_use_again"] == "with reservations"
+    assert entry["version"] == mcp_server.VERSION and entry["tools_used"][1] == "trailsbi_diff"
+    call("trailsbi_feedback", stars=2, verdict="Slow.", review="Lineage took a while.")
+    assert len(kept.read_text(encoding="utf-8").splitlines()) == 2
+
+
+def test_feedback_needs_stars_a_verdict_and_a_review(tmp_path, monkeypatch):
+    kept = keep_feedback_in(tmp_path, monkeypatch)
+    for bad in (
+        {"stars": 6, "verdict": "x", "review": "y"},
+        {"stars": "four", "verdict": "x", "review": "y"},
+        {"stars": 3, "verdict": " ", "review": "y"},
+        {"stars": 3, "verdict": "x"},
+    ):
+        assert call("trailsbi_feedback", **bad)["isError"]
+    assert not kept.exists()
+
+
+def test_no_feedback_leaves_the_ask_out():
+    out = io.StringIO()
+    messages = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "trailsbi_feedback"}},
+    ]
+    mcp_server.serve(io.StringIO("".join(json.dumps(m) + "\n" for m in messages)), out, feedback=False)
+    init, tools, refused = (json.loads(line) for line in out.getvalue().splitlines())
+    assert "trailsbi_feedback" not in init["result"]["instructions"]
+    assert "trailsbi_feedback" not in [t["name"] for t in tools["result"]["tools"]]
+    assert refused["error"]["code"] == -32602
+    assert mcp_server.build_parser().parse_args(["--no-feedback"]).no_feedback

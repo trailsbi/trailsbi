@@ -60,11 +60,19 @@ def test_links_between_rule_pages_lead_somewhere(file):
 def test_the_address_has_only_the_rule_in_it():
     assert rule_slug("AVOID_USING_'1-(X/Y)'_SYNTAX") == "avoid-using-1-x-y-syntax"
     assert rule_slug("MONTH_(AS_A_STRING)_MUST_BE_SORTED") == "month-as-a-string-must-be-sorted"
-    assert all(re.fullmatch(r"https://trailsbi\.com/rules/[a-z0-9-]+/", rule_url(r["id"])) for r in all_rules())
+    assert all(
+        re.fullmatch(r"https://trailsbi\.com/rules/[a-z0-9-]+/", rule_url(r["id"])) for r in all_rules()
+    )
 
 
 def test_markdown_links_a_finding_to_its_rule_and_the_terminal_doesnt():
-    finding = {"rule": "MISSING_FIELDS", "name": "Fields missing", "label": "Total", "table": "Sales", "item": None}
+    finding = {
+        "rule": "MISSING_FIELDS",
+        "name": "Fields missing",
+        "label": "Total",
+        "table": "Sales",
+        "item": None,
+    }
     doc = {"items": []}
     linked = "[Fields missing](https://trailsbi.com/rules/missing-fields/): `Total` in `Sales`"
     assert Report(doc, _Spans).finding(finding) == linked

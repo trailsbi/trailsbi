@@ -106,10 +106,12 @@ header{box-shadow:inset 0 3px 0 var(--brand);display:flex;align-items:center;gap
 .rail .rail-ic{position:relative;display:flex}
 .rail .rail-ic .ic{color:currentColor}
 .rail .pill:empty{display:none}
-/* The light/dark switch above About, at the bottom of the rail (the user, 8 Dec 2026). */
+/* Summary, the light/dark switch and About, at the bottom of the rail (the user, 8 and 26 Dec 2026). */
 .rail .rail-end{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 4px}
 .rail .rail-end .hbtn{width:32px;height:32px;padding:0;border:1px solid var(--rule);border-radius:50%;background:var(--card);color:var(--muted);font-size:0;gap:0}
 .rail .rail-end .hbtn:hover{color:var(--ink);border-color:var(--faint);background:var(--card)}
+.rail .rail-end .hbtn.on{color:var(--brand-ink);border-color:var(--brand);background:var(--brand-soft)}
+.rail .rail-end .hbtn.on::before{content:none}
 .tab{display:none;flex:1;min-height:0}
 .tab.on{display:flex;flex-direction:column}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 20px;background:var(--paper);border-bottom:1px solid var(--rule)}
@@ -117,6 +119,9 @@ header{box-shadow:inset 0 3px 0 var(--brand);display:flex;align-items:center;gap
 .types{display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 4px;border:1px solid var(--rule);border-radius:16px;background:var(--card)}
 .toolbar{flex-wrap:nowrap}
 .toolbar .tbtn{height:32px;display:inline-flex;align-items:center;gap:6px}
+.sortby{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);white-space:nowrap}
+.sortby[hidden]{display:none}
+.sortby select{height:32px;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
 .tbtn.icb{width:32px;justify-content:center;padding:0}
 .tbtn .chev{color:var(--muted)}
 .menu{position:relative}
@@ -337,6 +342,12 @@ a.fcard[data-go],a.fcard[data-go]:hover{text-decoration:none}
 .hrow .hnote{min-width:0;font-size:12px;color:var(--muted);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hrow .macts{margin-left:auto;flex:none;display:flex;gap:4px;opacity:0}
 .hrow:hover .macts,.hrow:focus-within .macts,.hrow:has(.mcodebtn.on) .macts,body.show-actions .hrow .macts{opacity:1}
+.hrule > summary .macts,.hfind .macts{flex:none;display:flex;opacity:0}
+.hrule > summary:hover .macts,.hrule > summary:focus-within .macts,.hfind:hover .macts,.hfind:focus-within .macts,
+body.show-actions .hrule > summary .macts,body.show-actions .hfind .macts{opacity:1}
+.macts .mfix{display:inline-flex;align-items:center;border-radius:4px;padding:2px 6px;color:var(--c)}
+.macts .mfix:hover{background:var(--hover)}
+@media (hover:none){.hrule > summary .macts,.hfind .macts{opacity:1}}
 .fcard.is-bad{--c:var(--bad)}
 .fchips{display:flex;flex-wrap:wrap;gap:6px}
 .fcard.fchip{display:inline-flex;width:auto;max-width:100%;margin:0;padding:4px 10px 4px 13px;gap:8px}
@@ -369,6 +380,36 @@ a.fcard[data-go],a.fcard[data-go]:hover{text-decoration:none}
 .hname{font-weight:600;font-size:13px}
 .hsrc{font-size:11px;color:var(--muted);border:1px solid var(--rule);border-radius:9px;padding:0 7px}
 .hcnt{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);background:var(--sunk);border-radius:9px;padding:1px 8px}
+.hrule > summary.hit{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.hpills{margin-left:auto;display:flex;gap:6px;flex:none}
+.hpill{min-width:26px;text-align:center;font-size:12px;font-weight:600;color:var(--c);border:1px solid var(--c);border-radius:10px;padding:0 7px}
+.htable > summary .muted{font-size:12.5px}
+.hitem{margin:4px 0 12px}
+.hbody .hself{margin:4px 0 2px;font-size:13px;font-weight:600}
+.hitem .fcard{margin-bottom:2px}
+.hfind{display:flex;align-items:center;gap:10px;margin-left:24px;padding:3px 12px 3px 0;font-size:13px}
+.hfind:hover{background:var(--sunk);border-radius:4px}
+.hftxt{flex:0 1 auto}
+.hfnote{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.hfind .macts{margin-left:auto}
+@media (max-width:640px){.hfind{margin-left:8px} .hfnote{display:none}}
+/* Summary */
+.sum-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.sum-top .tbtn{display:inline-flex;align-items:center;gap:6px}
+.sum-top p{flex:1 1 320px;margin:0}
+#sumDoc{max-width:none}
+#sumDoc .hstats{grid-template-columns:repeat(auto-fill,minmax(min(208px,46%),1fr))}
+.sum-body{padding:0 16px 4px;overflow-x:auto}
+.sum-body p{margin:0;padding:10px;font-size:13px;border-top:1px solid var(--rule)}
+#sumDoc .hstat{align-items:center} #sumDoc .hstat small{white-space:normal} #sumDoc .hstat .ic{flex:none;color:var(--c)}
+.sum-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.sum-tbl th,.sum-tbl td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.sum-tbl th{font-weight:500;color:var(--muted)}
+.sum-tbl th:first-child,.sum-tbl td:first-child{text-align:left}
+.sum-tbl th:first-child{font-size:16px;font-weight:600;color:var(--ink)}
+.sum-tbl tr:last-child td{border-bottom:0}
+.hpname{color:inherit;text-decoration:none} .hpname:hover{color:var(--ink);text-decoration:underline}
+@media (max-width:640px){.hrule > summary{flex-wrap:wrap} .hrule .hname{flex:1 1 60%}}
 .hbody{padding:6px 4px 6px 16px}
 .hbody > p{margin:2px 0 8px;font-size:12.5px}
 .hpass{margin-top:10px;font-size:13px;color:var(--muted)}
@@ -560,6 +601,7 @@ padding:10px 12px 10px 16px;--c:var(--visual);cursor:pointer}
 .pv-box rect{fill:var(--ok-soft);stroke:var(--c);stroke-width:1.2}
 .pv-box{cursor:pointer}
 .pv-box.pv-other{--c:var(--faint);cursor:default}
+.data-only .pv-box.pv-other:not(.gone){display:none}
 .pv-box.pv-other > rect{fill:rgba(70,82,94,.04);stroke-dasharray:4 3}
 .pv-box.pv-other .pv-ico *{stroke-dasharray:none}
 .pv-box.pv-hidden{opacity:.55}

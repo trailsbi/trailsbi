@@ -3,7 +3,12 @@
 
 from __future__ import annotations
 
+import html
+import json
+import re
 import sys
+import types
+import warnings
 from pathlib import Path
 
 import pytest
@@ -31,6 +36,12 @@ def test_lineage_writes_one_page(tmp_path):
     assert "Wrote" in page.output
 
 
+def test_split_lists_each_page_once_and_only_its_own(tmp_path):
+    (tmp_path / "Other.html").write_text("not ours", encoding="utf-8")
+    pages = trailsbi.lineage(FIXTURES / "TwoProjects", split=True, output=tmp_path)
+    assert pages.files == [tmp_path / "Alpha.html", tmp_path / "Beta.html"]
+
+
 def test_lineage_keeps_its_files_without_an_output(tmp_path):
     page = trailsbi.lineage(str(SHOP))
     assert page.html_path.is_file()
@@ -49,6 +60,26 @@ def test_show_outside_a_notebook_says_where_the_page_is(tmp_path, capsys, monkey
     page = trailsbi.lineage(SHOP, output=tmp_path)
     page.show()
     assert str(page.html_path) in capsys.readouterr().out
+
+
+def test_show_in_jupyter_displays_the_page_without_a_warning(tmp_path, monkeypatch):
+    """IPython's HTML() warns about an <iframe>, in a pink box that names a folder of the person's computer."""
+    shown = []
+
+    def html(data):
+        warnings.warn("Consider using IPython.display.IFrame instead", stacklevel=2)
+        return {"text/html": data}
+
+    ipython, display = types.ModuleType("IPython"), types.ModuleType("IPython.display")
+    ipython.get_ipython = lambda: types.SimpleNamespace(user_ns={})
+    display.HTML, display.display = html, lambda data, raw=False: shown.append((data, raw))
+    monkeypatch.setitem(sys.modules, "IPython", ipython)
+    monkeypatch.setitem(sys.modules, "IPython.display", display)
+    page = trailsbi.lineage(SHOP, output=tmp_path)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        page.show(height=500)
+    assert shown == [({"text/html": page.iframe(500)}, True)]
 
 
 def test_scan_writes_the_page_and_json(tmp_path):
@@ -93,3 +124,56 @@ def test_html_flag_on_the_command_line(tmp_path):
 
     assert main(["scan", str(SHOP), "--html", "--md", "-o", str(tmp_path) + "/"]) == 0
     assert sorted(p.suffix for p in tmp_path.iterdir()) == [".html", ".md"]
+
+
+@pytest.fixture(scope="module")
+def split(tmp_path_factory):
+    return trailsbi.lineage(FIXTURES / "TwoProjects", split=True, output=tmp_path_factory.mktemp("split"))
+
+
+def framed(frame: str) -> str:
+    return html.unescape(re.search(r'srcdoc="([^"]*)"', frame).group(1))
+
+
+def test_a_split_run_shows_every_page_with_a_picker(split):
+    page = framed(split.iframe())
+    assert re.findall(r"<option>(.*?)</option>", page) == ["Alpha", "Beta"]
+    held = json.loads(re.search(r'id="pages">(.*?)</script>', page, re.S).group(1))
+    assert held == [f.read_text(encoding="utf-8") for f in split.files]
+    assert split._repr_html_() == split.iframe()
+
+
+def test_one_page_has_no_picker(split, tmp_path):
+    page = trailsbi.lineage(SHOP, output=tmp_path)
+    assert framed(page.iframe()) == page.html
+    assert framed(split.iframe(model="beta")) == split.files[1].read_text(encoding="utf-8")
+
+
+def test_a_model_without_a_page_names_those_that_have_one(split):
+    with pytest.raises(trailsbi.TrailsBIError, match='No page of "Gamma". Pages: Alpha, Beta'):
+        split.show("Gamma")
+
+
+def test_pages_too_large_together_show_the_first_and_name_the_others(split, monkeypatch):
+    monkeypatch.setattr("trailsbi.picker.LIMIT", 600_000)
+    page = framed(split.iframe())
+    assert "<select" not in page and "<li>Beta</li>" in page
+    assert framed(page) == split.files[0].read_text(encoding="utf-8")
+
+
+def test_two_pages_with_one_title_go_by_their_file_names(tmp_path):
+    from trailsbi.picker import names
+
+    files = [tmp_path / n for n in ("Sales.html", "Sales (2).html", "R&D.html")]
+    for f, title in zip(files, ("Sales", "Sales", "R&amp;D")):
+        f.write_text(f"<title>{title} – TrailsBI Lineage</title>", encoding="utf-8")
+    assert names(files) == ["Sales", "Sales (2)", "R&D"]
+
+
+def test_show_takes_a_model_or_a_height(split, monkeypatch):
+    calls = []
+    monkeypatch.setattr("trailsbi.api.show", lambda result, height, model: calls.append((height, model)))
+    split.show()
+    split.show("Beta", height=500)
+    split.show(600)  # as in 1.9.3 and 1.9.4
+    assert calls == [(900, None), (500, "Beta"), (600, None)]
