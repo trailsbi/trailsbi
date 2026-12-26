@@ -12,15 +12,21 @@ function pagePreview(p) {
     // so a page with dozens of overlay buttons still shows its charts clearly.
     .sort(function (a, b) { return ((a.id ? 1 : 0) - (b.id ? 1 : 0)) || ((a.z || 0) - (b.z || 0)); });
   var kids = [
-    sg("defs", null, sg("filter", {id: fid, x: "-10%", y: "-10%", width: "120%", height: "120%"},
-      sg("feDropShadow", {dx: 0, dy: 2 * k, stdDeviation: 4 * k, "flood-color": "#17212b", "flood-opacity": ".18"}))),
+    sg("defs", null, [sg("filter", {id: fid, x: "-10%", y: "-10%", width: "120%", height: "120%"},
+      sg("feDropShadow", {dx: 0, dy: 2 * k, stdDeviation: 4 * k, "flood-color": "#17212b", "flood-opacity": ".18"})),
+      // Left out in Cleanup: the design system's hatching, 5px stripes at 135 degrees, in page units.
+      sg("pattern", {id: fid + "h", width: 10 * k, height: 10 * k, patternUnits: "userSpaceOnUse",
+                     patternTransform: "rotate(45)"},
+        sg("rect", {"class": "pv-hatch-line", width: 5 * k, height: 10 * k}))]),
     sg("rect", {"class": "pv-page", width: W, height: H, filter: "url(#" + fid + ")"})
   ];
   boxes.forEach(function (b) {
     var cls = "pv-box " + (b.id ? "t-visual" : "pv-other") + (b.hidden ? " pv-hidden" : "") + (b.gone ? " gone" : "");
     var wpx = b.w / k, hpx = b.h / k;
     var g = sg("g", {"class": cls, "data-vid": b.id || null, "data-cvis": b.label},
-      sg("rect", {x: b.x, y: b.y, width: b.w, height: b.h, rx: 2 * k, "vector-effect": "non-scaling-stroke"}));
+      [sg("rect", {x: b.x, y: b.y, width: b.w, height: b.h, rx: 2 * k, "vector-effect": "non-scaling-stroke"}),
+       sg("rect", {"class": "pv-hatch", x: b.x, y: b.y, width: b.w, height: b.h, rx: 2 * k,
+                   style: "fill:url(#" + fid + "h);stroke:none"})]);
     if (wpx >= 30 && hpx >= 20) {
       // Labels are drawn in page units but rescaled to a fixed size, and clipped to the box.
       var cid2 = fid + "c" + (++clipSeq);
