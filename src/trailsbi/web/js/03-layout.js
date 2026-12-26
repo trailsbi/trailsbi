@@ -429,11 +429,12 @@ function nodeCard(n, p) {
   if (state.dense === "compact") {
     // One line: a 15px icon, the name, and a visual's type at the right end.
     var ca = cardActions(n, NODE_W - 6, (NODE_H - 22) / 2);
-    var cmx = ca.els.length ? ca.left - 4 : NODE_W - 10;   // markers are a detailed-view thing
+    // The action shows on hover, so the name and a visual's type end before it (no markers here).
+    var cmx = ca.els.length ? ca.left - 4 : NODE_W - 10;
     kids.push(iconG(iconName(n), {"class": "ico", transform: "translate(13," + ((NODE_H - 15) / 2) + ") scale(" + (15 / 24) + ")"}),
               cardText("t1", 36, NODE_H / 2 + 4.5, Math.max(40, cmx - 36), name),
               n.type === "visual" && n.vtype
-                ? sg("text", {"class": "t1x", x: NODE_W - 10, y: NODE_H / 2 + 4, "text-anchor": "end",
+                ? sg("text", {"class": "t1x", x: cmx, y: NODE_H / 2 + 4, "text-anchor": "end",
                               "data-end": "t1", "data-full": n.vtype}, n.vtype) : null,
               ca.els);
   } else {
