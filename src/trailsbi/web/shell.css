@@ -1,0 +1,82 @@
+/* ---------- TrailsBI 2.0 tool shell ----------
+   The app bar, the sidebar and the content panel, as the tool boards draw them (Shell board, 26 Dec 2026),
+   built from the design system's tb-shell, tb-appbar, tb-sidebar, tb-nav and tb-main (ds/trailsbi.css).
+   This file comes last in the page's <style>, after styles.css and the bridge. The views inside the panel
+   keep their 1.9.x styles until they are rebuilt; the Lineage details pane keeps its markup. */
+
+/* The views below still assume the 1.9.x base size, 14px. */
+html, body{ margin: 0; height: 100% }
+body.tb-root{ display: block; font: 14px/1.45 var(--tb-font-sans); color: var(--tb-text); background: var(--tb-surface-ground) }
+.tb-shell{ height: 100% }
+.tb-root .tb-appbar .ic, .tb-root .tb-sidebar .ic, .tb-root .appear-pop .ic{ stroke-width: var(--tb-icon-stroke) }
+
+/* App bar: the logo, the tool, the project; when it was made, Appearance and About at the right. */
+.tb-appbar__brand .logo-link{ display: flex; flex: none; border-radius: var(--tb-radius-xs) }
+.tb-appbar__brand .logo, .tb-appbar__brand .logo-mark{ height: 20px; width: auto; display: block }
+.tb-appbar__brand .logo-mark{ display: none }
+h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
+.tb-appbar__end .tb-btn--icon{ color: var(--tb-text-subtle) }
+.appear-ic{ display: inline-flex }
+
+/* Appearance: Theme (Light, Dark) and Icons (Colour, Mono), in a popover under its button. */
+.appear{ position: relative }
+.appear > .tb-btn--quiet[aria-expanded="true"]{ background: var(--tb-surface); border-color: var(--tb-border); color: var(--tb-text-subtle) }
+.appear-pop{ position: absolute; right: 0; top: 42px; z-index: 8; width: 232px }
+.appear-x{ width: 26px; height: 26px; margin: -4px -6px -4px 0 }
+.appear-group{ margin-top: 12px }
+.appear-group > .tb-segment{ margin-top: 6px }
+.appear-sw{ flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--tb-text-subtle) }
+/* A picture of colour, so it keeps the light theme's measure and table colours in Mono too. */
+.appear-sw--colour{ background: linear-gradient(135deg, #C2427F 0 50%, #2F74C8 50%) }
+.appear-note{ margin: 10px 0 0; font-size: var(--tb-caption-size); line-height: 1.4 }
+
+/* Sidebar: the views, then Summary at the foot. Health counts its errors, AI readiness shows its score. */
+.tb-sidebar .tb-nav__item .rail-ic{ display: flex; flex: none }
+.tb-sidebar .tb-nav__item .rail-filter{ top: -3px; right: -5px }
+
+/* Content panel: the view's title and the search, then its toolbar, then the view. */
+.tb-page-header{ flex: none }
+.tb-page-header > h2{
+  flex: none; margin: 0; white-space: nowrap;
+  font: var(--tb-title-weight) var(--tb-title-size)/var(--tb-title-line) var(--tb-font-display);
+  letter-spacing: var(--tb-title-track); color: var(--tb-text-emphasis);
+}
+.tb-page-header__end{ flex: none; width: 1px }
+.gsearch > #gIcon{ display: flex; flex: none }
+.gsearch > #hits:empty{ display: none }
+.gsearch > input:not(:placeholder-shown) ~ .tb-kbd{ display: none }
+.toolbar.tb-toolbar{ flex: none; gap: 8px 10px; padding: 10px 20px; background: transparent; border-bottom: 1px solid var(--tb-border-subtle) }
+.tb-main > .tab{ min-width: 0 }
+
+/* Narrow pages and small visuals in Power BI give up room in steps: the generated date first (it is in About
+   too), then the tool's name and the sidebar's words (the icons stay, with their names on hover), then the
+   view's title, then the wordmark for the mark. The toolbar wraps (styles.css). */
+@media (max-width: 1100px){ .tb-appbar__meta{ display: none } }
+@media (max-width: 860px){
+  .tb-shell, .tb-shell:not(.tb-shell--bare){ grid-template-columns: 60px minmax(0, 1fr); grid-template-rows: var(--tb-appbar-height) minmax(0, 1fr) }
+  .tb-shell > .tb-main{ margin-left: 0 }
+  .tb-sidebar{ padding: 4px 8px 14px }
+  .tb-sidebar .tb-nav__item{ justify-content: center; gap: 0; padding: 0; font-size: 0 }
+  .tb-sidebar .nav-count{ display: none }
+  .tb-appbar__product{ display: none }
+  #appearLabel{ display: none }
+  .tb-page-header{ padding: 12px 14px; gap: 12px }
+  .toolbar.tb-toolbar{ padding: 8px 14px }
+}
+@media (max-width: 640px){
+  .tb-shell, .tb-shell:not(.tb-shell--bare){ grid-template-columns: 48px minmax(0, 1fr) }
+  .tb-sidebar{ padding: 4px 4px 10px }
+  .tb-appbar{ gap: 8px; padding: 0 8px 0 14px }
+  .tb-page-header > h2{ display: none }
+  .tb-page-header > .tb-search{ margin: 0 }
+  .gsearch > .tb-kbd{ display: none }
+}
+@media (max-width: 560px){
+  .tb-appbar__brand .logo{ display: none }
+  .tb-appbar__brand .logo-mark{ display: block }
+}
+@media print{
+  .tb-shell{ display: block; height: auto }
+  .tb-sidebar, .tb-appbar__end, .tb-page-header > .tb-search{ display: none }
+  .tb-main{ margin: 0; border: 0 }
+}

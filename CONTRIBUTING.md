@@ -42,7 +42,9 @@ src/trailsbi/
   utils.py          warnings, file reading and small value helpers
   web/
     page.html       page skeleton
-    styles.css      page styles
+    ds/             the TrailsBI 2.0 design system, as design-system/build.py makes it (do not edit here)
+    styles.css      page styles of the views (1.9.x, moving to the design system one view at a time)
+    shell.css       the 2.0 shell: app bar, sidebar, Appearance
     js/*.js         page script, concatenated in name order into one <script>
 ```
 
@@ -58,8 +60,10 @@ npm install --no-save eslint@9 eslint-plugin-powerbi-visuals
 npx eslint src/trailsbi/web/js
 ```
 
-Colours are CSS variables at the top of `styles.css`, set once for the light theme and once for
-the dark one. Use the variables in new styles, not colour values.
+Colours are the design system's `--tb-*` tokens (`design-system/src/tokens.json`), set once for the light
+theme and once for the dark one; `ds/tool-bridge.css` points the older names at the top of `styles.css` at
+them. Use the variables in new styles, not colour values. After changing the design system, run
+`python design-system/build.py --tool .`, which also copies the built files into `src/trailsbi/web/ds/`.
 
 `src/trailsbi/data/m_functions.json` is generated: `python tools/build_m_functions.py
 path/to/standard-enUs.json`, from Microsoft's Power Query language service (see NOTICE).

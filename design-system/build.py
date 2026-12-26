@@ -874,6 +874,14 @@ def main():
         (HERE / "preview.html").write_text(page, encoding="utf-8")
         print(f"assets/icons.svg     {len(names)} icons + logo")
         print(f"preview.html       {len(page.encode()):,} bytes")
+        # The tool's page inlines these from its package (render.styles()); a test checks they match.
+        ds = Path(a.tool) / "src" / "trailsbi" / "web" / "ds"
+        if ds.parent.is_dir():
+            ds.mkdir(exist_ok=True)
+            for name in ("trailsbi.css", "trailsbi-fonts-inline.css", "tool-bridge.css"):
+                (ds / name).write_bytes((DIST / name).read_bytes())
+            (ds / "OFL.txt").write_bytes((SRC / "fonts" / "OFL.txt").read_bytes())
+            print(f"copied into {ds}")
 
 
 if __name__ == "__main__":

@@ -129,6 +129,7 @@ $("zFit").addEventListener("click", function () { if (graphOn()) { GV.autoFit = 
 
 /* toolbar menus (View options): one open at a time, close on outside click or Esc */
 function closeMenus(except) {
+  if (except !== "appearPop" && !$("appearPop").hidden) openAppearance(false);
   [["viewPop", "viewBtn"], ["mdViewPop", "mdViewBtn"], ["rpViewPop", "rpViewBtn"], ["hvViewPop", "hvViewBtn"], ["scopePop", "scopeBtn"]].forEach(function (m) {
     if (m[0] === except || $(m[0]).hidden) return;
     $(m[0]).hidden = true;

@@ -58,24 +58,8 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 input[type=checkbox],input[type=radio]{accent-color:var(--brand)}
-header{box-shadow:inset 0 3px 0 var(--brand);display:flex;align-items:center;gap:20px;padding:10px 20px;background:var(--paper);border-bottom:1px solid var(--rule)}
-.brand{flex:1 1 280px;min-width:0;display:flex;align-items:center;gap:10px}
-.brand .logo-link{display:flex;flex:none;border-radius:4px}
-.brand .logo{height:24px;width:auto;display:block}
-.brand .logo-mark{display:none;height:24px;width:auto}
-/* The header all three pages share, as on trailsbi.com (the user, 7 Dec 2026): the logo, a divider, the
-   name with its capitals as tall as the logo's TrailsBI (58% of 24px; Segoe UI's capitals are 0.7em) on its
-   baseline, the title next to it, and when the page was made on the right (the version is in About: the
-   user, 8 Dec 2026). */
-.brand .bar{flex:none;width:1px;height:24px;background:var(--rule)}
-.brand .component{flex:none;position:relative;top:-1px;font-size:20px;font-weight:700;line-height:1;color:var(--ink);letter-spacing:-.01em}
 #boot .boot-logo{display:block;height:48px;width:auto;margin:0 auto}
 #boot p.boot-tag{margin:12px 0 30px;font-size:14px;color:var(--muted)}
-.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hright{flex:1 1 220px;justify-content:flex-end;display:flex;align-items:center;gap:10px;min-width:max-content}
-#meta{margin:0;display:flex;flex-direction:column;align-items:flex-end;color:var(--muted);font-size:11px;line-height:1.2;white-space:nowrap}
-.hbtn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid var(--rule);border-radius:50%;background:var(--card);color:var(--muted);padding:0}
-.hbtn:hover{color:var(--ink);border-color:var(--faint)}
 #about{width:min(520px,92vw);background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:0;box-shadow:0 18px 48px rgba(var(--shadow),.22);color:var(--ink)}
 #about::backdrop{background:rgba(var(--shadow),.35)}
 #about .ab-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px}
@@ -87,31 +71,6 @@ header{box-shadow:inset 0 3px 0 var(--brand);display:flex;align-items:center;gap
 #about dt{color:var(--muted)} #about dd{margin:0;line-height:1.45}
 #about .ab-foot{padding:12px 20px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
 #about a{color:var(--brand-ink)}
-.gsearch{position:relative;display:flex;align-items:center;flex:0 3 560px;min-width:180px}
-.gsearch > #gIcon{position:absolute;left:11px;top:50%;transform:translateY(-50%);display:flex;color:var(--muted);pointer-events:none}
-.gsearch input{width:100%;padding:7px 84px 7px 36px;border:1px solid var(--rule);border-radius:6px;background:var(--card)}
-.gsearch input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px rgba(31,167,154,.18)}
-.gsearch input::-webkit-search-cancel-button{-webkit-appearance:none}
-.gsearch #hits{position:absolute;right:10px;font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap}
-.gsearch kbd{position:absolute;right:10px;font:11px var(--font);color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:0 5px;background:var(--paper);pointer-events:none}
-.gsearch input:focus ~ kbd,.gsearch input:not(:placeholder-shown) ~ kbd{display:none}
-.brand h1{min-width:0;font-size:16px;font-weight:600;line-height:1.3;margin:0 0 0 12px;letter-spacing:-.01em}
-.shell{flex:1;display:flex;min-height:0}
-.views{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
-.rail{width:68px;flex:none;display:flex;flex-direction:column;gap:4px;padding:10px 2px;background:var(--paper);border-right:1px solid var(--rule);overflow-y:auto}
-.rail button{position:relative;border:0;background:none;border-radius:6px;padding:9px 0 8px;letter-spacing:-.15px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--muted);font-size:10.5px;line-height:1.2;text-align:center}
-.rail button:hover{background:var(--hover);color:var(--ink)}
-.rail button.on{background:var(--hover-strong);color:var(--ink);font-weight:600;letter-spacing:-.35px}
-.rail button.on::before{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:3px;border-radius:2px;background:var(--brand)}
-.rail .rail-ic{position:relative;display:flex}
-.rail .rail-ic .ic{color:currentColor}
-.rail .pill:empty{display:none}
-/* Summary, the light/dark switch and About, at the bottom of the rail (the user, 8 and 26 Dec 2026). */
-.rail .rail-end{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 4px}
-.rail .rail-end .hbtn{width:32px;height:32px;padding:0;border:1px solid var(--rule);border-radius:50%;background:var(--card);color:var(--muted);font-size:0;gap:0}
-.rail .rail-end .hbtn:hover{color:var(--ink);border-color:var(--faint);background:var(--card)}
-.rail .rail-end .hbtn.on{color:var(--brand-ink);border-color:var(--brand);background:var(--brand-soft)}
-.rail .rail-end .hbtn.on::before{content:none}
 .tab{display:none;flex:1;min-height:0}
 .tab.on{display:flex;flex-direction:column}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 20px;background:var(--paper);border-bottom:1px solid var(--rule)}
@@ -637,35 +596,14 @@ pre .fn:hover{color:#c8ecff;text-decoration-color:currentColor}
 #fnhelp p{margin:0 0 6px}
 #fnhelp a{color:var(--brand-ink);font-size:12px}
 
-/* Narrow pages and small visuals in Power BI: the header and the rail give up
-   room in steps - the generated date first (it is in About too), then the
-   component's name (it is in the tab and About too), then the title, then the
-   wordmark - and the toolbar wraps onto a second line. */
-#meta{overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1240px){#meta{display:none}}
+/* Narrow pages and small visuals in Power BI: the toolbar wraps onto a second line. The app bar and
+   the sidebar give up room in shell.css. */
 @media (max-width:860px){
-  header{gap:12px;padding:8px 14px}
-  .brand{flex-basis:220px}
-  .brand .component{display:none}
   .toolbar{flex-wrap:wrap;padding:8px 14px}
   .toolbar .vlabel{display:none}
 }
 @media (max-width:640px){
-  .brand{flex:none}
-  .brand .bar,.brand h1{display:none}
   .doc{padding:12px}
-  .gsearch{flex:1 1 auto;min-width:120px}
-  .hright{flex:0 0 auto;gap:6px;min-width:0}
-  .rail{width:48px}
-  .rail button{font-size:0;gap:0;padding:9px 0}
-  .rail button.on::before{left:8px;right:8px}
-  .gsearch kbd{display:none}
-  .gsearch input{padding-right:70px}
-}
-@media (max-width:560px){
-  .brand .logo{display:none}
-  .brand .logo-mark{display:block}
-  header{gap:8px;padding:8px 10px}
 }
 
 /* Graph view: the lineage as one network, drawn on a canvas. */

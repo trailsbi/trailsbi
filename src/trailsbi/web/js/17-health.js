@@ -248,6 +248,7 @@ function ruleItemsInView(r) {
   });
 }
 function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
+  syncRuleNav(docId, rules, withScore);
   rules = rules.filter(function (r) { return r.checked; }).map(function (r) {
     var kept = ruleItemsInView(r);
     return kept.length === r.items.length ? r : Object.assign({}, r, {items: kept});
@@ -321,6 +322,24 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
   fill($(docId), out);
   syncRailFilter();
   syncFilterBar();
+}
+/* The sidebar's count: Health's errors, or AI readiness's score, for what the scope keeps. A filter to one
+   item or a search changes what the view lists, not these. */
+function syncRuleNav(docId, rules, withScore) {
+  var errors = 0, scored = 0, scoredPassed = 0;
+  rules.forEach(function (r) {
+    if (!r.checked) return;
+    var n = r.items.filter(function (it) { return scopeKeepsItem(it); }).length;
+    if (r.severity === 3) errors += n;
+    if (r.scored === false) return;
+    scored++;
+    if (!n) scoredPassed++;
+  });
+  if (docId === "aiDoc") syncNavCount("navAi", withScore && scored ? Math.round(100 * scoredPassed / scored) + "%" : "");
+  else syncNavCount("navHealth", errors ? String(errors) : "");
+  var b = document.querySelector('.rail button[data-tab="' + (docId === "aiDoc" ? "ai" : "health") + '"]');
+  if (b) b.title = docId === "aiDoc" ? (withScore && scored ? "AI readiness: " + Math.round(100 * scoredPassed / scored) + "% structural readiness" : "AI readiness")
+                                     : (errors ? "Health: " + plural(errors, "error", "errors") : "Health");
 }
 function buildHealth() {
   buildRuleView("healthDoc", D.health || [], HCATS, state.hSev, false);

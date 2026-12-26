@@ -32,7 +32,7 @@ def compare(tmp_path):
 class Reader(HTMLParser):
     """The page's text by section, its tags and its attributes."""
 
-    VOID = {"meta", "link", "br", "path", "circle"}
+    VOID = {"meta", "link", "br", "path", "circle", "input"}
 
     def __init__(self, text):
         super().__init__(convert_charrefs=True)
@@ -347,7 +347,7 @@ def test_scan_s_page_ends_with_the_link_and_has_no_other(home, shop):  # noqa: F
     ) in text
     links = set(re.findall(r'href="(https://[^"]*)"', text))
     assert links == {PARTNERS, *ABOUT_LINKS}, "a link other than the design partner one and About's"
-    assert re.search(r'Become a design partner</a></p>\s*<div id="about" popover', text), (
+    assert re.search(r"Become a design partner</a></p>\s*</div></div></main>", text), (
         "the link is not the page's last line"
     )
 

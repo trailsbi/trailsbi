@@ -5,30 +5,29 @@ script and load nothing."""
 from __future__ import annotations
 
 import datetime as _dt
+from functools import lru_cache
 from html import escape
 
 from .brand import FAVICON, LOGO_SVG, LOGO_VB, VERSION
+from .icons import ICONS
 from .impact_text import one_line
-from .render import theme
+from .render import design_system, theme, web_text
 
-_POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+# font-src data: lets Inter, which is inside the page, load (the design system, 26 Dec 2026).
+_POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'"
 _STYLES = """
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.5 var(--font);color:var(--ink);background:var(--ground);overflow-wrap:break-word}
-main{max-width:1080px;margin:0 auto;padding:28px 24px 48px}
-/* One header on all three pages, as on trailsbi.com (the user, 7 Dec 2026): the logo, a divider and the
-   component's name ("TrailsBI | Scan"), the page's title next to it, and when it was made at the right end,
-   before the About button (the version is in About: the user, 8 Dec 2026). The name's capitals are as tall as the logo's TrailsBI (58% of the logo's 24px;
-   Segoe UI's capitals are 0.7em), on its baseline. */
-header{display:flex;align-items:center;gap:20px;margin-bottom:6px}
-.lockup{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px}
-.logo{flex:none;height:24px;width:auto} .logo [fill="#13203B"]{fill:var(--logo-ink)}
-.bar{flex:none;width:1px;height:24px;background:var(--line)}
-.component{flex:none;position:relative;top:-1px;font-size:20px;font-weight:700;line-height:1;letter-spacing:-.01em;color:var(--ink)}
-.lockup h1{min-width:0;margin:0 0 0 12px;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta{flex:none;margin:0;display:flex;flex-direction:column;align-items:flex-end;color:var(--muted);font-size:11px;line-height:1.2;white-space:nowrap}
-.hbtn{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--muted);cursor:pointer}
-.hbtn:hover{color:var(--ink)}
+body.tb-root{margin:0;font:14px/1.5 var(--tb-font-sans);color:var(--ink);background:var(--tb-surface-ground);overflow-wrap:break-word}
+/* One app bar on all three pages, as the 2.0 tool boards draw it (26 Dec 2026): the logo, the tool's name
+   ("Scan"), the project, and at the right when it was made, Appearance and About. Under it, one panel with the
+   page in it (tb-shell--bare: Scan and Diff have no sidebar). The bar and the panel are the design system's. */
+html,body{height:100%}
+.tb-shell--bare{grid-template-rows:var(--tb-appbar-height) minmax(0,1fr);height:100%}
+.tb-shell--bare > .tb-main{margin-left:8px}
+.tb-appbar__brand .logo{height:20px;width:auto;display:block} .logo [fill="#13203B"]{fill:var(--logo-ink)}
+h1.tb-appbar__project{margin:0 0 0 10px;line-height:1.3}
+.tb-appbar .ic{flex:none;stroke-width:var(--tb-icon-stroke)}
+.tb-content__inner{max-width:1080px;padding:28px 24px 48px}
 /* About, as on the Lineage page: a popover the button opens, so the page needs no script. */
 #about{width:min(520px,92vw);margin:auto;padding:0;background:var(--card);border:1px solid var(--card-line);border-radius:12px;color:var(--ink)}
 #about::backdrop{background:rgba(0,0,0,.35)}
@@ -55,13 +54,15 @@ summary::-webkit-details-marker{display:none}
 summary::before{content:"";display:inline-block;flex:none;width:5px;height:5px;margin:0 9px 0 2px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(-45deg);transition:transform .15s ease}
 details[open]>summary::before{transform:translateY(-3px) rotate(45deg)}
 .note{color:var(--muted);margin-top:28px} a{color:var(--brand-ink)}
-/* On a phone a row of a table is a block, with its cells under each other. */
-@media screen and (max-width:640px){main{padding:20px 14px 32px} header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 12px}
-.lockup{grid-column:1;grid-row:1;flex-wrap:wrap;row-gap:8px} .lockup h1{flex-basis:100%;margin:0;white-space:normal}
-.hbtn{grid-column:2;grid-row:1;margin-top:-2px} .meta{grid-column:1/-1;grid-row:2;align-items:flex-start} thead{display:none}
+/* On a phone the date goes first, then Appearance's words; a row of a table is a block, with its cells under
+   each other. */
+@media screen and (max-width:900px){.tb-appbar__meta{display:none}}
+@media screen and (max-width:640px){.tb-content__inner{padding:20px 14px 32px} .tb-appbar{gap:8px;padding:0 8px 0 14px}
+.appear-btn .appear-label{display:none} thead{display:none}
 table,tbody,tr,td{display:block} tr{padding:8px 0} td{padding:1px 14px} tr+tr td,thead+tbody td{border:0}
 tr+tr{border-top:1px solid var(--line)} td:first-child{color:var(--muted)} td:only-child{color:inherit}}
-@media print{body{background:#fff} tr{break-inside:avoid-page} .hbtn{display:none}}
+@media print{body{background:#fff} tr{break-inside:avoid-page} .tb-appbar__end{display:none}
+.tb-shell--bare{display:block;height:auto} .tb-main,.tb-content{overflow:visible;border:0;margin:0}}
 """
 
 
@@ -70,11 +71,103 @@ def e(text) -> str:
     return escape(one_line(text))
 
 
-_INFO = (
-    '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" '
-    'stroke="currentColor" stroke-width="1.4"/><rect x="7.25" y="7" width="1.5" height="4.6" rx=".7" fill="currentColor"/>'
-    '<circle cx="8" cy="4.9" r=".95" fill="currentColor"/></svg>'
-)
+def _icon(name: str, size: int) -> str:
+    """One of the tool's icons, drawn as the Lineage page draws it."""
+    return (
+        f'<svg class="ic" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        f'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>'
+    )
+
+
+def _block(css: str, selector: str) -> str:
+    """The declarations of the rule for `selector` in `css` (the first one)."""
+    at = css.index(selector + "{") + len(selector) + 1
+    return css[at : css.index("}", at)]
+
+
+@lru_cache(maxsize=1)
+def _appearance_css() -> str:
+    """Appearance without a script: Light, Dark, Colour and Mono are radio buttons, and :has() puts the
+    chosen theme's tokens on the page. The tokens are the design system's own (and the 1.9.x ones that the
+    page's older styles still use), read from the files, so nothing is written twice. Nothing is
+    remembered: the page has no script, so it opens with the system's setting and Colour each time."""
+    tokens, old = web_text("ds/trailsbi.css"), theme()
+    light = _block(tokens, ':root, [data-theme="light"]')
+    dark = _block(tokens, '[data-theme="dark"]')
+    mono = _block(tokens, '[data-icons="mono"], [data-icons="mono"] [data-theme]')
+    old_light, old_dark = _block(old, ":root"), _block(old, ':root[data-theme="dark"]')
+    on, off = "{display:inline}", "{display:none}"
+    pressed = (
+        "{background:var(--tb-surface);color:var(--tb-text-emphasis);"
+        "box-shadow:var(--tb-shadow-segment),0 0 0 1px var(--tb-border)}"
+    )
+    plain = "{background:transparent;color:var(--tb-text-subtle);box-shadow:none}"
+    dark_wanted = ":root:has(#tbThemeDark:checked)"
+    system_dark = ":root:not(:has(#tbThemeLight:checked))"
+    return (
+        f":root:has(#tbThemeLight:checked){{{old_light}{light}}}\n"
+        f"{dark_wanted}{{{old_dark}{dark}}}\n"
+        f":root:has(#tbIconsMono:checked){{{mono}}}\n"
+        ".appear-btn .ic{flex:none}\n"
+        "#appear{position:fixed;inset:auto 52px auto auto;top:48px;margin:0;width:232px}\n"
+        "#appear .appear-x{width:26px;height:26px;margin:-4px -6px -4px 0}\n"
+        "#appear fieldset{margin:12px 0 0;padding:0;border:0;min-width:0}\n"
+        "#appear legend{padding:0}\n"
+        "#appear .tb-segment{margin-top:6px}\n"
+        "#appear .tb-segment>label{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;"
+        "height:var(--tb-control-height-s);padding:0 12px;border-radius:var(--tb-radius-md);cursor:pointer;"
+        "color:var(--tb-text-subtle);font-size:var(--tb-ui-s-size);font-weight:500;white-space:nowrap}\n"
+        "#appear .tb-segment>label:hover{color:var(--tb-text-emphasis)}\n"
+        "#appear .tb-segment input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}\n"
+        "#appear .tb-segment>label:has(input:focus-visible){outline:2px solid var(--tb-text-emphasis);outline-offset:1px}\n"
+        f"#appear .tb-segment>label:has(input:checked),#appear .ap-light,#appear .ap-colour{pressed}\n"
+        f"#appear .ap-light:not(:has(input:checked)):has(~ label input:checked){plain}\n"
+        f"#appear .ap-colour:not(:has(input:checked)):has(~ label input:checked){plain}\n"
+        ".appear-sw{flex:none;width:10px;height:10px;border-radius:3px;background:var(--tb-text-subtle)}\n"
+        ".appear-sw--colour{background:linear-gradient(135deg,#C2427F 0 50%,#2F74C8 50%)}\n"
+        "#appear .appear-note{margin:10px 0 0;font-size:var(--tb-caption-size);line-height:1.4}\n"
+        f".ap-l-dark,.ap-l-mono{off}\n"
+        f"{dark_wanted} .ap-l-light{off} {dark_wanted} .ap-l-dark{on}\n"
+        f":root:has(#tbIconsMono:checked) .ap-l-colour{off} :root:has(#tbIconsMono:checked) .ap-l-mono{on}\n"
+        "@media (prefers-color-scheme: dark){"
+        f"{system_dark} .ap-l-light{off} {system_dark} .ap-l-dark{on}"
+        f"#appear fieldset:not(:has(:checked)) .ap-light{plain}"
+        f"#appear fieldset:not(:has(:checked)) .ap-dark{pressed}}}\n"
+    )
+
+
+def _appearance() -> str:
+    """The Appearance button and its popover, as on the Lineage page."""
+    return (
+        '<button class="tb-btn tb-btn--quiet appear-btn" type="button" popovertarget="appear" title="Appearance">'
+        f'{_icon("ui_appearance", 16)}<span class="appear-label"><span class="ap-l-light">Light</span>'
+        '<span class="ap-l-dark">Dark</span> · <span class="ap-l-colour">Colour</span><span class="ap-l-mono">Mono</span>'
+        "</span></button>"
+    )
+
+
+def _appearance_pop() -> str:
+    return (
+        '<div id="appear" class="tb-popover" popover aria-label="Appearance">'
+        '<div class="tb-popover__head"><span>Appearance</span><button class="tb-btn tb-btn--icon appear-x" type="button" '
+        f'popovertarget="appear" popovertargetaction="hide" aria-label="Close">{_icon("ui_close", 14)}</button></div>'
+        '<fieldset><legend class="tb-label--s">Theme</legend><div class="tb-segment tb-segment--fill">'
+        f'<label class="ap-light"><input type="radio" name="tb-theme" id="tbThemeLight">{_icon("ui_sun", 14)}Light</label>'
+        f'<label class="ap-dark"><input type="radio" name="tb-theme" id="tbThemeDark">{_icon("ui_moon", 14)}Dark</label>'
+        "</div></fieldset>"
+        '<fieldset><legend class="tb-label--s">Icons</legend><div class="tb-segment tb-segment--fill">'
+        '<label class="ap-colour"><input type="radio" name="tb-icons" id="tbIconsColour" checked>'
+        '<span class="appear-sw appear-sw--colour" aria-hidden="true"></span>Colour</label>'
+        '<label class="ap-mono"><input type="radio" name="tb-icons" id="tbIconsMono">'
+        '<span class="appear-sw" aria-hidden="true"></span>Mono</label>'
+        "</div></fieldset>"
+        '<p class="tb-hint appear-note">Mono turns entity icons grey and removes the colour stripe on cards.</p></div>'
+    )
+
+
+def when_made(now: _dt.datetime) -> str:
+    """When a page was made, as the app bar and About say it: "26 Dec 2026, 18:15"."""
+    return f"{now.day} {now:%b %Y, %H:%M}"
 
 
 def _about(component: str, when: str) -> str:
@@ -96,23 +189,25 @@ def _about(component: str, when: str) -> str:
 
 
 def page(title: str, sub: str, body: str, styles: str = "", *, component: str) -> str:
-    """A Diff or Scan page. It opens with the header all three pages share: the logo, a divider, the
-    component's own name ("Diff") and the title, then when it was made and the About button; the sub-line
-    follows. About says which component and version (such as "TrailsBI Diff 1.8.0") made it."""
-    when = f"{_dt.datetime.now():%Y-%m-%d %H:%M}"  # as Lineage writes it
+    """A Diff or Scan page. It opens with the app bar all three pages share: the logo, the component's own
+    name ("Diff") and the title, then when it was made, Appearance and About; the panel under it holds the
+    sub-line and the page. About says which component and version (such as "TrailsBI Diff 1.8.0") made it."""
+    when = when_made(_dt.datetime.now())
     short = component.rsplit(maxsplit=1)[-1]
+    css = theme() + design_system() + web_text("ds/tool-bridge.css") + _STYLES + _appearance_css() + styles
     return (
         f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         f'<meta http-equiv="Content-Security-Policy" content="{_POLICY}">\n'
         f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{e(title)} – {component}</title>\n"
-        f'<link rel="icon" href="{FAVICON}">\n<style>{theme()}{_STYLES}{styles}</style>\n'
-        "</head>\n<body><main>\n"
-        f'<header><div class="lockup"><svg class="logo" viewBox="{LOGO_VB}" role="img" aria-label="TrailsBI">{LOGO_SVG}</svg>'
-        f'<span class="bar" aria-hidden="true"></span><span class="component">{e(short)}</span><h1>{e(title)}</h1></div>'
-        f'<p class="meta"><span>Generated on {when}</span></p>'
-        f'<button class="hbtn" type="button" popovertarget="about" title="About {component}" aria-label="About {component}">{_INFO}</button>'
+        f'<link rel="icon" href="{FAVICON}">\n<style>{css}</style>\n'
+        '</head>\n<body class="tb-root"><div class="tb-shell tb-shell--bare">\n'
+        f'<header class="tb-appbar"><div class="tb-appbar__brand"><svg class="logo" viewBox="{LOGO_VB}" role="img" aria-label="TrailsBI">{LOGO_SVG}</svg>'
+        f'<span class="tb-appbar__product component">{e(short)}</span></div><h1 class="tb-appbar__project" title="{e(title)}">{e(title)}</h1>'
+        f'<div class="tb-appbar__end"><span class="tb-appbar__meta">Generated {when}</span>{_appearance()}'
+        f'<button class="tb-btn tb-btn--icon" type="button" popovertarget="about" title="About {component}" aria-label="About {component}">{_icon("ui_info", 17)}</button></div>'
         "</header>\n"
+        '<main class="tb-main"><div class="tb-content"><div class="tb-content__inner">\n'
         f'<p class="sub">{e(sub)}</p>\n'
-        f"{body}\n{_about(component, when)}\n</main></body>\n</html>\n"
+        f"{body}\n</div></div></main>\n</div>\n{_about(component, when)}\n{_appearance_pop()}\n</body>\n</html>\n"
     )

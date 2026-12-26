@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__ – TrailsBI Lineage</title>
 <link rel="icon" href="__FAVICON__">
 <style>__STYLES__</style>
 </head>
-<body>
+<body class="tb-root">
 <noscript><style>#boot{display:none}</style></noscript>
 <div id="boot" role="status" aria-live="polite"__BOOT__>
   <div class="boot-card">
@@ -19,16 +19,6 @@
     <p id="bootStep">Loading…</p>
   </div>
 </div>
-<header>
-  <div class="brand"><a class="logo-link" href="https://trailsbi.com" target="_blank" rel="noopener noreferrer" title="TrailsBI Lineage · trailsbi.com"><svg class="logo" viewBox="__LOGOVB__" role="img" aria-label="TrailsBI">__LOGO__</svg><svg class="logo-mark" viewBox="__MARKVB__" aria-hidden="true">__MARK__</svg></a><span class="bar" aria-hidden="true"></span><span class="component">Lineage</span><h1 title="__TITLE__">__TITLE__</h1></div>
-  <div class="gsearch" role="search">
-    <span id="gIcon"></span>
-    <input type="search" id="q" placeholder="Search" aria-label="Search" title="Enter jumps to the next match · Esc clears">
-    <span id="hits" aria-live="polite"></span>
-    <kbd>/</kbd>
-  </div>
-  <div class="hright"><p id="meta" class="meta"><span id="metaGen"></span></p></div>
-</header>
 <dialog id="about" aria-labelledby="aboutTitle">
   <div class="ab-head"><svg class="logo" viewBox="__LOGOVB__" role="img" aria-label="TrailsBI" id="aboutTitle">__LOGO__</svg>
     <button class="ab-x" id="aboutClose" aria-label="Close">&times;</button></div>
@@ -57,22 +47,58 @@
   <div class="ctree" id="cleanTree"></div>
 </dialog>
 
-<div class="shell">
-<nav class="rail" aria-label="Views">
-  <button data-tab="ws" title="Workspace" hidden><span class="rail-ic" data-icon="nav_workspace"></span>Workspace</button>
-  <button data-tab="graph" class="on" aria-current="page" title="Lineage"><span class="rail-ic" data-icon="nav_lineage"></span>Lineage</button>
-  <button data-tab="model" title="Model"><span class="rail-ic" data-icon="nav_model"></span>Model</button>
-  <button data-tab="report" title="Reports"><span class="rail-ic" data-icon="nav_report"></span>Reports</button>
-  <button data-tab="health" title="Health"><span class="rail-ic" data-icon="nav_health"><span class="rail-filter"></span></span>Health</button>
-  <button data-tab="ai" title="AI Readiness"><span class="rail-ic" data-icon="nav_ai"><span class="rail-filter"></span></span>AI Readiness</button>
-  <div class="rail-end">
-    <button data-tab="sum" class="hbtn" title="Summary" aria-label="Summary"><span class="rail-ic" data-icon="nav_summary" data-size="16"></span></button>
-    <button id="themeBtn" class="hbtn"></button>
-    <button id="aboutBtn" class="hbtn" title="About TrailsBI Lineage" aria-label="About TrailsBI Lineage" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7.25" y="7" width="1.5" height="4.6" rx=".7" fill="currentColor"/><circle cx="8" cy="4.9" r=".95" fill="currentColor"/></svg></button>
+<div class="tb-shell" id="app">
+<header class="tb-appbar">
+  <div class="tb-appbar__brand"><a class="logo-link" href="https://trailsbi.com" target="_blank" rel="noopener noreferrer" title="TrailsBI Lineage · trailsbi.com"><svg class="logo" viewBox="__LOGOVB__" role="img" aria-label="TrailsBI">__LOGO__</svg><svg class="logo-mark" viewBox="__MARKVB__" aria-hidden="true">__MARK__</svg></a><span class="tb-appbar__product component">Lineage</span></div>
+  <h1 class="tb-appbar__project" title="__TITLE__">__TITLE__</h1>
+  <div class="tb-appbar__end">
+    <span class="tb-appbar__meta" id="metaGen"></span>
+    <div class="appear">
+      <button class="tb-btn tb-btn--quiet" id="themeBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="appearPop" title="Appearance"><span class="appear-ic" data-icon="ui_appearance" data-size="16"></span><span id="appearLabel">Appearance</span></button>
+      <div class="tb-popover appear-pop" id="appearPop" role="dialog" aria-labelledby="appearTitle" hidden>
+        <div class="tb-popover__head"><span id="appearTitle">Appearance</span><button class="tb-btn tb-btn--icon appear-x" id="appearClose" aria-label="Close"><span class="appear-ic" data-icon="ui_close" data-size="14"></span></button></div>
+        <div class="appear-group"><div class="tb-label--s" id="appearTheme">Theme</div>
+          <div class="tb-segment tb-segment--fill" role="group" aria-labelledby="appearTheme">
+            <button id="thLight" aria-pressed="false"><span class="appear-ic" data-icon="ui_sun" data-size="14"></span>Light</button>
+            <button id="thDark" aria-pressed="false"><span class="appear-ic" data-icon="ui_moon" data-size="14"></span>Dark</button>
+          </div></div>
+        <div class="appear-group"><div class="tb-label--s" id="appearIcons">Icons</div>
+          <div class="tb-segment tb-segment--fill" role="group" aria-labelledby="appearIcons">
+            <button id="icColour" aria-pressed="true"><span class="appear-sw appear-sw--colour" aria-hidden="true"></span>Colour</button>
+            <button id="icMono" aria-pressed="false"><span class="appear-sw" aria-hidden="true"></span>Mono</button>
+          </div></div>
+        <p class="tb-hint appear-note">Mono turns entity icons grey and removes the colour stripe on cards.</p>
+      </div>
+    </div>
+    <button class="tb-btn tb-btn--icon" id="aboutBtn" title="About TrailsBI Lineage" aria-label="About TrailsBI Lineage" aria-haspopup="dialog"><span class="appear-ic" data-icon="ui_info" data-size="17"></span></button>
   </div>
-</nav>
-<div class="views">
-  <div class="toolbar" id="toolbar">
+</header>
+<aside class="tb-sidebar rail">
+  <nav class="tb-nav" aria-label="Views">
+    <button class="tb-nav__item" data-tab="ws" title="Workspace" hidden><span class="rail-ic" data-icon="nav_workspace"></span>Workspace</button>
+    <button class="tb-nav__item on" data-tab="graph" title="Lineage" aria-current="page"><span class="rail-ic" data-icon="nav_lineage"></span>Lineage</button>
+    <button class="tb-nav__item" data-tab="model" title="Model"><span class="rail-ic" data-icon="nav_model"></span>Model</button>
+    <button class="tb-nav__item" data-tab="report" title="Reports"><span class="rail-ic" data-icon="nav_report"></span>Reports</button>
+    <button class="tb-nav__item" data-tab="health" title="Health"><span class="rail-ic" data-icon="nav_health"><span class="rail-filter"></span></span>Health<span class="tb-badge tb-badge--danger nav-count" id="navHealth" hidden></span></button>
+    <button class="tb-nav__item" data-tab="ai" title="AI readiness"><span class="rail-ic" data-icon="nav_ai"><span class="rail-filter"></span></span>AI readiness<span class="tb-nav__aside nav-count" id="navAi" hidden></span></button>
+  </nav>
+  <div class="tb-sidebar__spacer"></div>
+  <nav class="tb-nav" aria-label="More">
+    <button class="tb-nav__item tb-nav__item--s" data-tab="sum" title="Summary"><span class="rail-ic" data-icon="nav_summary" data-size="16"></span>Summary</button>
+  </nav>
+</aside>
+<main class="tb-main views">
+  <div class="tb-page-header">
+    <h2 id="viewTitle">Lineage</h2>
+    <div class="tb-search gsearch" role="search">
+      <span id="gIcon"></span>
+      <input type="search" id="q" placeholder="Search" aria-label="Search" title="Enter jumps to the next match · Esc clears">
+      <span id="hits" class="tb-search__status" aria-live="polite"></span>
+      <kbd class="tb-kbd">/</kbd>
+    </div>
+    <span class="tb-page-header__end" aria-hidden="true"></span>
+  </div>
+  <div class="toolbar tb-toolbar" id="toolbar">
     <div class="menu scope" id="scopeBox" hidden>
       <button class="tbtn" id="scopeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="scopePop"></button>
       <div class="pop scope-pop" id="scopePop" role="dialog" aria-label="Choose semantic models and reports" hidden></div>
@@ -247,7 +273,7 @@
 <section class="tab" id="tab-health"><div class="doc"><div id="healthDoc"></div></div></section>
 <section class="tab" id="tab-ai"><div class="doc"><div id="aiDoc"></div></div></section>
 <section class="tab" id="tab-sum"><div class="doc"><div id="sumDoc"></div></div></section>
-</div>
+</main>
 </div>
 
 <script id="icons" type="application/json">__ICONS__</script>

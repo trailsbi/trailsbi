@@ -903,8 +903,4 @@ if (window.ResizeObserver) {
     if (state.lnMode === "graph" && !GV.wrap.hidden && graphResize()) graphRun();
   }).observe(GV.wrap);
 }
-$("themeBtn").addEventListener("click", function () { if (state.lnMode === "graph") graphRun(); });
-if (window.matchMedia) {
-  var gmq = window.matchMedia("(prefers-color-scheme: dark)");
-  if (gmq.addEventListener) gmq.addEventListener("change", function () { if (state.lnMode === "graph") graphRun(); });
-}
+appearanceHooks.push(function () { if (state.lnMode === "graph") graphRun(); });   // theme, icons or the system's setting

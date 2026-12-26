@@ -54,6 +54,11 @@ Added beyond the design system file: calculation group, semantic model and repor
 
 ## Using it in the tool (steps 2 to 4)
 
+Step 2 (the shell) is done: `render.styles()` inlines `assets/trailsbi-fonts-inline.css`, `trailsbi.css`, the
+1.9.x `styles.css`, `tool-bridge.css` and the tool's own `web/shell.css`, from copies in
+`src/trailsbi/web/ds/` that `build.py --tool` writes (a test checks they match). Both pages' policies allow
+`font-src data:`. Lineage, Scan and Diff share the app bar; Lineage has the sidebar.
+
 1. Inline `assets/trailsbi.css` in the page next to `styles.css`, the way `render.py` inlines `styles.css` today. Add `tool-bridge.css` after it while old views remain.
 2. Put `tb-root` on `<body>`. Rebuild the shell (app bar, sidebar, content panel), then each view, with the `tb-` parts.
 3. The Lineage details pane keeps its 1.9.x markup, so the 1.9.6 work (Docked / Popup) can land as 2.0.1 without a clash. Restyle it through the bridge and CSS on its existing classes only.

@@ -260,7 +260,7 @@ def test_output_name_names_the_page(fixtures, tmp_path, capsys):
     html = page.read_text(encoding="utf-8")
     assert "<title>Sales &amp; Returns – TrailsBI Lineage</title>" in html
     assert re.search(r'<div id="boot".*?<h2>Sales &amp; Returns</h2>', html, re.S)
-    assert '<h1 title="Sales &amp; Returns">Sales &amp; Returns</h1>' in html
+    assert '<h1 class="tb-appbar__project" title="Sales &amp; Returns">Sales &amp; Returns</h1>' in html
     blob = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1)
     assert json.loads(blob)["meta"]["name"] == "Sales & Returns"
 
