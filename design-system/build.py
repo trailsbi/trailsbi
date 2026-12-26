@@ -11,6 +11,8 @@ reads src/tokens.json and src/components.css, and writes:
     assets/trailsbi-tokens.css   the tokens alone, as --tb-* custom properties
     assets/trailsbi.css          tokens + base parts: the one file the tool and the website use
     assets/tool-bridge.css       optional: maps the 1.9.x tool's colour names to the 2.0 tokens
+    assets/trailsbi-fonts.css         Inter for the website, linking assets/fonts/
+    assets/trailsbi-fonts-inline.css  Inter inside the CSS, for the tool's offline report
     assets/icons.svg             the tool's own icons and logo as an SVG sprite (#tb-i-<name>, #tb-logo)
     preview.html               every token and base part, light and dark side by side
 
@@ -21,9 +23,11 @@ tool's icons. Without --tool, the sprite and the preview are skipped.
 
 import argparse
 import ast
+import base64
 import html
 import json
 import re
+import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -138,6 +142,48 @@ def sprite(tool):
         + body
         + "\n</svg>\n"
     ), sorted(icons)
+
+
+# ---------------------------------------------------------------- fonts
+
+INTER_FILE = "inter-latin-wght-normal.woff2"
+INTER_RANGE = (
+    "U+0, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, "
+    "U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, "
+    "U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF"
+)
+
+
+def font_face(src):
+    return (
+        "@font-face{\n"
+        '  font-family: "Inter";\n'
+        "  font-style: normal;\n"
+        "  font-weight: 100 900;\n"
+        "  font-display: swap;\n"
+        f'  src: {src} format("woff2");\n'
+        f"  unicode-range: {INTER_RANGE};\n"
+        "}\n"
+    )
+
+
+def fonts():
+    """Inter, latin, variable weight. The linked file is for the website; the inline one goes
+    inside the tool's report, which is one offline file and loads nothing."""
+    src = SRC / "fonts" / INTER_FILE
+    head = (
+        "/* Inter (latin, weights 100 to 900), SIL Open Font License 1.1: see fonts/OFL.txt.\n"
+        "   Made by build.py. Characters outside latin fall back to the system font. */\n"
+    )
+    (DIST / "fonts").mkdir(exist_ok=True)
+    shutil.copyfile(src, DIST / "fonts" / INTER_FILE)
+    shutil.copyfile(SRC / "fonts" / "OFL.txt", DIST / "fonts" / "OFL.txt")
+    linked = head + font_face(f'url("fonts/{INTER_FILE}")')
+    data = base64.b64encode(src.read_bytes()).decode("ascii")
+    inline = head + font_face(f'url("data:font/woff2;base64,{data}")')
+    (DIST / "trailsbi-fonts.css").write_text(linked, encoding="utf-8")
+    (DIST / "trailsbi-fonts-inline.css").write_text(inline, encoding="utf-8")
+    return inline
 
 
 # ---------------------------------------------------------------- preview
@@ -746,7 +792,7 @@ PREVIEW_JS = r"""
 """
 
 
-def preview(t, css, svg, icon_names):
+def preview(t, css, svg, icon_names, font_css=""):
     body = demo(t, icon_names)
     sections = [
         ("colour", "Colour"),
@@ -775,8 +821,9 @@ def preview(t, css, svg, icon_names):
 <meta name="claude:search" content="The TrailsBI 2.0 design system in code: every colour, type style, spacing step, radius, shadow and icon, and the base parts of the tool and website (buttons, switches, badges, search, menus, cards, rows, details pane, tiles, tables and the app shell), shown in the light and dark themes side by side, with a Colour and Mono icon switch. A component library and style guide page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+{font_css}
 {css}
 {PREVIEW_CSS}
 </style>
@@ -818,10 +865,12 @@ def main():
         (SRC / "tool-bridge.css").read_text(encoding="utf-8"), encoding="utf-8"
     )
     print(f"assets/trailsbi.css  {len(full.encode()):,} bytes")
+    inline = fonts()
+    print(f"assets/trailsbi-fonts-inline.css  {len(inline.encode()):,} bytes")
     if a.tool:
         svg, names = sprite(a.tool)
         (DIST / "icons.svg").write_text(svg, encoding="utf-8")
-        page = preview(t, full, svg, names)
+        page = preview(t, full, svg, names, inline)
         (HERE / "preview.html").write_text(page, encoding="utf-8")
         print(f"assets/icons.svg     {len(names)} icons + logo")
         print(f"preview.html       {len(page.encode()):,} bytes")

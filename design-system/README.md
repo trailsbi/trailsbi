@@ -8,10 +8,13 @@ One style file for the 2.0 tool and trailsbi.com. Step 1 of the move to TrailsBI
 | --- | --- |
 | `src/tokens.json` | Every value: colours (light and dark), fonts, type styles, spacing, radius, shadows, motion, sizes. The one place to change a value. |
 | `src/components.css` | The base parts, written only in tokens. |
+| `src/fonts/` | Inter, latin, variable weight 100 to 900 (from the @fontsource-variable/inter 6.0.0 package), and its SIL Open Font License. |
 | `src/tool-bridge.css` | Optional, for the move only: points the 1.9.x tool's own colour names at the 2.0 tokens. |
 | `build.py` | Makes `assets/` and `preview.html` from `src/`. |
 | `assets/trailsbi.css` | Tokens and base parts in one file: the file the tool and the site use. |
 | `assets/trailsbi-tokens.css` | The tokens alone. |
+| `assets/trailsbi-fonts-inline.css` | Inter inside the CSS (about 63 KB), for the tool's offline report. |
+| `assets/trailsbi-fonts.css`, `assets/fonts/` | Inter as a file, for the website. `fonts/OFL.txt` is its licence. |
 | `assets/icons.svg` | The tool's own icons and logo as an SVG sprite (`#tb-i-<name>`, `#tb-logo`, `#tb-mark`). |
 | `preview.html` | Every token and base part, light and dark side by side, with a Colour / Mono switch. |
 
@@ -55,15 +58,15 @@ Added beyond the design system file: calculation group, semantic model and repor
 2. Put `tb-root` on `<body>`. Rebuild the shell (app bar, sidebar, content panel), then each view, with the `tb-` parts.
 3. The Lineage details pane keeps its 1.9.x markup, so the 1.9.6 work (Docked / Popup) can land as 2.0.1 without a clash. Restyle it through the bridge and CSS on its existing classes only.
 4. Icons: the tool's `icon()` keeps drawing from `icons.py`. Add `tb-icon` (and `tb-entity` for kind colour) so the stroke comes from the token.
-5. Fonts: the report is one offline file, so it must not load Google Fonts. The font tokens fall back to Segoe UI on Windows. Embedding Inter and Plus Jakarta Sans in the report (about 100 KB) is the other choice.
+5. Fonts: Inter goes inside the report, so it still loads nothing. Inline `assets/trailsbi-fonts-inline.css` ahead of `trailsbi.css`. The page's Content-Security-Policy (in `web/page.html` and `pages.py`) then needs `font-src data:`; without it the browser refuses the font and falls back to Segoe UI. Ship `fonts/OFL.txt` with the package, as the licence asks. Characters outside latin, and the display headings (Plus Jakarta Sans is not embedded), fall back to Inter or the system font.
 
-A quick check: the 1.9.5 Shop sample with `trailsbi.css` and `tool-bridge.css` added draws with the 2.0 colours in light and dark, and nothing else changes.
+A quick check: the 1.9.5 Shop sample with `trailsbi.css` and `tool-bridge.css` added draws with the 2.0 colours in light and dark, and nothing else changes. With the inline font and `font-src data:` added too, it draws in Inter.
 
 ## Using it on trailsbi.com (step 6)
 
 The site is the trailsbi/trailsbi.com repo (Eleventy). Its own tokens are in `src/assets/css/tokens.css`, dark only.
 
 1. Copy `assets/trailsbi.css` and `assets/icons.svg` into `src/assets/`. Link the CSS before `base.css` while pages move over.
-2. Self-host Inter, Plus Jakarta Sans and JetBrains Mono with the site's `tools/subset-fonts.py`, as it does for Outfit today.
+2. Link `assets/trailsbi-fonts.css` for Inter (with `assets/fonts/`). Self-host Plus Jakarta Sans and JetBrains Mono with the site's `tools/subset-fonts.py`, as it does for Outfit today.
 3. Swap pages over to the `tb-` parts, home and product pages first, then the 18 page layouts.
 4. Update `DESIGN.md` there: the site gets light and dark, and the old "item-type colours, keep in sync with the report" rule becomes "both use `--tb-entity-*` from one file".
