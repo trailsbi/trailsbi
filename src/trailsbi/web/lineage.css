@@ -1,0 +1,215 @@
+/* ---------- TrailsBI 2.0 Lineage view ----------
+   The toolbar, the map, its cards and lines, the zoom, the graph's controls and the Details pane, as the
+   Lineage, Controls, Cards, Canvas and Details pane boards draw them (26 Dec 2026). This file comes last in
+   the page's <style>, after shell.css, so it wins over the 1.9.x rules in styles.css it replaces.
+   The Details pane keeps its 1.9.x markup (the 1.9.6 work comes back as 2.0.1): it is restyled here only,
+   through the classes it already has. The toolbar's controls are shared by every view's toolbar. */
+
+/* Focus: the design system's ring, in the text colour. */
+:focus-visible{ outline: 2px solid var(--tb-text-emphasis); outline-offset: 2px }
+
+/* About: a panel under the app bar, at the right, as the Scan and Diff pages have it (their boards, 26 Dec 2026). */
+#about{
+  position: fixed; inset: 52px 12px auto auto; width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 64px); margin: 0;
+  padding: 16px 18px; border: 1px solid var(--tb-border); border-radius: 14px; background: var(--tb-surface);
+  box-shadow: var(--tb-shadow-menu); color: var(--tb-text-emphasis);
+}
+#about::backdrop{ background: transparent }
+#about .ab-head{ padding: 0; margin-bottom: 4px; font-size: var(--tb-ui-size); font-weight: 600 }
+#about .ab-x{ width: 28px; height: 28px; margin: -4px -6px -4px 0; padding: 0; font-size: 0; color: var(--tb-text-subtle) }
+#about .ab-tag{ margin: 0 0 10px; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+#about dl{ display: block; margin: 0; padding: 0; border: 0 }
+#about dt{ font-size: var(--tb-caption-size); font-weight: 600; color: var(--tb-text-subtle) }
+#about dd{ margin: 0 0 8px; font-size: var(--tb-ui-s-size); line-height: 1.45; color: var(--tb-text-emphasis) }
+#about .ab-foot{ margin-top: 6px; padding: 10px 0 0; border-top: 1px solid var(--tb-border-subtle); gap: 6px 14px; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+#about a{ color: var(--tb-accent); text-decoration: none } #about a:hover{ text-decoration: underline }
+
+/* Toolbar: the type chips and every switch are the design system's segment; buttons and menus its own. */
+.toolbar .types{ height: auto; gap: 2px; padding: 2px; border: 0; border-radius: var(--tb-radius-lg); background: var(--tb-surface-subtle) }
+.types button{
+  width: auto; min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--tb-radius-md);
+  background: transparent; color: var(--tb-text-subtle); font-size: var(--tb-ui-s-size); font-weight: 500;
+}
+.types button.t-all{ padding: 0 12px; --c: currentColor; font-weight: 500 }
+.types button .ic{ stroke-width: var(--tb-icon-stroke) }
+.types button:hover{ border: 0; color: var(--tb-text-emphasis) }
+.types button.picked{ background: var(--tb-surface); color: var(--tb-text-emphasis); box-shadow: var(--tb-shadow-segment), 0 0 0 1px var(--tb-border) }
+.types button.dim, .types button.dim:hover{ opacity: 1 }
+.seg{ height: auto; gap: 2px; padding: 2px; border: 0; border-radius: var(--tb-radius-lg); background: var(--tb-surface-subtle); overflow: visible }
+.seg button{
+  height: 32px; padding: 0 12px; border: 0; border-radius: var(--tb-radius-md); background: transparent;
+  color: var(--tb-text-subtle); font-size: var(--tb-ui-s-size); font-weight: 500;
+}
+.seg button + button{ border-left: 0 }
+.seg button:hover{ background: transparent; color: var(--tb-text-emphasis) }
+.seg button.on{ background: var(--tb-surface); color: var(--tb-text-emphasis); font-weight: 500; box-shadow: var(--tb-shadow-segment), 0 0 0 1px var(--tb-border) }
+.seg button:disabled{ opacity: .45; cursor: default }
+.toolbar .tbtn{
+  height: var(--tb-control-height); gap: 8px; padding: 0 12px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md);
+  background: var(--tb-surface); color: var(--tb-text-emphasis); font-size: var(--tb-ui-size); font-weight: 500;
+}
+.toolbar .tbtn .ic{ stroke-width: var(--tb-icon-stroke) }
+.toolbar .tbtn, .toolbar .tbtn .vlabel{ white-space: nowrap }
+/* The 2.0 controls are a little larger, so the toolbar takes a second row sooner. */
+@media (max-width: 1100px){ .toolbar.tb-toolbar{ flex-wrap: wrap } }
+.toolbar .tbtn:hover{ border-color: var(--tb-border-control) }
+.toolbar .tbtn[aria-expanded="true"], .toolbar .tbtn.on{ border-color: var(--tb-text-emphasis) }
+.tbtn .chev{ color: var(--tb-text-subtle) }
+.vcount{ background: var(--tb-text-emphasis); color: var(--tb-surface) }
+.toolbar label{ gap: 8px; color: var(--tb-text-emphasis); font-size: var(--tb-ui-size) }
+.toolbar input[type=checkbox]{ width: 16px; height: 16px; margin: 0; accent-color: var(--tb-brand) }
+/* The menus under the toolbar's buttons: a title in small capitals, then rows of 36px. */
+.menu .pop{
+  top: 42px; padding: 10px 8px 8px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl);
+  background: var(--tb-surface); box-shadow: var(--tb-shadow-menu);
+}
+#viewPop{ width: 300px }
+.pop h5{ margin: 0 8px 6px; font-size: var(--tb-caption-size); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--tb-text-subtle) }
+.menu .pop > label{
+  gap: 10px; min-height: 36px; padding: 6px 8px; border-radius: var(--tb-radius-sm); white-space: normal; line-height: 1.3;
+  font-size: var(--tb-ui-size); color: var(--tb-text-emphasis);
+}
+.menu .pop > label:hover{ background: var(--tb-surface-subtle) }
+.pop input[type=checkbox]{ flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--tb-brand) }
+
+/* The map: a quiet ground, a heading over each block of cards, lines in the rest colour. */
+.canvas-wrap, #canvas{ background: var(--tb-surface-muted) }
+svg text{ font-family: var(--tb-font-sans) }
+.colhead{ font-size: var(--tb-caption-size); font-weight: 600; fill: var(--tb-text-subtle) }
+.colhead .cnt{ fill: var(--tb-text-subtle); font-weight: 400 }
+.e{ stroke: var(--tb-edge-rest); stroke-width: 1; opacity: 1 }
+
+/* Cards: white, a hairline border rounded 10px, the 3px stripe of their kind. */
+.n .box{ fill: var(--tb-surface); stroke: var(--tb-border); stroke-width: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .04)) }
+.n:hover .box{ stroke: var(--tb-border-control); stroke-width: 1 }
+.n .t1{ font-size: var(--tb-ui-s-size); font-weight: 600; fill: var(--tb-text-emphasis) }
+svg:not(.detailed) .n .t1{ font-weight: 500 }
+.n .t2{ font-size: var(--tb-caption-size); fill: var(--tb-text-subtle) }
+.n .t1x{ font-size: 11px; fill: var(--tb-text-subtle) }
+.n.hid .t1{ font-style: italic; fill: var(--tb-text-emphasis) }
+.n .ico{ stroke-width: var(--tb-icon-stroke) }
+.n .divider{ stroke: var(--tb-border-subtle) }
+.n .cnt-ic{ stroke-width: var(--tb-icon-stroke) }
+.n .cnt-n{ font-size: var(--tb-caption-size); fill: var(--tb-text-subtle) }
+.n .cnt.tot .cnt-ic{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle) }
+.n .cnt.tot .cnt-n{ fill: var(--tb-text-subtle); font-weight: 400 }
+.n .vdiv{ stroke: var(--tb-border) }
+.n .st{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke) }
+.n .st.bad{ stroke: var(--tb-danger); color: var(--tb-danger) }
+.n .nact rect{ rx: 6px }
+.n .nact:hover rect{ fill: var(--tb-surface-emphasis) }
+.n .nact .aic{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke) }
+.n .nact:hover .aic{ stroke: var(--tb-text-emphasis); color: var(--tb-text-emphasis) }
+svg.detailed .n .nact{ opacity: 1 }                       /* the detailed card's foot always shows it */
+svg.detailed.focusing .n:not(.up):not(.down):not(.focus) .nact, svg.detailed.searching .n:not(.match) .nact{ opacity: .38 }
+.n.broken .box{ stroke: var(--tb-danger); stroke-dasharray: 4 3; fill: var(--tb-danger-subtle) }
+.n.s-report .box{ stroke: var(--c); stroke-dasharray: 5 3 }
+.n:focus-visible:not(.focus) .box{ stroke: var(--tb-text-emphasis); stroke-width: 2; stroke-dasharray: none }
+/* Mono: every stripe becomes the border, the selected one the text colour (the Cards board). */
+[data-icons="mono"] .n rect.bar{ fill: var(--tb-border) }
+[data-icons="mono"] .n.focus rect.bar{ fill: var(--tb-text-emphasis) }
+
+/* Selection: a dark ring on the card, the rest dimmed; what feeds it in the text colour, what uses it in teal.
+   A dimmed card fades its inside to 38% and keeps an opaque face, so the lines behind it stay hidden. */
+svg.focusing .n:not(.up):not(.down):not(.focus) > :not(.box):not(.nact),
+svg.searching .n:not(.match) > :not(.box):not(.nact){ opacity: .38 }
+svg.focusing .n:not(.up):not(.down):not(.focus) > .box,
+svg.searching .n:not(.match) > .box{ fill: color-mix(in srgb, var(--tb-surface) 38%, var(--tb-surface-muted)); stroke-opacity: .38; filter: none }
+svg.focusing .n, svg.searching .n:not(.match){ opacity: 1 }
+svg.focusing .e{ opacity: .6 }
+svg.focusing .e.lit{ opacity: .6; stroke-width: 1.2 }
+svg.focusing .e.lit.direct{ opacity: 1; stroke-width: 2 }
+svg.focusing .e.lit.upe{ stroke: var(--tb-edge-up) }
+svg.focusing .e.lit.downe{ stroke: var(--tb-edge-down) }
+.n.focus .box{ stroke: var(--tb-text-emphasis); stroke-width: 2; fill: var(--tb-surface); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .08)) }
+/* Search: matches keep their strength and get the accent ring. */
+.n.match .box{ fill: color-mix(in srgb, var(--tb-accent) 6%, var(--tb-surface)); stroke: var(--tb-accent); stroke-width: 1.5 }
+.n.focus.match .box{ fill: color-mix(in srgb, var(--tb-accent) 6%, var(--tb-surface)); stroke: var(--tb-text-emphasis); stroke-width: 2 }
+
+/* Zoom: one floating pill at the bottom right. */
+.zoom{
+  height: auto; padding: 2px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg);
+  background: var(--tb-surface); box-shadow: var(--tb-shadow-float); overflow: visible;
+}
+.zoom button{ height: 32px; min-width: 32px; border-radius: var(--tb-radius-md); color: var(--tb-text-subtle); font-size: 16px }
+.zoom button:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.zoom .zfit{ border-right: 0; color: var(--tb-text-subtle) }
+.zoom #zLevel{ min-width: 0; padding: 0 8px; border: 0; color: var(--tb-text-emphasis); font-size: var(--tb-ui-s-size); font-variant-numeric: tabular-nums }
+
+/* The graph: the same ground, its settings button and hint as floating parts. */
+#gwrap .ghint{
+  left: 16px; bottom: 16px; padding: 5px 10px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md);
+  background: var(--tb-surface); color: var(--tb-text-subtle); font-size: var(--tb-caption-size); opacity: 1;
+}
+#gwrap .gset-btn{
+  top: 12px; right: 12px; width: 32px; height: 32px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md);
+  background: var(--tb-surface); color: var(--tb-text-subtle);
+}
+#gwrap .gset-btn:hover, #gwrap .gset-btn[aria-expanded="true"]{ color: var(--tb-text-emphasis); border-color: var(--tb-text-emphasis) }
+#gwrap .gset{
+  top: 50px; right: 12px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl);
+  background: var(--tb-surface); box-shadow: var(--tb-shadow-menu); color: var(--tb-text-emphasis);
+}
+#gwrap .gset details{ border-bottom-color: var(--tb-border-subtle) }
+#gwrap .gset input[type=range], #gwrap .gset input[type=checkbox]{ accent-color: var(--tb-brand) }
+.glocal{ gap: 8px }
+.glocal.off .seg{ opacity: .55 }
+
+/* The Details pane: 360px, a fixed header, then the item's kind, name, facts, code and what feeds it and what it
+   feeds, each list in rows with their kind's stripe. Restyled through the classes it already has. */
+.side{ width: var(--tb-pane-width); background: var(--tb-surface); border-left: 1px solid var(--tb-border-subtle) }
+.side-head{ padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
+.side-title{ font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis) }
+.side-btn{ width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: var(--tb-radius-md); color: var(--tb-text-subtle) }
+.side-btn:hover, .side-rail:hover{ background: var(--tb-surface-subtle); color: var(--tb-text-emphasis) }
+.side-rail{ color: var(--tb-text-emphasis) }
+.side-rail .rail-label{ font-size: var(--tb-ui-s-size) }
+.side-rail .rail-item{ color: var(--tb-text-subtle) }
+.side.collapsed{ width: 44px }
+.pane{ padding: 18px 20px 24px; color: var(--tb-text) }
+.pane .badge{
+  display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--tb-radius-sm);
+  background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); font-size: var(--tb-caption-size); font-weight: 500;
+}
+.pane h2{ margin: 8px 0 0; align-items: center; gap: 8px; font-size: var(--tb-heading-size); line-height: var(--tb-heading-line); font-weight: 600; color: var(--tb-text-emphasis) }
+.pane h2 .ic{ width: 18px; height: 18px; margin-top: 0; stroke-width: var(--tb-icon-stroke) }
+.pane .pmarks{ display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: var(--tb-caption-size) }
+.pane table.kv{ margin-top: 14px; font-size: var(--tb-ui-s-size) }
+.pane table.kv th{ width: 84px; padding: 3px 12px 3px 0; font-weight: 400; color: var(--tb-text-subtle) }
+.pane table.kv td{ padding: 3px 0; color: var(--tb-text-emphasis) }
+.pane > details{ margin-top: 14px }
+.pane details > summary{ font-size: var(--tb-ui-s-size); color: var(--tb-text) }
+.pane pre{
+  margin: 6px 0 0; padding: 12px 14px; border-radius: var(--tb-radius-md); background: var(--tb-code-surface); color: var(--tb-code-text);
+  font: 12.5px/1.6 var(--tb-font-mono);
+}
+.pane h3{
+  margin: 22px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--tb-border);
+  font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis);
+}
+.pane h3 .ic{ stroke-width: var(--tb-icon-stroke) }
+.pane h3 .count{ color: var(--tb-text-emphasis); font-weight: 600; font-variant-numeric: tabular-nums }
+.pane h3 + details, .pane details + details{ margin-top: 10px }
+.pane .pcards{ display: flex; flex-direction: column; gap: 6px; margin: 6px 0 4px }
+.pane .card.fcard{
+  min-height: var(--tb-row-height); gap: 8px; margin: 0; padding: 0 10px; border: 1px solid var(--tb-border);
+  border-left: 3px solid var(--c); border-radius: var(--tb-radius-md); background: var(--tb-surface); box-shadow: none;
+  color: var(--tb-text-emphasis); font-size: var(--tb-ui-s-size);
+}
+.pane .card.fcard > .bar{ display: none }
+.pane .card.fcard:hover{ border-color: var(--tb-border-control); border-left-color: var(--c); background: var(--tb-surface-muted) }
+.pane .card.fcard > .ic{ width: 15px; height: 15px; stroke-width: var(--tb-icon-stroke) }
+.pane .fcard .fname{ font-size: var(--tb-ui-s-size); font-weight: 500; color: var(--tb-text-emphasis) }
+.pane .fcard .fname.hid{ font-style: italic; color: var(--tb-text-emphasis) }
+.pane .fcard small{ margin-left: auto; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
+.pane .fcard .fnote + small{ margin-left: 8px }
+.pane .fcard .fnote{ font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
+[data-icons="mono"] .pane .card.fcard, [data-icons="mono"] .pane .card.fcard:hover{ border-left-color: var(--tb-border) }
+.pane .warn{ margin: 12px 0 0; padding: 10px 12px; border: 0; border-radius: var(--tb-radius-md); background: var(--tb-danger-subtle); color: var(--tb-danger) }
+.pane .note{ margin: 12px 0 0; padding: 10px 12px; border: 0; border-radius: var(--tb-radius-md); background: var(--tb-surface-subtle); color: var(--tb-text) }
+.pane .empty{ padding-top: 6px; color: var(--tb-text-subtle); font-size: var(--tb-ui-s-size) }
+.pane .empty b{ color: var(--tb-text-emphasis); font-size: var(--tb-ui-size); font-weight: 600 }
+.pane .legend{ font-size: var(--tb-ui-s-size); color: var(--tb-text) }
+.pane .legend h4{ font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
+.pane ol.steps{ font-size: var(--tb-ui-s-size) }
+.pane a[data-go]{ color: var(--tb-accent) }

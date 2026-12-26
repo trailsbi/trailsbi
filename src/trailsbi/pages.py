@@ -27,19 +27,21 @@ html,body{height:100%}
 .tb-appbar__brand .logo{height:20px;width:auto;display:block} .logo [fill="#13203B"]{fill:var(--logo-ink)}
 h1.tb-appbar__project{margin:0 0 0 10px;line-height:1.3}
 .tb-appbar .ic{flex:none;stroke-width:var(--tb-icon-stroke)}
-.tb-content__inner{max-width:1080px;padding:28px 24px 48px}
-/* About, as on the Lineage page: a popover the button opens, so the page needs no script. */
-#about{width:min(520px,92vw);margin:auto;padding:0;background:var(--card);border:1px solid var(--card-line);border-radius:12px;color:var(--ink)}
-#about::backdrop{background:rgba(0,0,0,.35)}
-#about .ab-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px}
-#about .ab-head .logo{height:30px}
-#about .ab-x{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 6px}
-#about dl{margin:0;padding:14px 20px;display:grid;grid-template-columns:110px 1fr;gap:10px 14px;font-size:13px;border-top:1px solid var(--line)}
-#about dt{color:var(--muted)} #about dd{margin:0;line-height:1.45}
-#about .ab-foot{padding:12px 20px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.tb-content__inner{max-width:1128px;padding:28px 24px 48px}
+/* About: a panel under the app bar, at the right, as the Scan and Diff boards draw it (26 Dec 2026). A popover
+   the button opens, so the page needs no script. */
+#about{position:fixed;inset:52px 12px auto auto;width:min(380px,calc(100vw - 24px));margin:0;padding:16px 18px;
+  background:var(--tb-surface);border:1px solid var(--tb-border);border-radius:14px;box-shadow:var(--tb-shadow-menu);color:var(--tb-text-emphasis)}
+#about .ab-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px;font-weight:600}
+#about .ab-x{width:28px;height:28px;margin:-4px -6px -4px 0;color:var(--tb-text-subtle)}
+#about dl{margin:0} #about dt{font-size:12px;font-weight:600;color:var(--tb-text-subtle)}
+#about dd{margin:0 0 8px;font-size:13px;line-height:1.45;color:var(--tb-text-emphasis)}
+#about .ab-foot{margin-top:6px;padding-top:10px;border-top:1px solid var(--tb-border-subtle);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--tb-text-subtle)}
+#about .ab-foot a{color:var(--tb-accent);text-decoration:none} #about .ab-foot a:hover{text-decoration:underline}
 h2{font-size:16px;margin:28px 0 8px}
 h3{font-size:14px;margin:14px 0 4px;font-weight:600}
-.sub,.about{color:var(--muted);margin:0} .sub{margin-bottom:20px} .about{margin:-6px 0 10px}
+.sub,.about{color:var(--tb-text-subtle);margin:0} .sub{margin:0 0 10px;font-size:13px} .about{margin:-6px 0 10px}
+.where{display:inline-flex;align-items:center;gap:6px} .where .ic{flex:none}
 .box{background:var(--card);border:1px solid var(--card-line);border-radius:10px}
 .box.list{padding:6px 16px 12px} ul{margin:4px 0;padding-left:20px} li{margin:2px 0;overflow-wrap:anywhere}
 table{border-collapse:collapse;width:100%;table-layout:fixed}
@@ -53,7 +55,7 @@ summary{cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::before{content:"";display:inline-block;flex:none;width:5px;height:5px;margin:0 9px 0 2px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(-45deg);transition:transform .15s ease}
 details[open]>summary::before{transform:translateY(-3px) rotate(45deg)}
-.note{color:var(--muted);margin-top:28px} a{color:var(--brand-ink)}
+.note{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--tb-text-subtle)} a{color:var(--tb-accent)} a:hover{color:var(--tb-text-emphasis)}
 /* On a phone the date goes first, then Appearance's words; a row of a table is a block, with its cells under
    each other. */
 @media screen and (max-width:900px){.tb-appbar__meta{display:none}}
@@ -77,6 +79,49 @@ def _icon(name: str, size: int) -> str:
         f'<svg class="ic" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
         f'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>'
     )
+
+
+def icon(name: str, size: int = 14, kind: str = "") -> str:
+    """One of the tool's icons, coloured as its kind of object (`kind`: measure, table, page...) when given."""
+    svg = _icon(name, size)
+    return svg.replace('class="ic"', f'class="ic tb-entity tb-entity--{kind}"', 1) if kind else svg
+
+
+# The first word of what a finding or a change is about: the icon and colour of its kind, as Lineage draws them.
+KINDS = {
+    "query": ("query", "query"),
+    "expression": ("query", "query"),
+    "parameter": ("parameter", "query"),
+    "table": ("table", "table"),
+    "column": ("column", "column"),
+    "measure": ("measure", "measure"),
+    "calculationGroup": ("calcgroup", "calcgroup"),
+    "calculationItem": ("calcitem", "calcgroup"),
+    "hierarchy": ("table", "table"),
+    "level": ("column", "column"),
+    "partition": ("query", "query"),
+    "page": ("page", "page"),
+    "visual": ("v_column", "visual"),
+    "visualGroup": ("v_column", "visual"),
+    "report": ("nav_report", "visual"),
+    "semanticModel": ("nav_model", "table"),
+    "source": ("db", "source"),
+}
+
+
+def kind_icon(kind: str, size: int = 14) -> str:
+    """The icon of a kind of object, or nothing for a kind that has none."""
+    found = KINDS.get(kind)
+    return icon(found[0], size, found[1]) if found else ""
+
+
+def where(what: str) -> str:
+    """What a Scan finding is in, such as "query of table Rates", with the icon of its kind."""
+    word = what.split(" ", 1)[0]
+    if " on page " in what and word not in KINDS:
+        word = "visual"
+    ic = kind_icon(word)
+    return f'<span class="where">{ic}<span>{e(what)}</span></span>' if ic else e(what)
 
 
 def _block(css: str, selector: str) -> str:
@@ -173,9 +218,9 @@ def when_made(now: _dt.datetime) -> str:
 def _about(component: str, when: str) -> str:
     """What the Lineage page's About says, for a Diff or Scan page."""
     return (
-        f'<div id="about" popover aria-label="About {component}"><div class="ab-head">'
-        f'<svg class="logo" viewBox="{LOGO_VB}" role="img" aria-label="TrailsBI">{LOGO_SVG}</svg>'
-        '<button class="ab-x" type="button" popovertarget="about" popovertargetaction="hide" aria-label="Close">&times;</button></div>'
+        f'<div id="about" popover aria-label="About {component}"><div class="ab-head"><span>About {component}</span>'
+        '<button class="tb-btn tb-btn--icon ab-x" type="button" popovertarget="about" popovertargetaction="hide" '
+        f'aria-label="Close">{_icon("ui_close", 14)}</button></div>'
         f"<dl><dt>Version</dt><dd>{component} {VERSION}</dd><dt>Generated</dt><dd>{when}</dd>"
         "<dt>Licence</dt><dd>Apache License 2.0. Provided as is, without warranty of any kind.</dd>"
         "<dt>Your data</dt><dd>Runs entirely on your machine. Nothing is uploaded, collected or sent anywhere.</dd>"
@@ -188,11 +233,14 @@ def _about(component: str, when: str) -> str:
     )
 
 
-def page(title: str, sub: str, body: str, styles: str = "", *, component: str) -> str:
+def page(title: str, sub: str, body: str, styles: str = "", *, component: str, heading: str = "") -> str:
     """A Diff or Scan page. It opens with the app bar all three pages share: the logo, the component's own
     name ("Diff") and the title, then when it was made, Appearance and About; the panel under it holds the
-    sub-line and the page. About says which component and version (such as "TrailsBI Diff 1.8.0") made it."""
+    sub-line and the page. About says which component and version (such as "TrailsBI Diff 1.8.0") made it.
+    `heading` is what the app bar names (the project); `title` stays the tab's title, which tells a report of
+    the command apart when it is written over (outputs._OWN)."""
     when = when_made(_dt.datetime.now())
+    heading = heading or title
     short = component.rsplit(maxsplit=1)[-1]
     css = theme() + design_system() + web_text("ds/tool-bridge.css") + _STYLES + _appearance_css() + styles
     return (
@@ -203,11 +251,11 @@ def page(title: str, sub: str, body: str, styles: str = "", *, component: str) -
         f'<link rel="icon" href="{FAVICON}">\n<style>{css}</style>\n'
         '</head>\n<body class="tb-root"><div class="tb-shell tb-shell--bare">\n'
         f'<header class="tb-appbar"><div class="tb-appbar__brand"><svg class="logo" viewBox="{LOGO_VB}" role="img" aria-label="TrailsBI">{LOGO_SVG}</svg>'
-        f'<span class="tb-appbar__product component">{e(short)}</span></div><h1 class="tb-appbar__project" title="{e(title)}">{e(title)}</h1>'
+        f'<span class="tb-appbar__product component">{e(short)}</span></div><h1 class="tb-appbar__project" title="{e(heading)}">{e(heading)}</h1>'
         f'<div class="tb-appbar__end"><span class="tb-appbar__meta">Generated {when}</span>{_appearance()}'
         f'<button class="tb-btn tb-btn--icon" type="button" popovertarget="about" title="About {component}" aria-label="About {component}">{_icon("ui_info", 17)}</button></div>'
         "</header>\n"
         '<main class="tb-main"><div class="tb-content"><div class="tb-content__inner">\n'
-        f'<p class="sub">{e(sub)}</p>\n'
-        f"{body}\n</div></div></main>\n</div>\n{_about(component, when)}\n{_appearance_pop()}\n</body>\n</html>\n"
+        + (f'<p class="sub">{e(sub)}</p>\n' if sub else "")
+        + f"{body}\n</div></div></main>\n</div>\n{_about(component, when)}\n{_appearance_pop()}\n</body>\n</html>\n"
     )

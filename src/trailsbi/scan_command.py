@@ -10,7 +10,7 @@ from . import outputs
 from .brand import SCAN
 from .impact_page import PARTNERS
 from .impact_text import one_line, span
-from .pages import e
+from .pages import e, icon, where
 from .pages import page as shell
 from .project import Workspace, expand, resolve
 from .scan import hidden, scan
@@ -140,16 +140,26 @@ def markdown(doc: dict) -> str:
 # ---------------------------------------------------------------- the page
 
 _STYLES = """
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.tile{background:var(--card);border:1px solid var(--card-line);border-radius:10px;padding:14px 16px}
-.tile b{display:block;font-size:26px;line-height:1.2} .tile span{color:var(--muted)}
-.tile.bad b{color:var(--bad)}
-/* The same columns in every table, so the page looks clean (the user, 9 Dec 2026): What, Where,
-   File and Found; with nothing to show, File takes Found's room too. */
-col.c-what{width:15%} col.c-where{width:30%} col.c-file{width:40%} col.c-found{width:15%}
-col.c-file-wide{width:55%}
-th:first-child{width:auto}
-@media print{.tile{break-inside:avoid-page}}
+/* The Scan board (26 Dec 2026): the count on top, three tiles, then one table for each kind of finding with
+   its name and count in the first header cell. */
+.scan-status{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:600;color:var(--tb-text-emphasis)}
+.scan-status.bad{color:var(--tb-danger)} .scan-status.ok{color:var(--tb-success)}
+.scan-status .ic{color:currentColor}
+.tb-kpis.scan-tiles{margin-top:14px;display:flex;gap:12px}
+.scan-tiles > .tb-kpi{flex:1 1 0;min-width:0}
+.scan-section{margin-top:22px} .scan-section > .about{margin:0 0 8px;font-size:13px;color:var(--tb-text-subtle)}
+.scan-section .tb-table{table-layout:fixed}
+/* The same columns in every table, so the page looks clean (the user, 9 Dec 2026), at the board's widths:
+   What and Found 190px, Where 250px, and File the rest. */
+col.c-what{width:190px} col.c-where{width:250px} col.c-found{width:190px} col.c-file,col.c-file-wide{width:auto}
+.scan-section .tb-table .tb-secret{color:var(--tb-danger)}
+.scan-section .tb-table td.c-found{font-family:var(--tb-font-mono);font-size:var(--tb-caption-size);overflow-wrap:anywhere}
+.scan-section .tb-table td.c-found:not(.tb-secret){color:var(--tb-text-emphasis)}
+.scan-section .tb-table td{vertical-align:middle}
+.note.first{margin-top:22px}
+@media screen and (max-width:640px){.tb-kpis.scan-tiles{flex-wrap:wrap} .scan-tiles > .tb-kpi{flex-basis:140px}
+col.c-what,col.c-where,col.c-found{width:auto}}
+@media print{.tb-kpi{break-inside:avoid-page}}
 """
 
 
@@ -161,32 +171,43 @@ def page(doc: dict) -> str:
         if not found:
             continue
         shown = any(f["shown"] for f in found)
+        found_cls = "c-found tb-secret" if section == "secret" else "c-found"
         rows = "".join(
-            f"<tr><td>{e(f['kind'])}</td><td>{e(f['object'])}</td><td class=file>{e(_where(f))}</td>"
-            + (f"<td class=shown>{e(f['shown'])}</td></tr>" if shown else "</tr>")
+            f"<tr><td>{e(f['kind'])}</td><td>{where(f['object'])}</td><td class=tb-path>{e(_where(f))}</td>"
+            + (f'<td class="{found_cls}">{e(f["shown"])}</td></tr>' if shown else "</tr>")
             for f in found
         )
         parts.append(
-            f"<section><h2>{e(title)}</h2><p class=about>{e(about)}</p><div class=box><table>"
+            f'<section class="scan-section"><p class=about>{e(about)}</p><div class="tb-table-wrap"><table class="tb-table">'
             '<colgroup><col class="c-what"><col class="c-where">'
             + ('<col class="c-file"><col class="c-found">' if shown else '<col class="c-file-wide">')
-            + "</colgroup><thead><tr><th>What</th><th>Where</th><th>File</th>"
-            f"{'<th>Found</th>' if shown else ''}</tr></thead>"
+            + f'</colgroup><thead><tr><th scope="col" class="tb-table__title">{e(title)} <span>{len(found)}</span></th>'
+            '<th scope="col">Where</th><th scope="col">File</th>'
+            f"{'<th scope=col>Found</th>' if shown else ''}</tr></thead>"
             f"<tbody>{rows}</tbody></table></div></section>"
         )
     if doc["unread"]:
-        rows = "".join(f"<tr><td class=file>{e(x)}</td></tr>" for x in doc["unread"])
+        rows = "".join(f"<tr><td class=tb-path>{e(x)}</td></tr>" for x in doc["unread"])
         parts.append(
-            f"<section><h2>Could not be read</h2><div class=box><table>{rows}</table></div></section>"
+            '<section class="scan-section"><div class="tb-table-wrap"><table class="tb-table"><thead><tr>'
+            f'<th scope="col" class="tb-table__title">Could not be read <span>{len(doc["unread"])}</span></th>'
+            f"</tr></thead><tbody>{rows}</tbody></table></div></section>"
         )
+    secrets = len(_in(doc, "secret"))
     tiles = "".join(
-        f'<div class="tile{" bad" if s == "secret" and _in(doc, s) else ""}">'
-        f"<b>{len(_in(doc, s))}</b><span>{e(title)}</span></div>"
+        f'<div class="tb-kpi{" tb-kpi--alarm" if s == "secret" and secrets else ""}">'
+        f'<p class="tb-kpi__value">{len(_in(doc, s))}</p><p class="tb-kpi__label">{e(title)}</p></div>'
         for s, title, _about in _SECTIONS
     )
+    status = (
+        f'<p class="scan-status bad">{e(_counts(doc))}</p>'
+        if secrets
+        else f'<p class="scan-status ok">{icon("ui_check", 16)}{e(_counts(doc))}</p>'
+    )
     body = (
-        f'<div class="tiles">{tiles}</div>\n{"".join(parts)}\n<p class="note">{e(_CAUTION)}</p>\n'
+        f'{status}\n<div class="tb-kpis scan-tiles">{tiles}</div>\n{"".join(parts)}\n'
+        f'<p class="note first">{e(_CAUTION)}</p>\n'
         '<p class="note">Does your team check projects before they are shared? '
         f'<a href="{PARTNERS}" target="_blank" rel="noopener noreferrer">Become a design partner</a></p>'
     )
-    return shell(f"Scan of {doc['project']}", _counts(doc), body, _STYLES, component=SCAN)
+    return shell(f"Scan of {doc['project']}", "", body, _STYLES, component=SCAN, heading=doc["project"])

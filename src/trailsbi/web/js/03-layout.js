@@ -8,14 +8,28 @@
      a DAX table like CALENDARAUTO()) move right, next to what uses them.
    - Visuals and pages are always the last two columns.
    Inside a column, items stack in type blocks (sources, queries, tables,
-   columns, measures) and are ordered to reduce crossing lines. */
+   calculated tables, columns, calculated columns, measures), each under a
+   small heading with its count, as the 2.0 Lineage boards draw them, and are
+   ordered to reduce crossing lines. */
 var TERMINAL = {visual: true, page: true};
-var BLOCK_GAP = 0, SWEEPS = 4;
+var SWEEPS = 4;
+var HEAD_ROOM = 40;   // between two blocks of a column: room for the second one's heading
 
-// Stacking order of blocks inside a column (top to bottom).
-var BLOCK_ORDER = ["parameter", "source", "query", "table", "calcgroup", "column", "measure", "calcitem", "visual", "page"];
+// Stacking order of blocks inside a column (top to bottom), and their headings.
+var BLOCK_ORDER = ["parameter", "source", "query", "table", "calctable", "calcgroup", "column", "calccolumn",
+                   "measure", "calcitem", "visual", "page"];
+var BLOCK_HEAD = {parameter: "Parameters", source: "Data sources", query: "Queries", table: "Tables",
+                  calctable: "Calculated tables", calcgroup: "Calculation groups", column: "Columns",
+                  calccolumn: "Calculated columns", measure: "Measures", calcitem: "Calculation items",
+                  visual: "Visuals", page: "Pages"};
+function blockKey(n) {
+  if (n.type === "query" && n.sub === "parameter") return "parameter";
+  if (n.type === "table" && n.sub === "calculated") return "calctable";
+  if (n.type === "column" && n.sub === "calculated") return "calccolumn";
+  return n.type;
+}
 function blockRank(n) {
-  return BLOCK_ORDER.indexOf(n.type === "query" && n.sub === "parameter" ? "parameter" : n.type);
+  return BLOCK_ORDER.indexOf(blockKey(n));
 }
 
 function groupLabel(n) {
@@ -145,7 +159,7 @@ function layout() {
   // Place one column. A card lines up with the
   // topmost item it depends on and only moves down when that row is taken.
   // Type blocks keep a larger gap between them.
-  var pos = new Map(), groups = [];
+  var pos = new Map();
   function anchorY(id) {
     var best = Infinity;
     IN.get(id).forEach(function (p) {
@@ -155,12 +169,11 @@ function layout() {
     return best;
   }
   function place(list, ci) {
-    var x = PAD + ci * (NODE_W + COL_GAP), y = TOP, lastBlock = null, lastGroup = null;
+    var x = PAD + ci * (NODE_W + COL_GAP), y = TOP, lastBlock = null;
     list.forEach(function (n) {
-      var g = groupLabel(n);          // used for ordering only; no label is drawn
       var blk = blockRank(n);
-      if (lastBlock !== null && (blk !== lastBlock || g !== lastGroup)) y += BLOCK_GAP;
-      lastBlock = blk; lastGroup = g;
+      if (lastBlock !== null && blk !== lastBlock) y += HEAD_ROOM;   // the next block's heading
+      lastBlock = blk;
       var a = ci ? anchorY(n.id) : Infinity;
       if (a !== Infinity) y = Math.max(y, a);
       pos.set(n.id, {x: x, y: y});
@@ -169,7 +182,6 @@ function layout() {
     return y;
   }
   function placeAll() {
-    groups = [];
     var maxY = 0;
     cols.forEach(function (list, ci) { maxY = Math.max(maxY, place(list, ci)); });
     return maxY;
@@ -219,7 +231,7 @@ function layout() {
       var id = list[i].sortbyId;
       if (!id) continue;
       var j = -1;
-      for (var k = 0; k < list.length; k++) if (list[k].id === id) j = k;
+      for (var k = 0; k < list.length; k++) if (list[k].id === id && blockRank(list[k]) === blockRank(list[i])) j = k;
       if (j < 0 || j === i + 1) continue;
       var partner = list.splice(j, 1)[0];
       list.splice(j < i ? i : i + 1, 0, partner);
@@ -238,31 +250,32 @@ function layout() {
   cols.forEach(function (list, ci) {
     var idx = new Map(list.map(function (n, i) { return [n.id, i]; }));
     list.sort(function (a, b) {
+      if (blockRank(a) !== blockRank(b)) return blockRank(a) - blockRank(b);   // one block of each kind
       var da = feedsNothing(a) ? 1 : 0, db = feedsNothing(b) ? 1 : 0;
       if (da !== db) return da - db;                  // cards nothing depends on sink to the bottom
       var ya = anchorY(a.id), yb = anchorY(b.id);
       if (ya !== yb) return ya === Infinity ? 1 : yb === Infinity ? -1 : ya - yb;
-      if (blockRank(a) !== blockRank(b)) return blockRank(a) - blockRank(b);
       return idx.get(a.id) - idx.get(b.id);
     });
     pairSortColumns(list);
     maxY = Math.max(maxY, place(list, ci));
   });
 
-  // Headers only where a column holds a single kind of item.
+  // A heading over each block of a column: its kind and how many it holds.
   var heads = [];
-  cols.forEach(function (list, ci) {
-    if (!list.length) return;
-    var x = PAD + ci * (NODE_W + COL_GAP), label = null;
-    var kinds = new Set(list.map(function (n) { return n.type; }));
-    if (ci === 0 && (kinds.has("source") || kinds.has("query")))
-      label = kinds.has("query") ? (kinds.has("source") ? "Sources & queries" : "Queries & parameters") : "Data sources";
-    else if (kinds.size === 1 && kinds.has("visual")) label = "Visuals";
-    else if (kinds.size === 1 && kinds.has("page")) label = "Pages";
-    if (label) heads.push({x: x, label: label, count: list.length});
+  cols.forEach(function (list) {
+    var head = null;
+    list.forEach(function (n) {
+      var key = blockKey(n), p = pos.get(n.id);
+      if (!head || head.key !== key) {
+        head = {x: p.x, y: p.y - 13, key: key, label: BLOCK_HEAD[key] || "", count: 0};
+        heads.push(head);
+      }
+      head.count++;
+    });
   });
   var width = PAD + cols.length * (NODE_W + COL_GAP) - COL_GAP + PAD;
-  return {pos: pos, groups: groups, heads: heads, width: Math.max(width, 400), height: maxY + PAD};
+  return {pos: pos, heads: heads, width: Math.max(width, 400), height: maxY + PAD};
 }
 
 /* Second line of a card: what the small group label used to say, plus a detail. */
@@ -290,6 +303,7 @@ function cardLine(n) {
     if (n.type === "column" && n.dtype) bits.push(caps(n.dtype));
     if (n.sortby) bits.push("sorted by " + n.sortby);
   } else if (n.type === "visual") {
+    if (n.vtype) bits.push(n.vtype);              // the detailed card has no room for it after the name
     if (n.page) bits.push(n.page);
   } else if (n.type === "page") {
     if (n.report) bits.push(n.report);
@@ -301,8 +315,8 @@ var PAIR_ICON = [["column", "column"], ["measure", "measure"], ["v_column", "vis
                  ["query", "query"], ["table", "table"]];
 function pairSvg(ic, num, cls, x, tip) {
   return sg("g", {"class": "cnt " + cls}, [
-    iconG(ic, {"class": "cnt-ic", transform: "translate(" + x + "," + (NODE_TOP + 6) + ") scale(" + (12 / 24) + ")"}),
-    sg("text", {"class": "cnt-n", x: x + 15, y: NODE_TOP + 15}, num),
+    iconG(ic, {"class": "cnt-ic", transform: "translate(" + x + "," + (NODE_TOP + 7.5) + ") scale(" + (13 / 24) + ")"}),
+    sg("text", {"class": "cnt-n", x: x + 16, y: NODE_TOP + 18}, num),
     sg("title", null, tip)
   ]);
 }
@@ -315,22 +329,24 @@ function countPairs(n) {
   else if (n.type === "column" || n.type === "measure") want = n.broken || n.external ? [2] : [1, 2];
   else if (n.broken || n.external) want = [2];
   // Totals first, then a divider, then the counts by type.
-  var up = n.nup || 0, down = n.ndown || 0, x = 14, out = [];
+  // Each pair: a 13px icon, its number, then 8px to the next (the Cards board, 26 Dec 2026).
+  var up = n.nup || 0, down = n.ndown || 0, x = 13, out = [];
+  var step = function (num) { return 16 + String(num).length * 7 + 8; };
   out.push(pairSvg("ui_up", up, "tot" + (up ? "" : " zero"), x, plural(up, "item", "items") + " feed this, directly or further back"));
-  x += 25 + String(up).length * 6.6;
+  x += step(up);
   out.push(pairSvg("ui_down", down, "tot" + (down ? "" : " zero"), x, plural(down, "item", "items") + " depend on this, directly or further on"));
-  x += 25 + String(down).length * 6.6;
+  x += step(down);
   if (want.length) {
-    out.push(sg("path", {"class": "vdiv", d: "M" + (x - 3) + "," + NODE_TOP + "V" + NODE_H}));
-    x += 8;
+    out.push(sg("path", {"class": "vdiv", d: "M" + (x - 4) + "," + (NODE_TOP + 7) + "V" + (NODE_TOP + 21)}));
+    x += 5;
     want.forEach(function (i) {
       var num = String(d[i]), name = PAIR_ICON[i][1];
       out.push(pairSvg(PAIR_ICON[i][0], num, "t-" + PAIR_ICON[i][1] + (d[i] ? "" : " zero"), x,
                        plural(d[i], name, name + "s") + " depend on this"));
-      x += 25 + num.length * 6.6;
+      x += step(num);
     });
   }
-  return {svg: out, width: x - 14};
+  return {svg: out, width: x - 13};
 }
 function nodeActions(n) {
   if (n.broken || n.external) return [];
@@ -406,32 +422,35 @@ function nodeCard(n, p) {
             (n.sub === "report" ? "\nDefined in the report " + (n.reportname || "") + ", not the semantic model" : "") +
             (n.page ? "\nPage: " + n.page : "") +
             (mk.length ? "\n" + mk.map(function (x) { return x[1]; }).join(" · ") : "");
-  var kids = [sg("path", {"class": "box", d: CARD_PATH}), sg("rect", {"class": "bar", width: 4, height: NODE_H})];
-  var vtype = function (y) {
-    return n.type === "visual" && n.vtype
-      ? sg("text", {"class": "t1x", y: y, "data-after": "t1", "data-full": n.vtype}, n.vtype) : null;
-  };
+  // The Cards board (26 Dec 2026): a white card with a hairline border, rounded 10px, and a 3px stripe of its
+  // kind's colour down the left, clipped to the card's corners.
+  var kids = [sg("path", {"class": "box", d: CARD_PATH}),
+              sg("rect", {"class": "bar", width: 3, height: NODE_H, "clip-path": "url(#cardClip)"})];
   if (state.dense === "compact") {
+    // One line: a 15px icon, the name, and a visual's type at the right end.
     var ca = cardActions(n, NODE_W - 6, (NODE_H - 22) / 2);
     var cmx = ca.els.length ? ca.left - 4 : NODE_W - 10;   // markers are a detailed-view thing
-    kids.push(iconG(iconName(n), {"class": "ico", transform: "translate(12," + ((NODE_H - 18) / 2) + ") scale(" + (18 / 24) + ")"}),
-              cardText("t1", 38, NODE_H / 2 + 4, Math.max(40, cmx - 38), name),
-              vtype(NODE_H / 2 + 4), ca.els);
+    kids.push(iconG(iconName(n), {"class": "ico", transform: "translate(13," + ((NODE_H - 15) / 2) + ") scale(" + (15 / 24) + ")"}),
+              cardText("t1", 36, NODE_H / 2 + 4.5, Math.max(40, cmx - 36), name),
+              n.type === "visual" && n.vtype
+                ? sg("text", {"class": "t1x", x: NODE_W - 10, y: NODE_H / 2 + 4, "text-anchor": "end",
+                              "data-end": "t1", "data-full": n.vtype}, n.vtype) : null,
+              ca.els);
   } else {
-    var acts = cardActions(n, NODE_W - 6, NODE_TOP + 2), pairs = countPairs(n);
-    var ST = 14, st = [], mx = NODE_W - 10 - ST;            // right edge of the first marker
+    // The name and a second line over a 28px foot with the counts and the card's action.
+    var acts = cardActions(n, NODE_W - 4, NODE_TOP + 3), pairs = countPairs(n);
+    var ST = 13, st = [], mx = NODE_W - 10 - ST;            // right edge of the first marker
     mk.slice().reverse().forEach(function (x) {
       st.push(iconG(x[0], {"class": "st" + (x[0] === "missing" ? " bad" : ""),
-                           transform: "translate(" + mx + ",9) scale(" + (ST / 24) + ")"}));
+                           transform: "translate(" + mx + ",12) scale(" + (ST / 24) + ")"}));
       mx -= ST + 4;
     });
     var line2 = cardLine(n);
-    kids.push(iconG(iconName(n), {"class": "ico", transform: "translate(14," + ((NODE_TOP - 20) / 2) + ") scale(" + (20 / 24) + ")"}),
-              cardText("t1", CARD_TEXT_X, 22, Math.max(40, mx + 6 - CARD_TEXT_X), name),
-              vtype(22),
-              line2 ? cardText("t2", CARD_TEXT_X, 39, Math.max(40, NODE_W - 10 - CARD_TEXT_X), line2) : null,
+    kids.push(iconG(iconName(n), {"class": "ico", transform: "translate(13,11) scale(" + (16 / 24) + ")"}),
+              cardText("t1", CARD_TEXT_X, 23, Math.max(40, mx + 6 - CARD_TEXT_X), name),
+              line2 ? cardText("t2", CARD_TEXT_X, 40, Math.max(40, NODE_W - 10 - CARD_TEXT_X), line2) : null,
               st,
-              sg("path", {"class": "divider", d: "M4," + NODE_TOP + "H" + NODE_W}),
+              sg("path", {"class": "divider", d: "M3," + (NODE_TOP + 0.5) + "H" + NODE_W}),
               pairs.svg, acts.els);
   }
   kids.push(sg("title", null, tip));
@@ -442,11 +461,9 @@ function nodeCard(n, p) {
 function render() {
   L = layout();
   var out = [];
+  out.push(sg("defs", null, sg("clipPath", {id: "cardClip"}, sg("path", {d: CARD_PATH}))));
   L.heads.forEach(function (hd) {
-    out.push(sg("text", {"class": "colhead", x: hd.x, y: 26}, [hd.label + " ", sg("tspan", {"class": "cnt"}, hd.count)]));
-  });
-  L.groups.forEach(function (g) {
-    out.push(sg("text", {"class": "grp", x: g.x + 2, y: g.y + 15}, trunc(g.label, 40)));
+    out.push(sg("text", {"class": "colhead", x: hd.x, y: hd.y}, [hd.label + " ", sg("tspan", {"class": "cnt"}, hd.count)]));
   });
   edgeEls = [];
   var lines = sg("g");
@@ -482,6 +499,7 @@ function render() {
   });
   out.push(cards);
   svg.setAttribute("viewBox", "0 0 " + L.width + " " + L.height);
+  svg.classList.toggle("detailed", state.dense !== "compact");
   fill(svg, out);
   fitCardLines(svg);
   sizeSvg();

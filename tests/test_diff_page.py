@@ -46,7 +46,8 @@ class Reader(HTMLParser):
         self.attrs += [(tag, k, v) for k, v in attrs]
         if tag not in self.VOID:
             self.open.append(tag)
-        if tag == "h2":
+        # A part is named by its heading, or by the first header cell of its table (the 2.0 boards).
+        if tag == "h2" or (tag == "th" and ("class", "tb-table__title") in attrs):
             self.section = "?"
 
     def handle_startendtag(self, tag, attrs):
@@ -58,7 +59,7 @@ class Reader(HTMLParser):
 
     def handle_data(self, data):
         if self.section == "?":
-            self.section = data
+            self.section = data.strip()
         elif "style" not in self.open:
             self.text[self.section] = self.text.get(self.section, "") + data + " "
 
@@ -111,7 +112,7 @@ def test_code_before_and_after(compare):
     assert (
         '<span class="del">- [Total] * 2</span>' in text and '<span class="ins">+ [Total] * 3</span>' in text
     )
-    assert Reader(text).tags.count("details") == 2
+    assert Reader(text).tags.count("details") == 1  # the visuals; the code is shown with nothing to open
 
 
 def test_what_changed_without_code_has_nothing_to_open(compare):
@@ -134,7 +135,7 @@ def test_already_broken_and_fixed(tmp_path):
 def test_health_findings(compare):
     doc = compare(None, model((S, "measure Unused = 7", "measure Spare = 7\n\n\tmeasure Other = 8")))
     assert doc["findings"]["new"]
-    assert "New: " in Reader(page(doc)).of("Health and readiness")
+    assert Reader(page(doc)).of("Health and readiness").startswith("New ")
 
 
 def test_no_changes(compare):
@@ -358,4 +359,5 @@ def test_on_a_phone_the_cells_of_a_row_are_under_each_other(home, two):  # noqa:
     for name in ("a.html", "b.html"):
         text = Path(name).read_text(encoding="utf-8")
         assert "@media screen and (max-width:640px)" in text and 'name="viewport"' in text
-        assert text.count("<table>") == text.count("<thead>") == text.count("<tbody>")
+        body = text.split("</style>")[-1]  # the design system's comments draw a table too
+        assert len(re.findall(r"<table[ >]", body)) == body.count("<thead>") == body.count("<tbody>")

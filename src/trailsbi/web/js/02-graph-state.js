@@ -87,22 +87,27 @@ function isVisible(n) {
   return true;
 }
 
-var NODE_W = 280, NODE_TOP = 52, NODE_FOOT = 26, NODE_H = NODE_TOP + NODE_FOOT, GAP = 12, COL_GAP = 90, TOP = 50, PAD = 20;
-var CARD_TEXT_X = 46;
-var CARD_R = 4;
+/* Card sizes, as the Cards board draws them (26 Dec 2026): 200px wide, 34px high when compact and 82px when
+   detailed, 10px apart (14px detailed), with 60px between columns. */
+var NODE_W = 200, NODE_TOP = 54, NODE_FOOT = 28, NODE_H = NODE_TOP + NODE_FOOT, GAP = 14, COL_GAP = 60, TOP = 50, PAD = 24;
+var CARD_TEXT_X = 37;
+var CARD_R = 10;
+/* The card's outline, rounded at every corner. Its colour stripe is clipped to it (#cardClip). */
 function cardOutline(h) {
-  return "M0,0H" + (NODE_W - CARD_R) + "A" + CARD_R + "," + CARD_R + " 0 0 1 " + NODE_W + "," + CARD_R +
-         "V" + (h - CARD_R) + "A" + CARD_R + "," + CARD_R + " 0 0 1 " + (NODE_W - CARD_R) + "," + h + "H0Z";
+  var w = NODE_W, r = CARD_R;
+  return "M" + r + ",0H" + (w - r) + "A" + r + "," + r + " 0 0 1 " + w + "," + r +
+         "V" + (h - r) + "A" + r + "," + r + " 0 0 1 " + (w - r) + "," + h +
+         "H" + r + "A" + r + "," + r + " 0 0 1 0," + (h - r) + "V" + r + "A" + r + "," + r + " 0 0 1 " + r + ",0Z";
 }
 var CARD_PATH = cardOutline(NODE_H);
 /* Card density: compact is one line with the icon; detailed adds the second
    line and the third row of counts. */
 function applyDensity() {
   var compact = state.dense === "compact";
-  NODE_TOP = compact ? 34 : 52;
-  NODE_FOOT = compact ? 0 : 26;
+  NODE_TOP = compact ? 34 : 54;
+  NODE_FOOT = compact ? 0 : 28;
   NODE_H = NODE_TOP + NODE_FOOT;
-  GAP = compact ? 8 : 12;
+  GAP = compact ? 10 : 14;
   CARD_PATH = cardOutline(NODE_H);
 }
 

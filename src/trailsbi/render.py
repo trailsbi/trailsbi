@@ -2,7 +2,7 @@
 """Renders the self-contained HTML page.
 
 The page is assembled from the files in ``web/``: ``page.html`` is the skeleton,
-the design system in ``ds/``, ``styles.css`` and ``shell.css`` are inlined into its
+the design system in ``ds/``, ``styles.css``, ``shell.css`` and ``lineage.css`` are inlined into its
 ``<style>`` (see ``styles()``) and the files in ``web/js/`` are
 concatenated, in name order, into its one ``<script>``. Nothing is loaded from
 the network when the page opens.
@@ -56,8 +56,10 @@ def web_text(name: str) -> str:
 def styles() -> str:
     """Everything the Lineage page's <style> holds, in order. The design system comes first; the 1.9.x
     styles of the views not rebuilt yet follow, with the bridge that points their colour names at the 2.0
-    tokens; the 2.0 shell (app bar, sidebar, Appearance) comes last."""
-    return design_system() + _read("styles.css") + _read("ds/tool-bridge.css") + _read("shell.css")
+    tokens; then the 2.0 shell (app bar, sidebar, Appearance), and last the 2.0 Lineage view (its toolbar,
+    map, cards, zoom and the Details pane)."""
+    older = _read("styles.css") + _read("ds/tool-bridge.css")
+    return design_system() + older + _read("shell.css") + _read("lineage.css")
 
 
 def theme() -> str:

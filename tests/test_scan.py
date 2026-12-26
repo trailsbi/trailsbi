@@ -429,18 +429,20 @@ def test_the_page_stands_alone(here, shop):
 
 
 def test_every_table_has_the_same_columns(here, shop):
-    # The user, 9 Dec 2026: the same column widths in every table, so the page looks clean: What 15%, Where
-    # 30%, File 40%, Found 15%; with nothing to show, as for typed rows, File takes 55%.
+    # The user, 9 Dec 2026: the same column widths in every table, so the page looks clean. The 2.0 Scan board
+    # (26 Dec 2026) sets them: What and Found 190px, Where 250px, File the rest; with nothing to show, as for
+    # typed rows, File takes Found's room too.
     tmdl(shop, f"expression 'Api Key' = \"{S}\"\n")
     assert main(["scan", str(shop), "-o", "a.html"]) == 0
     text = (here / "a.html").read_text(encoding="utf-8")
-    tables = re.findall(r"<h2>([^<]+)</h2>.*?<table>(.*?)</table>", text, re.S)
-    widths = {title: re.findall(r'<col class="?c-([\w-]+)"?>', t) for title, t in tables}
+    tables = re.findall(r'<table class="tb-table">(.*?)class="tb-table__title">([^<]+?) <span>', text, re.S)
+    widths = {title: re.findall(r'<col class="?c-([\w-]+)"?>', t) for t, title in tables}
     assert widths["Secrets"] == ["what", "where", "file", "found"]
     assert widths["Typed rows"] == ["what", "where", "file-wide"]
     css = re.search(r"<style>(.*?)</style>", text, re.S).group(1)
-    for name, pc in (("what", 15), ("where", 30), ("file", 40), ("found", 15), ("file-wide", 55)):
-        assert re.search(rf"col\.c-{name}\{{width:{pc}%\}}", css), f"{name} is not {pc}%"
+    for name, w in (("what", "190px"), ("where", "250px"), ("found", "190px")):
+        assert re.search(rf"col\.c-{name}\{{width:{w}\}}", css), f"{name} is not {w}"
+    assert "col.c-file,col.c-file-wide{width:auto}" in css
 
 
 def test_the_json_s_shape(here, shop):

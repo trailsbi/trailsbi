@@ -64,7 +64,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # Rule tables, icon paths, the logo and the Diff and Scan pages' styles are long strings by nature.
-"src/trailsbi/{ai_readiness,bpa,brand,dax_functions,icons,pages}.py" = ["E501"]
+"src/trailsbi/{ai_readiness,bpa,brand,dax_functions,icons,impact_page,pages,scan_command}.py" = ["E501"]
 "tests/*" = ["PLC0415", "E501"]   # fixtures and page snippets are clearer on one line
 
 [tool.pytest.ini_options]
