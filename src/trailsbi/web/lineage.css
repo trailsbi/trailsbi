@@ -96,8 +96,8 @@ svg:not(.detailed) .n .t1{ font-weight: 500 }
 .n .vdiv{ stroke: var(--tb-border) }
 .n .st{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke) }
 .n .st.bad{ stroke: var(--tb-danger); color: var(--tb-danger) }
-.n .nact rect{ rx: 6px }
-.n .nact:hover rect{ fill: var(--tb-surface-emphasis) }
+.n .nact > rect{ rx: 6px }
+.n .nact:hover > rect{ fill: var(--tb-surface-emphasis) }
 .n .nact .aic{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke) }
 .n .nact:hover .aic{ stroke: var(--tb-text-emphasis); color: var(--tb-text-emphasis) }
 svg.detailed .n .nact{ opacity: 1 }                       /* the detailed card's foot always shows it */

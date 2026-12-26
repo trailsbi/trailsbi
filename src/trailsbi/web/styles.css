@@ -163,12 +163,12 @@ svg .n:focus,svg .n:focus-visible{outline:none}
 .n.hid .t1{font-style:italic;fill:var(--muted)}
 .n .ico{fill:none;stroke:var(--c);color:var(--c);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .n .nact{cursor:pointer}
-.n .nact rect{fill:transparent}
-.n .nact:hover rect{fill:var(--hover)}
+.n .nact>rect{fill:transparent}
+.n .nact:hover>rect{fill:var(--hover)}
 .n .nact .aic{fill:none;stroke:var(--muted);color:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .n .nact:hover .aic{stroke:var(--ink);color:var(--ink)}
 .n .nact:focus{outline:none}
-.n .nact:focus-visible rect{fill:var(--hover);stroke:var(--table);stroke-width:1.5}
+.n .nact:focus-visible>rect{fill:var(--hover);stroke:var(--table);stroke-width:1.5}
 .n .st{fill:none;stroke:var(--muted);color:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .n .st.bad{stroke:var(--bad);color:var(--bad)}
 .n.s-report .box{stroke:var(--c);stroke-dasharray:5 3}
@@ -676,12 +676,12 @@ pre .fn:hover{color:#c8ecff;text-decoration-color:currentColor}
 .wi .cnt.zero{opacity:.45}
 .wi .act{cursor:pointer;opacity:0}
 .wi:hover .act,.wi:focus-within .act,.wi.focus .act{opacity:1}
-.wi .act rect{fill:transparent}
-.wi .act:hover rect{fill:var(--hover)}
+.wi .act>rect{fill:transparent}
+.wi .act:hover>rect{fill:var(--hover)}
 .wi .act .aic{fill:none;stroke:var(--muted);color:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .wi .act:hover .aic{stroke:var(--ink);color:var(--ink)}
 .wi .act:focus{outline:none}
-.wi .act:focus-visible rect{fill:var(--hover);stroke:var(--brand);stroke-width:1.5}
+.wi .act:focus-visible>rect{fill:var(--hover);stroke:var(--brand);stroke-width:1.5}
 .wi:hover .box{stroke:var(--c);stroke-width:1.5}
 .wi:focus,.wi:focus-visible{outline:none}
 .wi:focus-visible:not(.focus) .box{stroke:var(--c);stroke-width:2.5;stroke-dasharray:5 3}
