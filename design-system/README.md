@@ -1,0 +1,69 @@
+# TrailsBI 2.0 design system in code
+
+One style file for the 2.0 tool and trailsbi.com. Step 1 of the move to TrailsBI 2.0 (26 Dec 2026).
+
+## What is here
+
+| File | What it is |
+| --- | --- |
+| `src/tokens.json` | Every value: colours (light and dark), fonts, type styles, spacing, radius, shadows, motion, sizes. The one place to change a value. |
+| `src/components.css` | The base parts, written only in tokens. |
+| `src/tool-bridge.css` | Optional, for the move only: points the 1.9.x tool's own colour names at the 2.0 tokens. |
+| `build.py` | Makes `assets/` and `preview.html` from `src/`. |
+| `assets/trailsbi.css` | Tokens and base parts in one file: the file the tool and the site use. |
+| `assets/trailsbi-tokens.css` | The tokens alone. |
+| `assets/icons.svg` | The tool's own icons and logo as an SVG sprite (`#tb-i-<name>`, `#tb-logo`, `#tb-mark`). |
+| `preview.html` | Every token and base part, light and dark side by side, with a Colour / Mono switch. |
+
+Build, from this folder:
+
+    python3 build.py --tool PATH/TO/trailsbi
+
+`--tool` is a checkout of trailsbi/trailsbi. The icons and logo are read from `src/trailsbi/icons.py` and `brand.py` there (parsed, not imported), so the 2.0 icons are the tool's icons. Without `--tool` only the CSS is built.
+
+## Where it comes from
+
+Three references set the look of 2.0: the TrailsBI Design System, the tool mockups and the site mockups. Token names and component names follow the design system. Values follow the boards, because they are the newer, approved drawings. Where the two disagree:
+
+| Thing | Design system file | Boards (used) |
+| --- | --- | --- |
+| Button radius, border | 10px, control border, layered shadow | 8px, hairline border, no shadow |
+| Icon stroke | 2px | 1.75 (a token: `--tb-icon-stroke`) |
+| Sidebar | 240px, grey current item, Appearance in the sidebar footer | 232px, white current item with a ring, Appearance in the app bar |
+| KPI tile | 14px radius, 28px number | 12px radius, 26px number (22px in Summary) |
+| Focus ring | teal | text-emphasis |
+| Code blocks | inverted (light in dark theme) | dark in both themes |
+| Dark danger-subtle, warning-subtle | #3A1416, #3A2A0B | #3B1518, #3A2A0C |
+
+Added beyond the design system file: calculation group, semantic model and report entity colours; line, hatch, scrollbar and code tokens; `text-inverted-subtle` for the closing band; the tool parts the boards draw (app bar, Details pane, nodes, rows, field chips, rule rows, zoom, Cleanup bar) and the site parts (top nav, product window, plain card, band, docs layout, reading text, footer).
+
+## Names
+
+- Custom properties are the design system's names with a `--tb-` prefix: `--tb-surface`, `--tb-text-emphasis`, `--tb-entity-measure`. The prefix keeps them apart from the 1.9.x tool's `--brand` (teal there, near-black in 2.0) and the site's `--paper` and `--ink`, so 2.0 can move in one view at a time.
+- Classes start with `tb-` and follow the design system where it has the part: `tb-btn`, `tb-badge`, `tb-segment`, `tb-nav`, `tb-node`, `tb-kpi`, `tb-table`, `tb-callout`, `tb-code`, `tb-card`, `tb-topnav`, `tb-enter`.
+- Entity colour reaches a part through `--k`, set with a `tb-entity--<kind>` class. `tb-entity` on an icon colours it. `tb-node` and `tb-row` draw the 3px stripe from it.
+
+## Themes and Mono
+
+- Light is the default. Dark follows the system setting until `data-theme="light"` or `"dark"` is set on `<html>`, which is what the tool's switch already does.
+- `data-theme` also works on any element, so one page can show both (the preview does).
+- `data-icons="mono"` on `<html>` turns every entity colour into the secondary text colour and card stripes into the border. Lines, selection, warnings and the hatch keep their colour.
+
+## Using it in the tool (steps 2 to 4)
+
+1. Inline `assets/trailsbi.css` in the page next to `styles.css`, the way `render.py` inlines `styles.css` today. Add `tool-bridge.css` after it while old views remain.
+2. Put `tb-root` on `<body>`. Rebuild the shell (app bar, sidebar, content panel), then each view, with the `tb-` parts.
+3. The Lineage details pane keeps its 1.9.x markup, so the 1.9.6 work (Docked / Popup) can land as 2.0.1 without a clash. Restyle it through the bridge and CSS on its existing classes only.
+4. Icons: the tool's `icon()` keeps drawing from `icons.py`. Add `tb-icon` (and `tb-entity` for kind colour) so the stroke comes from the token.
+5. Fonts: the report is one offline file, so it must not load Google Fonts. The font tokens fall back to Segoe UI on Windows. Embedding Inter and Plus Jakarta Sans in the report (about 100 KB) is the other choice.
+
+A quick check: the 1.9.5 Shop sample with `trailsbi.css` and `tool-bridge.css` added draws with the 2.0 colours in light and dark, and nothing else changes.
+
+## Using it on trailsbi.com (step 6)
+
+The site is the trailsbi/trailsbi.com repo (Eleventy). Its own tokens are in `src/assets/css/tokens.css`, dark only.
+
+1. Copy `assets/trailsbi.css` and `assets/icons.svg` into `src/assets/`. Link the CSS before `base.css` while pages move over.
+2. Self-host Inter, Plus Jakarta Sans and JetBrains Mono with the site's `tools/subset-fonts.py`, as it does for Outfit today.
+3. Swap pages over to the `tb-` parts, home and product pages first, then the 18 page layouts.
+4. Update `DESIGN.md` there: the site gets light and dark, and the old "item-type colours, keep in sync with the report" rule becomes "both use `--tb-entity-*` from one file".

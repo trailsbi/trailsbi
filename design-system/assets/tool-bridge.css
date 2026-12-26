@@ -1,0 +1,29 @@
+/* Optional, for the move to 2.0 only. Load after the 1.9.x styles.css and after trailsbi.css:
+   it points the 1.9.x tool's own colour names at the 2.0 tokens, so views that are not
+   rebuilt yet already wear the new colours, and the Lineage details pane can be restyled
+   without touching its markup (the 1.9.6 work lands later as 2.0.1).
+   Delete this file once every view uses the tb- parts. The triple :root beats the
+   1.9.x theme selectors. */
+:root:root:root{
+  --ground: var(--tb-surface-ground); --paper: var(--tb-surface); --card: var(--tb-surface);
+  --ink: var(--tb-text-emphasis); --muted: var(--tb-text-subtle); --faint: var(--tb-text-muted);
+  --rule: var(--tb-border); --card-line: var(--tb-border); --line: var(--tb-border-subtle);
+  --sunk: var(--tb-surface-muted); --chip: var(--tb-surface-subtle);
+  --hover: var(--tb-surface-emphasis); --hover-strong: var(--tb-surface-emphasis);
+  --sel: color-mix(in srgb, var(--tb-accent) 8%, var(--tb-surface));
+  --sel-strong: color-mix(in srgb, var(--tb-accent) 14%, var(--tb-surface));
+  --sel-line: var(--tb-text-emphasis);
+  --hit: color-mix(in srgb, var(--tb-accent) 20%, var(--tb-surface));
+  --bad: var(--tb-danger); --bad-soft: var(--tb-danger-subtle); --bad-line: color-mix(in srgb, var(--tb-danger) 40%, transparent);
+  --ok-soft: var(--tb-success-subtle);
+  --hatch: var(--tb-hatch); --logo-ink: var(--tb-logo-ink); --on-c: var(--tb-brand-text);
+  --source: var(--tb-entity-source); --query: var(--tb-entity-query); --table: var(--tb-entity-table);
+  --column: var(--tb-entity-column); --calc: var(--tb-entity-calculated); --measure: var(--tb-entity-measure);
+  --calcgroup: var(--tb-entity-calcgroup); --visual: var(--tb-entity-visual); --page: var(--tb-entity-page);
+  --model: var(--tb-entity-model); --report: var(--tb-entity-report);
+  /* 1.9.x used teal as its interface colour. In 2.0 teal is the accent only. */
+  --brand: var(--tb-accent); --brand-ink: var(--tb-accent);
+  --brand-soft: color-mix(in srgb, var(--tb-accent) 12%, var(--tb-surface)); --brand-line: color-mix(in srgb, var(--tb-accent) 45%, var(--tb-surface));
+  --trace-up: var(--tb-edge-up); --trace-down: var(--tb-edge-down);
+  --font: var(--tb-font-sans); --code: var(--tb-font-mono);
+}
