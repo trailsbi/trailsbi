@@ -2,8 +2,8 @@
 """Renders the self-contained HTML page.
 
 The page is assembled from the files in ``web/``: ``page.html`` is the skeleton,
-the design system in ``ds/``, ``styles.css``, ``shell.css``, ``lineage.css`` and ``views.css`` are inlined into its
-``<style>`` (see ``styles()``) and the files in ``web/js/`` are
+the design system in ``ds/``, ``styles.css``, ``shell.css``, ``lineage.css`` and
+``views.css`` are inlined into its ``<style>`` (see ``styles()``) and the files in ``web/js/`` are
 concatenated, in name order, into its one ``<script>``. Nothing is loaded from
 the network when the page opens.
 """
