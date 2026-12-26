@@ -79,7 +79,7 @@ function ruleLink(r, cls, text, label) {
 }
 /* The rule's page as a small icon, with the other actions of a row. */
 function fixIcon(r) {
-  var a = ruleLink(r, "mfix", icon("ui_fix", 14), "How to fix it: " + r.name);
+  var a = ruleLink(r, "mfix", "How to fix", "How to fix it: " + r.name);   // the Health board's text link
   a.title = "How to fix it (opens this rule's page on trailsbi.com)";
   return h("span", {"class": "macts"}, a);
 }
@@ -273,17 +273,22 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
   if (withScore) {
     var score = scored ? Math.round(100 * scoredPassed / scored) : 0;
     var sc = score >= 75 ? "var(--column)" : score >= 50 ? "#b7791f" : "var(--bad)";
-    stats.push(h("div", {"class": "hstat card plain", style: "--c:" + sc,
+    // The AI readiness board's gauge: a ring that fills to the score, then the number and its label.
+    var ring = sg("svg", {"class": "hring", width: 56, height: 56, viewBox: "0 0 56 56", "aria-hidden": "true"}, [
+      sg("circle", {"class": "hring-track", cx: 28, cy: 28, r: 23}),
+      sg("circle", {"class": "hring-fill", cx: 28, cy: 28, r: 23, pathLength: 100,
+                    "stroke-dasharray": score + " 100", transform: "rotate(-90 28 28)"})]);
+    stats.push(h("div", {"class": "hstat card plain hscore", "data-k": "score", style: "--c:" + sc,
                          title: "Share of scored rules with no findings. It checks how the model is set up, not whether Copilot answers correctly."},
-      [h("span", {"class": "bar"}), h("b", null, score + "%"), h("small", null, "structural readiness")]));
+      [h("span", {"class": "bar"}), ring, h("span", {"class": "hstat-t"}, [h("b", null, score + "%"), h("small", null, "structural readiness")])]));
   }
   [[3, "error"], [2, "warning"], [1, "info"]].forEach(function (x) {
     var sv = HSEV[x[0]], n = tally[x[0]];
-    stats.push(h("button", {"class": "hstat card" + (sevSet.has(x[0]) ? " on" : ""), "data-sev": x[0], style: "--c:" + sv.c},
+    stats.push(h("button", {"class": "hstat card" + (sevSet.has(x[0]) ? " on" : "") + (n ? "" : " zero"), "data-sev": x[0], "data-k": x[1], style: "--c:" + sv.c},
       [h("span", {"class": "bar"}), h("b", null, n), h("small", null, x[1] + (x[0] === 1 || n === 1 ? "" : "s"))]));
   });
   if (!state.issueEntity)
-    stats.push(h("div", {"class": "hstat card plain", style: "--c:var(--column)"},
+    stats.push(h("div", {"class": "hstat card plain", "data-k": "pass", style: "--c:var(--column)"},
       [h("span", {"class": "bar"}), h("b", null, passed), h("small", null, "rule" + (passed === 1 ? "" : "s") + " passed")]));
   var out = [h("div", {"class": "hstats", style: "grid-template-columns:repeat(" + cols + ",minmax(0,1fr))"}, stats)];
   if (withScore && catNotes && catNotes[""]) out.push(h("p", {"class": "muted pnote"}, catNotes[""]));

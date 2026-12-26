@@ -73,7 +73,7 @@ var SUM_TILES = [
   ["calculated", "calculated column", "calculated columns", "column", "calccolumn"], ["measures", "measure", "measures", "measure", "measure"],
   ["relationships", "relationship", "relationships", "table", "relationship"], ["sources", "data source", "data sources", "source", "db"],
   ["queries", "Power Query query", "Power Query queries", "query", "query"], ["reports", "report", "reports", "page", "nav_report"],
-  ["pages", "page", "pages", "page", "page"], ["visuals", "data visual", "data visuals", "visual", "v_bar"]
+  ["pages", "page", "pages", "page", "page"], ["visuals", "data visual", "data visuals", "visual", "v_column"]
 ];
 var SUM_HEAD = ["Tables", "Data columns", "Calculated columns", "Measures", "Relationships", "Queries", "Steps"];
 function sumModelRows(S, hide) {
@@ -143,16 +143,17 @@ function buildSummary() {
       .concat(rows.map(function (r) { return h("tr", null, r.map(function (x) { return h("td", null, typeof x === "number" ? x.toLocaleString("en-US") : x); })); })));
   };
   var section = function (body) { return h("section", {"class": "rep sum-body"}, body); };
-  var button = function (label, title, act) {
-    var b = h("button", {"class": "tbtn", type: "button", title: title}, [icon("ui_copy", 14), h("span", null, label)]);
+  var button = function (label, title, act, primary) {
+    var b = h("button", {"class": "tbtn" + (primary ? " tbtn-primary" : ""), type: "button", title: title}, [icon("ui_copy", 14), h("span", null, label)]);
     b.addEventListener("click", function () { copySummary(b, label, act()); });
     return b;
   };
   fill($("sumDoc"), [
     h("div", {"class": "sum-top"}, [
       h("p", {"class": "muted"}, "The size and shape of what was analysed." + (S.total.autoDate ? " " + plural(S.total.autoDate, "automatic date table is", "automatic date tables are") + " left out." : "")),
-      button("Copy summary", "Copies the figures as text, with the names of the semantic models and reports", function () { return summaryText(S, false); }),
-      button("Copy anonymized summary", "The same figures, with Model 1 and Report 1 instead of names", function () { return summaryText(S, true); })
+      // The Summary board: the anonymized copy first, then Copy summary as the one primary button.
+      button("Copy anonymized summary", "The same figures, with Model 1 and Report 1 instead of names", function () { return summaryText(S, true); }),
+      button("Copy summary", "Copies the figures as text, with the names of the semantic models and reports", function () { return summaryText(S, false); }, true)
     ]),
     h("div", {"class": "hstats"}, SUM_TILES.filter(function (t) { return S.total[t[0]] !== null; }).map(function (t) {
       var n = S.total[t[0]];

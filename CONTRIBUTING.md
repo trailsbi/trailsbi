@@ -46,6 +46,7 @@ src/trailsbi/
     styles.css      page styles of the views (1.9.x, moving to the design system one view at a time)
     shell.css       the 2.0 shell: app bar, sidebar, Appearance
     lineage.css     the 2.0 Lineage view: toolbar, map cards and lines, zoom, graph controls, Details pane
+    views.css       the 2.0 Model, Reports, Health, AI readiness and Summary views
     js/*.js         page script, concatenated in name order into one <script>
 ```
 

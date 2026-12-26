@@ -64,6 +64,8 @@ the Details pane follow the Lineage, Controls, Cards, Canvas and Details pane bo
 and block headings in `web/js/02-graph-state.js` and `03-layout.js`); the Details pane is restyled only, its markup unchanged.
 Scan and Diff follow their boards with the `tb-kpi`, `tb-table` and `tb-panel` parts, and names in Diff carry their kind's icon.
 
+Step 3, second part: Model (list, code and diagram), Reports with Cleanup, Health, AI readiness and Summary follow their boards, through `web/views.css` on the views' existing markup, with small markup changes only: Health's "How to fix" text link and severity tiles, the AI readiness ring, Summary's primary Copy summary, and code blocks one step under their row.
+
 Rules from the first review of step 3 (27 Dec 2026), also on the Cards board and in the design system's LineageNode and Antipatterns pages:
 
 - A card or row action (Show in Model, Show in Reports) uses the sidebar icon of the view it opens, the same glyph drawn the same way.

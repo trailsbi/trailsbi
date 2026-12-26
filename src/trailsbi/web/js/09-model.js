@@ -228,7 +228,7 @@ function modelBlock(m) {
       ])
     ]));
     if (it.x) rows.push(codeBlock(it.x, it.l === "DAX" ? "dax" : "m",
-                                  {"class": "mcode", "data-i": i, hidden: true, style: "margin-left:" + (it.d * 24) + "px"}));
+                                  {"class": "mcode", "data-i": i, hidden: true, style: "margin-left:" + (it.d * 24 + 24) + "px"}));
   });
   addKids(body, rows);
   return sec;
