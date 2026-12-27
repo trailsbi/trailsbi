@@ -121,6 +121,9 @@ svg.focusing .e.lit{ opacity: .6; stroke-width: 1.2 }
 svg.focusing .e.lit.direct{ opacity: 1; stroke-width: 2 }
 svg.focusing .e.lit.upe{ stroke: var(--tb-edge-up) }
 svg.focusing .e.lit.downe{ stroke: var(--tb-edge-down) }
+/* Cards on the selected card's path: a stroke a step stronger than hover and weaker than the selection ring
+   (the design system's tb-node--connected). In Mono the side is part of the same stroke. */
+svg.focusing .n:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle); stroke-width: 1 }
 .n.focus .box{ stroke: var(--tb-text-emphasis); stroke-width: 2; fill: var(--tb-surface); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .08)) }
 /* Search: matches keep their strength and get the accent ring. */
 .n.match .box{ fill: color-mix(in srgb, var(--tb-accent) 6%, var(--tb-surface)); stroke: var(--tb-accent); stroke-width: 1.5 }

@@ -297,6 +297,7 @@
   --tb-entity-report: var(--tb-text-subtle);
   --tb-stripe: var(--tb-border);
   --tb-stripe-hover: var(--tb-border-control);
+  --tb-stripe-connected: var(--tb-text-subtle);
   --tb-stripe-selected: var(--tb-text-emphasis);
   --tb-stripe-width: 1px;
 }
@@ -606,6 +607,9 @@
   transition: opacity var(--tb-duration-base) var(--tb-ease-standard);
 }
 .tb-node:hover{ border-color: var(--tb-border-control); border-left-color: var(--tb-stripe-hover, var(--tb-stripe, var(--k))) }
+/* Connected: a card on the selected card's path. Its stroke is a step stronger than hover (text-subtle against
+   border-control), so the path reads at a glance without competing with the selection ring. */
+.tb-node--connected, .tb-node--connected:hover{ border-color: var(--tb-text-subtle); border-left-color: var(--tb-stripe-connected, var(--tb-stripe, var(--k))) }
 .tb-node:is(.tb-node--selected, [aria-pressed="true"]){ border-color: var(--tb-text-emphasis); border-left-color: var(--tb-stripe-selected, var(--k)); box-shadow: 0 0 0 1px var(--tb-text-emphasis), var(--tb-shadow-selected) }
 .tb-node--dimmed{ opacity: .38 }
 .tb-node--hidden .tb-node__name{ font-style: italic }

@@ -337,6 +337,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .wi .act .aic{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke, 1.75) }
 .wi .act:hover .aic{ stroke: var(--tb-text-emphasis); color: var(--tb-text-emphasis) }
 .wi:hover .box{ stroke: var(--tb-border-control); stroke-width: 1 }
+svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle); stroke-width: 1 }   /* on the path: tb-node--connected */
 .wi.focus .box{ stroke: var(--tb-text-emphasis); stroke-width: 2 }
 .wi:focus-visible:not(.focus) .box{ stroke: var(--tb-text-emphasis); stroke-width: 2; stroke-dasharray: none }
 .wi.match .box{ fill: color-mix(in srgb, var(--tb-warning-subtle, #FEF3C7) 60%, var(--tb-surface)); stroke: var(--tb-text-emphasis); stroke-width: 1 }
