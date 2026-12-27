@@ -163,9 +163,9 @@
   --tb-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.12);
   --tb-shadow-window: 0 10px 40px rgba(0, 0, 0, 0.06);
   --tb-track: var(--tb-surface-muted);
-  --tb-ribbon-bg: var(--tb-surface-muted);
-  --tb-ribbon-border: var(--tb-border);
-  --tb-ribbon-pad: 6px 8px;
+  --tb-ribbon-bg: transparent;
+  --tb-ribbon-border: transparent;
+  --tb-ribbon-pad: 0;
 }
 [data-theme="dark"]{
   color-scheme: dark;
@@ -560,8 +560,8 @@
 .tb-page-header__actions{ display: flex; gap: 8px; margin-left: auto }
 .tb-toolbar{ position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
 .tb-toolbar__gap{ flex: 1 }
-/* Ribbon layout. The toolbar sits above the view. In light it is a strip with the map background
-   (surface-muted), a subtle border and rounded corners; in dark it draws nothing and the controls sit on the page. Under it, 8px apart, the view:
+/* Ribbon layout. The toolbar sits above the view and draws nothing of its own: the controls sit on the
+   page with their own backgrounds. The --tb-ribbon-* variables are kept (transparent, 0) so a theme can bring a strip back. Under it, 8px apart, the view:
      <main class="tb-main tb-main--ribbon"><div class="tb-toolbar tb-ribbon"/>
        <div class="tb-view"><div class="tb-canvas"/><aside class="tb-pane"/></div></main>
    - A view that draws a map or graph (Lineage, Workspace) puts it in .tb-canvas, which is a card of its own.
@@ -647,7 +647,11 @@
 .tb-node__sub{ padding: 1px 10px 0 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
 .tb-node__foot{ display: flex; align-items: center; gap: 8px; height: 28px; margin-top: auto; padding: 0 4px 0 10px; border-top: 1px solid var(--tb-border-subtle) }
 .tb-node__sep{ width: 1px; height: 14px; background: var(--tb-border) }
-.tb-node__open{ margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--tb-radius-sm); color: var(--tb-text-subtle) }
+/* One size for every action button on an entity card or row (Show in Lineage, Show in Model, Show in Reports,
+   DAX or M, Health and AI readiness counts): the size of the buttons on Lineage cards, a 22px box with a 14px icon. */
+:root{ --tb-act-size: 22px; --tb-act-icon: 14px }
+.tb-node__open{ margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size); height: var(--tb-act-size); border-radius: var(--tb-radius-sm); color: var(--tb-text-subtle) }
+.tb-node__open > .tb-icon, .tb-act > .tb-icon{ width: var(--tb-act-icon); height: var(--tb-act-icon) }
 .tb-node__open:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
 .tb-node--detailed{ height: 82px }
 .tb-node--compact{ flex-direction: row; align-items: center; gap: 8px; height: var(--tb-row-height); padding: 0 10px }
@@ -771,11 +775,18 @@
 /* Row actions: icon buttons and a rule's count at a row's right end, like the wrench (How to fix it). They show
    when the row is pointed at or has focus, always on a touch screen, and on every row when View options'
    "Show actions on hover only" is off (tb-show-actions on any ancestor). They stay in the tab order. */
-.tb-act{ display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-sm); background: var(--tb-surface); color: var(--tb-text-subtle) }
+.tb-act{ display: inline-flex; align-items: center; justify-content: center; min-width: var(--tb-act-size); height: var(--tb-act-size); padding: 0 4px; box-sizing: border-box; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-sm); background: var(--tb-surface); color: var(--tb-text-subtle) }
 .tb-act:hover{ color: var(--tb-text-emphasis); background: var(--tb-surface-muted) }
-:is(.tb-rule__head, .tb-row) > :is(.tb-act, .tb-rule__count, .tb-actions){ opacity: 0; transition: opacity var(--tb-duration-fast, .12s) }
-:is(.tb-rule__head, .tb-row):is(:hover, :focus-within) > :is(.tb-act, .tb-rule__count, .tb-actions), .tb-show-actions :is(.tb-act, .tb-rule__count, .tb-actions){ opacity: 1 }
-@media (hover: none){ :is(.tb-rule__head, .tb-row) > :is(.tb-act, .tb-rule__count, .tb-actions){ opacity: 1 } }
+/* Actions show on hover or focus only, on every entity card and row: rule rows, Model rows, Details pane cards,
+   Model diagram table headers and Lineage cards. View options, "Show actions on hover only" off, sets .tb-show-actions. */
+:is(.tb-rule__head, .tb-row, .tb-node__foot, .tb-dtable__head) > :is(.tb-act, .tb-rule__count, .tb-actions, .tb-node__open){ opacity: 0; transition: opacity var(--tb-duration-fast, .12s) }
+:is(.tb-rule__head, .tb-row):is(:hover, :focus-within) > :is(.tb-act, .tb-rule__count, .tb-actions), :is(.tb-node, .tb-dtable):is(:hover, :focus-within) :is(.tb-node__foot, .tb-dtable__head) > :is(.tb-act, .tb-actions, .tb-node__open), .tb-show-actions :is(.tb-act, .tb-rule__count, .tb-actions, .tb-node__open){ opacity: 1 }
+.tb-row .tb-badge{ height: var(--tb-act-size); box-sizing: border-box }
+@media (hover: none){ :is(.tb-rule__head, .tb-row, .tb-node__foot, .tb-dtable__head) > :is(.tb-act, .tb-rule__count, .tb-actions, .tb-node__open){ opacity: 1 } }
+/* Model diagram: a table header holds Show in Lineage (tb-act) at its right end, shown on hover; column rows have no side stripe. */
+.tb-dtable__head{ display: flex; align-items: center; gap: 8px }
+.tb-dtable__head > .tb-act{ margin-left: auto }
+.tb-dtable__col{ border-left: 0 }
 .tb-rule__body{ padding: 4px 14px 14px 40px; font-size: var(--tb-ui-s-size); color: var(--tb-text) }
 
 .tb-actionbar{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--tb-text-emphasis); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-selected) }

@@ -35,11 +35,11 @@
 .mrow .mtw::before{ border-color: var(--tb-text-subtle); border-width: 0 1.75px 1.75px 0; border-style: solid }
 .macts{ gap: 6px; align-items: center }
 .macts button{ color: var(--tb-text-subtle); border-radius: 6px }
-.macts .mcodebtn{ min-width: 24px; height: 24px; padding: 0 5px; border: 1px solid var(--tb-border); font-size: 11px; font-weight: 600 }
+.macts .mcodebtn{ min-width: var(--tb-act-size, 22px); height: var(--tb-act-size, 22px); padding: 0 4px; border: 1px solid var(--tb-border); font-size: 11px; font-weight: 600 }
 .macts .mcodebtn:hover, .macts .mcodebtn.on{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
-.macts .mlin{ display: inline-flex; align-items: center; padding: 3px }
+.macts .mlin{ display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size, 22px); height: var(--tb-act-size, 22px); padding: 0 }
 .macts .mlin:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
-.mrow .mhealth{ height: 20px; padding: 0 7px; border-radius: 6px; background: var(--tb-warning-subtle); color: var(--tb-warning); font-size: 12px; font-weight: 500 }
+.mrow .mhealth{ height: var(--tb-act-size, 22px); box-sizing: border-box; padding: 0 7px; border-radius: 6px; background: var(--tb-warning-subtle); color: var(--tb-warning); font-size: 12px; font-weight: 500 }
 .mrow .mhealth:hover{ background: color-mix(in srgb, var(--tb-warning) 18%, var(--tb-surface)) }
 .mrow .mcount{ background: var(--tb-surface-subtle); color: var(--tb-text); border-radius: 6px }
 pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); color: var(--tb-code-text); padding: 12px 14px; margin: 0 0 8px; font-size: 13px }
@@ -102,7 +102,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 @media (hover: none){ .hrule > summary .hcnt{ opacity: 1 } }
 /* How to fix: a wrench beside the count, a hover control like the row's other actions (its room is kept,
    and View options' "Actions on hover" switched off shows it all the time). UI icons stay in the text colour. */
-.macts .mfix{ width: 26px; height: 26px; padding: 0; justify-content: center; border-radius: 6px; color: var(--tb-text-subtle) }
+.macts .mfix{ width: var(--tb-act-size, 22px); height: var(--tb-act-size, 22px); padding: 0; justify-content: center; border-radius: 6px; color: var(--tb-text-subtle) }
 .macts .mfix:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
 .hbody{ padding: 0 14px 14px 40px }
 .hbody > p, .hbody > p.muted{ margin: 0 0 10px; font-size: 13px; color: var(--tb-text) }
@@ -173,7 +173,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .dcard.hid .dhead b{ color: var(--tb-text-emphasis) }
 .dfield{ color: var(--tb-text-emphasis) }
 .dfield.hid span{ color: var(--tb-text) }
-.dfield.keyhl{ background: var(--tb-surface-emphasis); box-shadow: inset 2px 0 0 var(--tb-text-emphasis) }
+.dfield.keyhl{ background: var(--tb-surface-emphasis); box-shadow: none }   /* no side stripe on columns */
 /* Relationships: quiet grey lines; the one in focus, and the path being traced, in the emphasis colour. */
 .dlines .line{ stroke: var(--tb-text-muted); stroke-width: 1.25 }
 .dlines .drel:hover .line, .dlines .drel.sel .line, .dlines .drel.lit .line, .dlines .drel.run .line{ stroke: var(--tb-text-emphasis); stroke-width: 1.75 }
@@ -406,3 +406,14 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
   :root:not([data-theme="light"]) .ct-row input[type="checkbox"]:checked{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317181B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l6 6M11 5l-6 6'/%3E%3C/svg%3E") }
   :root:not([data-theme="light"]) #cleanPop.c-in .ct-row input[type="checkbox"]:checked{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317181B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4'/%3E%3C/svg%3E") }
 }
+
+/* One size for every action on an entity card or row (the design system's --tb-act-size and --tb-act-icon): the
+   size of the buttons on Lineage cards. Actions show on hover or focus only, unless View options' "Show actions on
+   hover only" is off (body.show-actions). */
+.fact-btn{ width: var(--tb-act-size, 22px); height: var(--tb-act-size, 22px); padding: 0; align-items: center; justify-content: center }
+.dhead .dlin{ display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size, 22px); height: var(--tb-act-size, 22px);
+  margin-left: auto; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--tb-text-subtle); cursor: pointer; opacity: 0 }
+.dhead .dlin:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.dhead .dlin .ic{ color: currentColor; stroke-width: var(--tb-icon-stroke) }
+.dcard:hover .dlin, .dcard:focus-within .dlin, body.show-actions .dhead .dlin{ opacity: 1 }
+@media (hover: none){ .dhead .dlin{ opacity: 1 } }

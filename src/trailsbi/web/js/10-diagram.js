@@ -423,12 +423,16 @@ function dRelKeys(dg) {
 function dTableIcon(t) {
   return t.k === "calc" ? "calctable" : t.k === "fieldparam" ? "fieldparam" : t.k === "calcgroup" ? "calcgroup" : "table";
 }
+/* The table's card on the lineage map, for the header's Show in lineage button (shown on hover). */
+function dTableLineageId(mkey, name) { var id = "t:" + mkey + "\u241e" + name; return byId.has(id) ? id : ""; }
 function dTableCard(t, p, mkey, keys) {
   var c = t.k === "calc" ? "var(--calc)" : t.k === "calcgroup" ? "var(--calcgroup)" : "var(--table)";
   var shown = t.cols.filter(function (f) { return keys[t.n + "\u241e" + f.n]; });   // relationship keys only
   return h("div", {"class": "dcard" + (t.h ? " hid" : ""), "data-t": t.n, "data-m": mkey, tabindex: 0,
                    style: "left:" + p.x + "px;top:" + p.y + "px;width:" + p.w + "px;--c:" + c}, [
-    h("div", {"class": "dhead"}, [icon(dTableIcon(t), 16), h("b", null, t.n)]),
+    h("div", {"class": "dhead"}, [icon(dTableIcon(t), 16), h("b", null, t.n),
+      dTableLineageId(mkey, t.n) ? h("button", {"class": "dlin", "data-go-id": dTableLineageId(mkey, t.n), title: "Show in lineage",
+                                                "aria-label": "Show " + t.n + " in the lineage map"}, icon("nav_lineage", 14)) : null]),
     shown.length ? h("div", {"class": "dfields"}, shown.map(function (f) { return dFieldRow(f, "column", t.n); })) : null
   ]);
 }
