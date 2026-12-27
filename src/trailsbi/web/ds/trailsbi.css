@@ -546,11 +546,11 @@
 .tb-page-header__actions{ display: flex; gap: 8px; margin-left: auto }
 .tb-toolbar{ position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
 .tb-toolbar__gap{ flex: 1 }
-/* The toolbar as a ribbon: its own rounded strip above the content panel, so it reads as the view's controls
-   and not as a header of the page. <main class="tb-main tb-main--ribbon"><div class="tb-toolbar tb-ribbon"/>
+/* The toolbar as a ribbon: a plain holder for the view's controls above the content panel, with no padding,
+   background or border of its own, so the controls sit on the page and it never reads as a header. <main class="tb-main tb-main--ribbon"><div class="tb-toolbar tb-ribbon"/>
    <div class="tb-panel"><div class="tb-view">..</div></div></main> */
 .tb-main--ribbon{ gap: 8px; overflow: visible; background: transparent; border: 0; border-radius: 0 }
-.tb-toolbar.tb-ribbon{ flex: none; padding: 8px 12px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface) }
+.tb-toolbar.tb-ribbon{ flex: none; padding: 0; border: 0; border-radius: 0; background: transparent }
 .tb-panel{ flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl) }
 .tb-view{ flex: 1 1 0; display: flex; min-height: 0; overflow: hidden }
 .tb-content{ flex: 1 1 600px; min-width: 0; min-height: 0; overflow: auto; background: var(--tb-surface-muted) }
