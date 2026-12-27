@@ -265,6 +265,7 @@ function cleanPaint() {
   doc.classList.toggle("cleaning", CLEAN.on);
   doc.classList.toggle("c-in", CLEAN.mode === "include");
   $("cleanBar").classList.toggle("c-in", CLEAN.mode === "include");
+  $("cleanPop").classList.toggle("c-in", CLEAN.mode === "include");   // List View's boxes follow the mode too
   if (!CLEAN.on) return;
   cleanIndex();
   $("cleanModeEx").setAttribute("aria-pressed", String(CLEAN.mode === "exclude"));

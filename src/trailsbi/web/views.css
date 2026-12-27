@@ -349,3 +349,60 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
   border: 1.5px dashed var(--tb-entity-model); border-radius: 3px }
 /* Workspace zoom: the Lineage map's floating control, at the canvas's bottom right. */
 .zoom #wsZLevel, .zoom #mdZLevel{ min-width: 0; padding: 0 8px; border: 0; color: var(--tb-text-emphasis); font-size: var(--tb-ui-s-size); font-variant-numeric: tabular-nums }
+
+/* ---------- Filter (a page built with --filter) and Cleanup's List View, in the 2.0 parts ----------
+   The chip is a toolbar button like Cleanup; the banner is a quiet strip in the report card; the
+   summary and List View are dialogs like the design system's popovers: 12px corners, the float shadow. */
+.filter-chip{ height: 36px; gap: 8px; padding: 0 12px; border: 1px solid var(--tb-border); border-radius: 8px; background: var(--tb-surface);
+  color: var(--tb-text-emphasis); font: 500 14px var(--tb-font-sans, inherit) }
+.filter-chip:hover{ border-color: var(--tb-border-control); background: var(--tb-surface-emphasis) }
+.filter-chip .ic{ color: var(--tb-text-subtle) }
+.filter-chip:focus-visible{ outline: 2px solid var(--tb-focus, var(--tb-text-emphasis)); outline-offset: 2px }
+.rep-filter{ gap: 8px; margin: 0 18px 12px; padding: 8px 12px; border: 1px solid var(--tb-border-subtle); border-radius: 8px;
+  background: var(--tb-surface-muted); color: var(--tb-text-subtle); font-size: 13px }
+.rep-filter .ic{ color: var(--tb-text-subtle) }
+#filterPop, #cleanPop{ border: 1px solid var(--tb-border); border-radius: 12px; background: var(--tb-surface); color: var(--tb-text-emphasis);
+  box-shadow: var(--tb-shadow-menu) }
+#filterPop::backdrop, #cleanPop::backdrop{ background: rgba(0, 0, 0, .28) }
+#filterPop .fp-head, #cleanPop .fp-head{ padding: 16px 18px 6px }
+#filterPop h2, #cleanPop h2{ font-size: 16px; font-weight: 600; color: var(--tb-text-emphasis) }
+#filterPop .ab-x, #cleanPop .ab-x{ width: 28px; height: 28px; margin: -4px -6px -4px 0; padding: 0; font-size: 0; color: var(--tb-text-subtle) }
+#filterBody{ gap: 14px; padding: 4px 18px 18px; font-size: 13px }
+#filterBody .fp-src{ color: var(--tb-text-subtle) }
+#filterBody code{ font-family: var(--tb-font-mono, monospace); font-size: 12px; color: var(--tb-text-emphasis) }
+.fp-tally{ gap: 8px; background: none; border: 0; border-radius: 0 }
+.fp-tally div{ padding: 10px 12px; border: 1px solid var(--tb-border); border-radius: 10px; background: var(--tb-surface) }
+.fp-tally b{ font-size: 18px; font-weight: 600; color: var(--tb-text-emphasis) }
+.fp-tally span{ color: var(--tb-text-subtle) }
+.fp-kind{ height: 20px; display: inline-flex; align-items: center; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 500;
+  background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.fp-n{ color: var(--tb-text-subtle) }
+.fp-rule.none .fp-n{ color: var(--tb-danger) }
+.fp-out summary{ font-weight: 600; color: var(--tb-text-emphasis) }
+.fp-out ul{ color: var(--tb-text-subtle) }
+.fp-note{ padding: 10px 12px; border: 0; border-radius: 8px; background: var(--tb-surface-muted); color: var(--tb-text-subtle) }
+/* List View: the search box and rows in the 2.0 parts, and the same checkboxes as on the page:
+   a red cross under Leave out marked, a green tick under Keep only marked. */
+.cp-top{ padding: 6px 18px 10px }
+.cp-top .pop-find{ height: 36px; padding: 0 10px; border: 1px solid var(--tb-border); border-radius: 8px; background: var(--tb-surface) }
+.cp-top .pop-find:focus-within{ border-color: var(--tb-border-control); box-shadow: none }
+.cp-top .pop-find input{ color: var(--tb-text-emphasis); font-size: 13px }
+.cp-top .muted{ color: var(--tb-text-subtle) }
+.ct-group{ color: var(--tb-text-subtle) }
+.ct-row{ min-height: 30px; padding: 2px 6px; border-radius: 6px; color: var(--tb-text-emphasis) }
+.ct-row:hover{ background: var(--tb-surface-emphasis) }
+.ct-row .ct-side{ color: var(--tb-text-subtle) }
+.ct-row.is-out .ct-l{ color: var(--tb-text-subtle) }
+.ct-row input[type="checkbox"]{ -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0; box-sizing: border-box;
+  border: 1.5px solid var(--tb-border-control); border-radius: 4px; background: var(--tb-surface) center / 12px 12px no-repeat; cursor: pointer }
+.ct-row input[type="checkbox"]:checked{ border-color: var(--tb-danger-emphasis); background-color: var(--tb-danger-emphasis); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l6 6M11 5l-6 6'/%3E%3C/svg%3E") }
+#cleanPop.c-in .ct-row input[type="checkbox"]:checked{ border-color: var(--tb-success); background-color: var(--tb-success); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4'/%3E%3C/svg%3E") }
+.ct-row input[type="checkbox"]:disabled{ opacity: .5; cursor: default }
+.ct-row input[type="checkbox"]:focus-visible{ outline: 2px solid var(--tb-focus, var(--tb-text-emphasis)); outline-offset: 2px }
+/* In dark the boxes are light, so the cross and tick are drawn in the dark surface colour, as on the page. */
+:root[data-theme="dark"] .ct-row input[type="checkbox"]:checked{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317181B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l6 6M11 5l-6 6'/%3E%3C/svg%3E") }
+:root[data-theme="dark"] #cleanPop.c-in .ct-row input[type="checkbox"]:checked{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317181B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4'/%3E%3C/svg%3E") }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .ct-row input[type="checkbox"]:checked{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317181B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l6 6M11 5l-6 6'/%3E%3C/svg%3E") }
+  :root:not([data-theme="light"]) #cleanPop.c-in .ct-row input[type="checkbox"]:checked{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317181B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4'/%3E%3C/svg%3E") }
+}
