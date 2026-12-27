@@ -198,6 +198,13 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 /* Pages, the page's layout and its filters sit side by side in the card, as three panels with gaps between. */
 .row1{ grid-template-columns: 230px minmax(0, 1fr) 230px; gap: 16px; padding: 0 18px 18px; height: 400px }
 .rep.fcollapsed .row1{ grid-template-columns: 230px minmax(0, 1fr) 38px }
+/* Narrower screens: Filters go under the pages, so the layout takes both rows and the full width. */
+@media (max-width: 1180px){
+  .row1, .rep.fcollapsed .row1{ grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: minmax(120px, 1fr) auto }
+  .rside{ border-right: 0 }
+  .rfilters, .rep.fcollapsed .rfilters{ border: 1px solid var(--tb-border); border-radius: 12px; overflow: auto }
+  .rep.fcollapsed .rfilters{ padding: 8px 12px }
+}
 .rside{ border-right: 0; padding: 0; overflow: auto }
 .rep h5, .rep h5.phead{ margin: 0 0 8px; padding: 0; border-bottom: 0; font-size: 11px; font-weight: 600; letter-spacing: .05em;
   text-transform: uppercase; color: var(--tb-text-emphasis); justify-content: flex-start; gap: 6px }

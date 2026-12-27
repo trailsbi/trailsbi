@@ -77,6 +77,9 @@ function sizeReportRows(root) {
     var row = sec.querySelector(".row1"), c = sec.querySelector(".rcanvas");
     if (!row || !c || !c.clientWidth) return;
     var h = Math.max(380, Math.min(cap, Math.round(c.clientWidth * 9 / 16)));
+    // On a narrower screen Filters sit under the pages: keep room for a few pages above them.
+    var fl = sec.querySelector(".rfilters");
+    if (fl && window.matchMedia && window.matchMedia("(max-width: 1180px)").matches) h = Math.max(h, fl.offsetHeight + 16 + 214);
     row.style.height = h + "px";
   });
 }
