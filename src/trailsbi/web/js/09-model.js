@@ -21,16 +21,16 @@ var MKIND_OF = {};
 MKINDS.forEach(function (g) { g.of.forEach(function (k) { MKIND_OF[k] = g.k; }); });
 function mGroup(k) { return MKIND_OF[k] || "other"; }
 /* A row's kind for the filter: like mGroup, but a calculation group's own row counts with its items. */
-function mRowGroup(it) { return it.k === "table" && /calculation group/.test(it.t) ? "calcgroup" : mGroup(it.k); }
+function mRowGroup(it) { return it.k === "table" && /calculation group/.test(mType(it)) ? "calcgroup" : mGroup(it.k); }
 /* Kinds the Model view leaves out: parameters and expressions, annotations,
    and model / culture / perspective entries. */
 var MSKIP = {expression: 1, annotation: 1, other: 1};
 function mShown(it) { return !MSKIP[mGroup(it.k)] && (state.mdShowAuto || !it.auto); }
 function mIcon(it) {
   switch (it.k) {
-    case "table": return /field parameter/.test(it.t) ? "fieldparam" : /calculation group/.test(it.t) ? "calcgroup"
-                       : /calculated/.test(it.t) ? "calctable" : "table";
-    case "column": return /calculated/.test(it.t) ? "calccolumn" : "column";
+    case "table": return /field parameter/.test(mType(it)) ? "fieldparam" : /calculation group/.test(mType(it)) ? "calcgroup"
+                       : /calculated/.test(mType(it)) ? "calctable" : "table";
+    case "column": return /calculated/.test(mType(it)) ? "calccolumn" : "column";
     case "measure": return "measure";
     case "calculationItem": return "calcitem";
     case "hierarchy": return "v_tree";
@@ -48,8 +48,7 @@ function mIcon(it) {
   }
 }
 function mColor(it) {
-  if (it.k === "column" && /calculated/.test(it.t)) return "var(--calc)";
-  if (it.k === "table" && /calculated/.test(it.t)) return "var(--calc)";
+  if ((it.k === "column" || it.k === "table") && /calculated/.test(mType(it))) return "var(--calc)";
   var g = mRowGroup(it);
   for (var i = 0; i < MKINDS.length; i++) if (MKINDS[i].k === g) return MKINDS[i].c;
   return "var(--page)";
@@ -67,7 +66,7 @@ function mHiddenKind(g) { return (g === "relationship" && !state.mdShowRel) || (
 function mChildRank(it) {
   if (it.k === "partition") return 0;
   if (it.k === "calculationItem") return 0.5;           // a calculation group's items come first
-  if (it.k === "column") return /calculated/.test(it.t) ? 2 : 1;
+  if (it.k === "column") return /calculated/.test(mType(it)) ? 2 : 1;
   if (it.k === "hierarchy") return 3;
   if (it.k === "measure") return 4;
   return 6;
@@ -113,6 +112,9 @@ function mArrange(list) {
   return out;
 }
 
+/* A row's kind is the first part of its line ("calculated table · Import · ..."), never the counts after it: Sort
+   by adds "· 1 calculated column" to a table's line. */
+function mType(it) { return String(it.t || "").split(" · ")[0]; }
 /* What Sort by goes by. The label is for the counts a table's row doesn't have already. */
 var MSORTS = {steps: ["Power Query step", "Power Query steps"], columns: null,
               calculated: ["calculated column", "calculated columns"], measures: null};
@@ -120,7 +122,7 @@ function mTableSize(tbl, kids) {
   var node = tbl.id ? byId.get(tbl.id) : null, heads = kids.map(function (g) { return g[0]; });
   var cols = heads.filter(function (x) { return x.k === "column"; });
   return {steps: ((node && node.detail && node.detail.steps) || []).length, columns: cols.length,
-          calculated: cols.filter(function (x) { return /calculated/.test(x.t); }).length,
+          calculated: cols.filter(function (x) { return /calculated/.test(mType(x)); }).length,
           measures: heads.filter(function (x) { return x.k === "measure"; }).length};
 }
 /* The rows with the biggest tables first, each with what is in it. Tables of the same size, and

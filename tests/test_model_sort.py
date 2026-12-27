@@ -84,3 +84,12 @@ def test_the_views_have_the_options(fixtures, build):
     page = build(fixtures / "Shop")[0].read_text(encoding="utf-8")
     assert all(f'<option value="{v}"' in page for v in ("", "steps", "columns", "calculated", "measures"))
     assert '<input type="checkbox" id="rpOther" checked>' in page  # non-data visuals show at first
+
+
+def test_sorting_by_calculated_columns_keeps_each_table_a_table(tmp_path):
+    # The user, 28 Dec 2026: Most calculated columns turned every table's icon into a calculated table's,
+    # because the icon read "calculated" in the count that Sort by adds to the line. The kind is the line's
+    # first part.
+    rows = dict(order(tmp_path, "calculated"))
+    assert rows["Few"].endswith(" · 2 calculated columns")
+    assert rows["Few"].split(" · ")[0] == "table"

@@ -195,6 +195,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 /* ---------- Reports (Reports board) ---------- */
 #reportDoc .rep{ overflow: visible }
 #reportDoc .rep-h{ padding: 18px 18px 10px }
+#reportDoc .rep.collapsed .rep-h{ padding-bottom: 18px }   /* collapsed: the same room above and below */
 /* Pages, the page's layout and its filters sit side by side in the card, as three panels with gaps between. */
 .row1{ grid-template-columns: 230px minmax(0, 1fr) 230px; gap: 16px; padding: 0 18px 18px; height: 400px }
 .rep.fcollapsed .row1{ grid-template-columns: 230px minmax(0, 1fr) 38px }
