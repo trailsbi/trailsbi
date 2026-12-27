@@ -318,7 +318,26 @@ function applyWsDensity() {
   WS_H = WS_HEAD + WS_FOOT;
   WS_GAP = compact ? 10 : 16;
 }
-var WSV = {focus: null, pos: new Map(), els: new Map(), edges: [], hits: [], hitIdx: -1};
+var WSV = {focus: null, pos: new Map(), els: new Map(), edges: [], hits: [], hitIdx: -1, zoom: 1, w: 0, h: 0};
+/* Zoom, as on the Lineage map: the buttons scale the drawing, Fit shows all of it, 100% resets. */
+function wsSizeSvg() {
+  var svgEl = $("wsSvg");
+  if (!WSV.w) return;
+  svgEl.setAttribute("width", Math.round(WSV.w * WSV.zoom));
+  svgEl.setAttribute("height", Math.round(WSV.h * WSV.zoom));
+  $("wsZLevel").textContent = Math.round(WSV.zoom * 100) + "%";
+}
+function wsSetZoom(z) { WSV.zoom = Math.max(0.2, Math.min(2, z)); wsSizeSvg(); }
+function wsFitZoom() {
+  var cv = $("wsCanvas");
+  if (!WSV.w || !WSV.h || !cv.clientWidth) return;
+  wsSetZoom(Math.min((cv.clientWidth - 16) / WSV.w, (cv.clientHeight - 16) / WSV.h, 1));
+  cv.scrollTo(0, 0);
+}
+$("wsZIn").addEventListener("click", function () { wsSetZoom(WSV.zoom * 1.25); });
+$("wsZOut").addEventListener("click", function () { wsSetZoom(WSV.zoom / 1.25); });
+$("wsZLevel").addEventListener("click", function () { wsSetZoom(1); });
+$("wsZFit").addEventListener("click", wsFitZoom);
 /* Rounded at every corner; the kind's 3px stripe is clipped to it (#wsClip). */
 function wsCardPath(w, hh, r) {
   return "M" + r + ",0H" + (w - r) + "A" + r + "," + r + " 0 0 1 " + w + "," + r +
@@ -537,8 +556,8 @@ function wsRender() {
   var width = WS_PAD * 2 + n * WS_W + (n - 1) * WS_COL, height = Math.max(maxY, empty ? WS_TOP + 40 : 0) + WS_PAD;
   var svgEl = $("wsSvg");
   svgEl.setAttribute("viewBox", "0 0 " + width + " " + height);
-  svgEl.setAttribute("width", width);
-  svgEl.setAttribute("height", height);
+  WSV.w = width; WSV.h = height;
+  wsSizeSvg();
   fill(svgEl, [sg("defs", null, sg("clipPath", {id: "wsClip"}, sg("path", {d: wsCardPath(WS_W, WS_H, WS_R)}))),
                heads, sg("g", null, edgeEls), sg("g", null, cards),
                empty ? sg("text", {"class": "ws-none", x: WS_PAD, y: WS_TOP + 20},
@@ -588,7 +607,7 @@ function wsFocus(id, scroll) {
   wsShowPanel(id);
   if (scroll) {
     var p = WSV.pos.get(id), cv = $("wsCanvas");
-    if (p && cv.scrollTo) cv.scrollTo({left: Math.max(0, p.x - cv.clientWidth / 3), top: Math.max(0, p.y - cv.clientHeight / 2)});
+    if (p && cv.scrollTo) cv.scrollTo({left: Math.max(0, p.x * WSV.zoom - cv.clientWidth / 3), top: Math.max(0, p.y * WSV.zoom - cv.clientHeight / 2)});
   }
 }
 function wsClear() { WSV.focus = null; wsApplyFocus(); wsEmptyPanel(); }

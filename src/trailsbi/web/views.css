@@ -347,3 +347,5 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 #wsPanel .legend{ margin-top: 10px }
 .lg-dash{ display: inline-block; width: 16px; height: 12px; box-sizing: border-box; margin: 0 1px;
   border: 1.5px dashed var(--tb-entity-model); border-radius: 3px }
+/* Workspace zoom: the Lineage map's floating control, at the canvas's bottom right. */
+.zoom #wsZLevel, .zoom #mdZLevel{ min-width: 0; padding: 0 8px; border: 0; color: var(--tb-text-emphasis); font-size: var(--tb-ui-s-size); font-variant-numeric: tabular-nums }

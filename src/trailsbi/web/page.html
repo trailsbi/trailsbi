@@ -214,7 +214,14 @@
 </section>
 <section class="tab" id="tab-ws">
   <div class="split">
-    <div class="canvas-wrap"><div id="wsCanvas"><svg id="wsSvg" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+    <div class="canvas-wrap"><div id="wsCanvas"><svg id="wsSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="zoom" id="wsZoom" role="group" aria-label="Zoom">
+        <button id="wsZFit" class="zfit" aria-label="Fit to screen" title="Fit to screen"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"/></svg></button>
+        <button id="wsZOut" aria-label="Zoom out" title="Zoom out">−</button>
+        <button id="wsZLevel" title="Reset zoom to 100%">100%</button>
+        <button id="wsZIn" aria-label="Zoom in" title="Zoom in">+</button>
+      </div>
+    </div>
     <aside class="side" id="wsSide">
       <div class="side-head">
         <span class="side-title">Details</span>
