@@ -42,6 +42,7 @@ b.n{unicode-bidi:isolate;font-weight:600;color:var(--tb-text-emphasis);white-spa
 b.n > .ic{margin-right:4px;vertical-align:-2px}
 .changes .tb-table{table-layout:fixed}
 .changes .tb-table th:first-child{width:170px} .changes .tb-table th:last-child{width:300px}
+@media screen and (max-width:1000px){.changes .tb-table th:first-child{width:20%} .changes .tb-table th:last-child{width:30%}}
 .changes .tb-table td{padding:8px 10px;vertical-align:top;color:var(--tb-text)}
 .changes .tb-table td:first-child{color:var(--tb-text-emphasis)}
 td.effect{font-weight:600} td.effect.bad{color:var(--tb-danger)} td.effect.warn{color:var(--tb-warning)}

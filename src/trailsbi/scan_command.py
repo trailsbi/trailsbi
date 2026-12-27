@@ -157,6 +157,9 @@ col.c-what{width:190px} col.c-where{width:250px} col.c-found{width:190px} col.c-
 .scan-section .tb-table td.c-found:not(.tb-secret){color:var(--tb-text-emphasis)}
 .scan-section .tb-table td{vertical-align:middle}
 .note.first{margin-top:22px}
+/* Below the board's width the fixed columns would leave File almost no room, so they share it by percent;
+   on a phone each row stacks (pages.py). */
+@media screen and (max-width:1000px){col.c-what{width:20%} col.c-where{width:28%} col.c-found{width:16%}}
 @media screen and (max-width:640px){.tb-kpis.scan-tiles{flex-wrap:wrap} .scan-tiles > .tb-kpi{flex-basis:140px}
 col.c-what,col.c-where,col.c-found{width:auto}}
 @media print{.tb-kpi{break-inside:avoid-page}}
