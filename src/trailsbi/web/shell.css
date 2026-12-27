@@ -56,6 +56,15 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
    plain holder for the view's controls, with no padding, background or border of its own. */
 .toolbar.tb-toolbar{ flex: none; gap: 8px 10px; padding: 0; border: 0; border-radius: 0; background: transparent }
 .tb-panel > .tab{ min-width: 0 }
+/* Under the ribbon, 8px apart (the design system's ribbon layout). Lineage and Workspace draw a map: the map is a
+   card of its own, and the Details pane beside it is a separate card, like the Filters panel in Reports (collapsed,
+   a narrow card). The list views (Model, Reports, Health, AI readiness, Summary) have no card around them: their
+   own cards sit on the page, lined up with the toolbar. Model's Details pane is a card of its own too. */
+.tb-main--ribbon .split{ gap: 8px }
+#tab-graph .canvas-wrap, #tab-ws .canvas-wrap{ overflow: hidden; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); background: var(--tb-surface-muted) }
+.tb-main--ribbon .side{ overflow: hidden; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl) }
+#tab-model .canvas-wrap{ background: transparent }
+.tb-main--ribbon .doc, .tb-main--ribbon #tab-model .doc, .tb-main--ribbon #tab-report .doc{ padding: 0 0 48px; background: transparent }
 /* Switches: each option has its icon and its name. In the toolbar on narrow pages only the icon shows; the
    name stays for screen readers, and the title names it on hover (from 1100px down, with the date). */
 .seg button:has(> .seg-ic){ display: inline-flex; align-items: center; gap: 6px }

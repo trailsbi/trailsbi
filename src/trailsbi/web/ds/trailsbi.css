@@ -390,7 +390,8 @@
 /* ---------- Segmented control and type chips ----------
    <div class="tb-segment" role="group"><button aria-pressed="true">Map</button>...</div>
    Icon-only type chips: tb-segment__icon on the button, with aria-label and title. */
-.tb-segment{ display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--tb-radius-lg); background: var(--tb-surface-subtle) }
+/* The border shows the options are one group, also where the segment sits straight on the page, as in a ribbon. */
+.tb-segment{ display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--tb-radius-lg); border: 1px solid var(--tb-border); background: var(--tb-surface-subtle) }
 .tb-segment > button{
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: var(--tb-control-height-s); padding: 0 12px; border: 0; border-radius: var(--tb-radius-md);
@@ -546,12 +547,25 @@
 .tb-page-header__actions{ display: flex; gap: 8px; margin-left: auto }
 .tb-toolbar{ position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
 .tb-toolbar__gap{ flex: 1 }
-/* The toolbar as a ribbon: a plain holder for the view's controls above the content panel, with no padding,
-   background or border of its own, so the controls sit on the page and it never reads as a header. <main class="tb-main tb-main--ribbon"><div class="tb-toolbar tb-ribbon"/>
-   <div class="tb-panel"><div class="tb-view">..</div></div></main> */
+/* Ribbon layout. The toolbar is a plain holder for the view's controls, with no padding, background or border
+   of its own, so it never reads as a header. Under it, 8px apart, the view:
+     <main class="tb-main tb-main--ribbon"><div class="tb-toolbar tb-ribbon"/>
+       <div class="tb-view"><div class="tb-canvas"/><aside class="tb-pane"/></div></main>
+   - A view that draws a map or graph (Lineage, Workspace) puts it in .tb-canvas, which is a card of its own.
+     The Details pane beside it is a separate card, 8px away, like the Filters panel in Reports; collapsed, it
+     is a narrow card of its own too.
+   - A view that lists things (Model, Reports, Health, AI readiness, Summary) puts .tb-content straight in the
+     view, with no card around it: its own cards sit on the page, lined up with the toolbar.
+   A .tb-panel wrapper around .tb-view, from the first ribbon version, is kept but draws nothing. */
 .tb-main--ribbon{ gap: 8px; overflow: visible; background: transparent; border: 0; border-radius: 0 }
 .tb-toolbar.tb-ribbon{ flex: none; padding: 0; border: 0; border-radius: 0; background: transparent }
-.tb-panel{ flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl) }
+.tb-main--ribbon > .tb-panel{ flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: visible; background: transparent; border: 0; border-radius: 0 }
+.tb-main--ribbon .tb-view{ gap: 8px; overflow: visible }
+.tb-main--ribbon .tb-view > .tb-canvas{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); background: var(--tb-surface-muted) }
+.tb-main--ribbon .tb-view > .tb-pane{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); overflow: hidden }
+.tb-main--ribbon .tb-view > .tb-pane--collapsed{ flex-basis: 44px }
+.tb-main--ribbon .tb-view > .tb-content{ background: transparent }
+.tb-main--ribbon .tb-view > .tb-content > .tb-content__inner{ padding: 0 0 48px }
 .tb-view{ flex: 1 1 0; display: flex; min-height: 0; overflow: hidden }
 .tb-content{ flex: 1 1 600px; min-width: 0; min-height: 0; overflow: auto; background: var(--tb-surface-muted) }
 .tb-content__inner{ max-width: var(--tb-content-max); margin: 0 auto; padding: 24px 28px 48px }

@@ -14,7 +14,7 @@
 
 /* The panel the views sit in: one width, centred, on the muted ground (Model, Health, AI readiness, Summary). */
 #tab-model .doc, #tab-health .doc, #tab-ai .doc, #tab-sum .doc{ background: var(--tb-surface-muted) }
-#modelDoc, #healthDoc, #aiDoc, #sumDoc{ max-width: 1040px; margin: 0 auto }
+#modelDoc, #healthDoc, #aiDoc, #sumDoc{ max-width: none; margin: 0 }   /* no outer card: edge to edge with the toolbar */
 #tab-report .doc{ background: var(--tb-surface-muted) }
 
 /* A section's heading: chevron first, then the 17px title and its counts (Model, Reports, Health boards). */
