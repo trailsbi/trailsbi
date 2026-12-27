@@ -105,9 +105,8 @@ svg.detailed.focusing .n:not(.up):not(.down):not(.focus) .nact, svg.detailed.sea
 .n.broken .box{ stroke: var(--tb-danger); stroke-dasharray: 4 3; fill: var(--tb-danger-subtle) }
 .n.s-report .box{ stroke: var(--c); stroke-dasharray: 5 3 }
 .n:focus-visible:not(.focus) .box{ stroke: var(--tb-text-emphasis); stroke-width: 2; stroke-dasharray: none }
-/* Mono: every stripe becomes the border, the selected one the text colour (the Cards board). */
-[data-icons="mono"] .n rect.bar{ fill: var(--tb-border) }
-[data-icons="mono"] .n.focus rect.bar{ fill: var(--tb-text-emphasis) }
+/* Mono: no colour stripe; the card's side is its plain border, like the other three. */
+[data-icons="mono"] .n rect.bar{ display: none }
 
 /* Selection: a dark ring on the card, the rest dimmed; what feeds it in the text colour, what uses it in teal.
    A dimmed card fades its inside to 38% and keeps an opaque face, so the lines behind it stay hidden. */
@@ -204,7 +203,8 @@ svg.focusing .e.lit.downe{ stroke: var(--tb-edge-down) }
 .pane .fcard small{ margin-left: auto; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
 .pane .fcard .fnote + small{ margin-left: 8px }
 .pane .fcard .fnote{ font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
-[data-icons="mono"] .pane .card.fcard, [data-icons="mono"] .pane .card.fcard:hover{ border-left-color: var(--tb-border) }
+[data-icons="mono"] .pane .card.fcard{ border-left-width: 1px; border-left-color: var(--tb-border); padding-left: 12px }
+[data-icons="mono"] .pane .card.fcard:hover{ border-left-color: var(--tb-border-control) }
 .pane .warn{ margin: 12px 0 0; padding: 10px 12px; border: 0; border-radius: var(--tb-radius-md); background: var(--tb-danger-subtle); color: var(--tb-danger) }
 .pane .note{ margin: 12px 0 0; padding: 10px 12px; border: 0; border-radius: var(--tb-radius-md); background: var(--tb-surface-subtle); color: var(--tb-text) }
 .pane .empty{ padding-top: 6px; color: var(--tb-text-subtle); font-size: var(--tb-ui-s-size) }

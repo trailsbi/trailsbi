@@ -10,8 +10,7 @@
 .card .bar{ width: 3px; background: var(--c) }
 .card:hover{ border-color: var(--tb-border-control) }
 .card.on{ border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 1px var(--tb-text-emphasis) }
-[data-icons="mono"] .card .bar{ background: var(--tb-border) }
-[data-icons="mono"] .card.on .bar{ background: var(--tb-text-emphasis) }
+[data-icons="mono"] .card .bar{ display: none }
 
 /* The panel the views sit in: one width, centred, on the muted ground (Model, Health, AI readiness, Summary). */
 #tab-model .doc, #tab-health .doc, #tab-ai .doc, #tab-sum .doc{ background: var(--tb-surface-muted) }
@@ -168,8 +167,9 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .dcard.sel::after{ border: 0 }
 .dcard.sel, .dcard.sel:hover{ border-color: var(--tb-text-emphasis); border-top-color: var(--c) }
 .dcard.lit{ border-color: var(--tb-border-control); border-top-color: var(--c); box-shadow: var(--tb-shadow-card, 0 1px 2px rgba(0,0,0,.06)) }
-[data-icons="mono"] .dcard, [data-icons="mono"] .dcard:hover, [data-icons="mono"] .dcard.lit{ border-top-color: var(--tb-border) }
-[data-icons="mono"] .dcard.sel{ border-top-color: var(--tb-text-emphasis) }
+[data-icons="mono"] .dcard{ border-top-width: 1px; border-top-color: var(--tb-border) }
+[data-icons="mono"] .dcard:hover, [data-icons="mono"] .dcard.lit{ border-top-color: var(--tb-border-control) }
+[data-icons="mono"] .dcard.sel, [data-icons="mono"] .dcard.sel:hover{ border-top-color: var(--tb-text-emphasis) }
 .dhead{ background: var(--tb-surface); border-bottom-color: var(--tb-border-subtle); font-weight: 600 }
 .dhead b{ font-weight: 600; color: var(--tb-text-emphasis) }
 .dcard.hid .dhead b{ color: var(--tb-text-emphasis) }
@@ -340,7 +340,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .wi.focus .box{ stroke: var(--tb-text-emphasis); stroke-width: 2 }
 .wi:focus-visible:not(.focus) .box{ stroke: var(--tb-text-emphasis); stroke-width: 2; stroke-dasharray: none }
 .wi.match .box{ fill: color-mix(in srgb, var(--tb-warning-subtle, #FEF3C7) 60%, var(--tb-surface)); stroke: var(--tb-text-emphasis); stroke-width: 1 }
-[data-icons="mono"] .wi rect.bar{ fill: var(--tb-border) }
+[data-icons="mono"] .wi rect.bar{ display: none }
 .ws-colhead{ font-size: 14px; font-weight: 600; fill: var(--tb-text-emphasis) }
 .ws-colhead .cnt{ fill: var(--tb-text-subtle); font-weight: 500 }
 /* The Details pane: the board's Legend heading, and a dashed box for a model from another workspace. */

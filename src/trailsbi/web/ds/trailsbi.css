@@ -1,7 +1,7 @@
 /* TrailsBI 2.0.0 design tokens. Made by build.py from src/tokens.json: edit that file, not this one.
    Light is the default. Dark follows the system setting until data-theme="light" or "dark" is set
    on <html> (the tool's Appearance switch). data-theme also works on any element, so a page can show
-   both themes at once. data-icons="mono" turns entity colours grey and card stripes into borders. */
+   both themes at once. data-icons="mono" turns entity colours grey and removes the colour stripe on cards. */
 :root{
   --tb-font-display: "Plus Jakarta Sans", Inter, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --tb-font-sans: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -297,6 +297,7 @@
   --tb-entity-report: var(--tb-text-subtle);
   --tb-stripe: var(--tb-border);
   --tb-stripe-selected: var(--tb-text-emphasis);
+  --tb-stripe-width: 1px;
 }
 
 /* TrailsBI 2.0 base parts, shared by the tool and trailsbi.com.
@@ -557,15 +558,16 @@
 .tb-inline-code{ padding: 1px 6px; border-radius: var(--tb-radius-sm); background: var(--tb-surface-subtle); color: var(--tb-text-emphasis); font: .88em var(--tb-font-mono) }
 
 /* ---------- Lineage nodes (cards on the map) and list rows ----------
-   The 3px stripe is the only entity colour on a node. Mono swaps it for the border colour. */
+   The 3px stripe is the only entity colour on a node. Mono removes it: the side is the plain 1px border. */
 .tb-node{
   position: relative; display: flex; flex-direction: column; width: var(--tb-card-width); padding: 0; text-align: left; cursor: pointer;
-  background: var(--tb-surface); border: 1px solid var(--tb-border); border-left: 3px solid var(--tb-stripe, var(--k)); border-radius: var(--tb-radius-lg);
+  background: var(--tb-surface); border: 1px solid var(--tb-border); border-left: var(--tb-stripe-width, 3px) solid var(--tb-stripe, var(--k)); border-radius: var(--tb-radius-lg);
   box-shadow: var(--tb-shadow-card); font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis);
   transition: opacity var(--tb-duration-base) var(--tb-ease-standard);
 }
 .tb-node:hover{ border-color: var(--tb-border-control); border-left-color: var(--tb-stripe, var(--k)) }
 .tb-node:is(.tb-node--selected, [aria-pressed="true"]){ border-color: var(--tb-text-emphasis); border-left-color: var(--tb-stripe-selected, var(--k)); box-shadow: 0 0 0 1px var(--tb-text-emphasis), var(--tb-shadow-selected) }
+[data-icons="mono"] .tb-node:not(.tb-node--selected, [aria-pressed="true"]):hover{ border-left-color: var(--tb-border-control) }
 .tb-node--dimmed{ opacity: .38 }
 .tb-node--hidden .tb-node__name{ font-style: italic }
 .tb-node--unused{ border-style: dashed; border-color: var(--tb-warning-border); border-left-style: solid }
@@ -583,7 +585,7 @@
 
 .tb-row{
   display: flex; align-items: center; gap: 8px; min-height: var(--tb-row-height); padding: 0 10px;
-  background: var(--tb-surface); border: 1px solid var(--tb-border); border-left: 3px solid var(--tb-stripe, var(--k, var(--tb-border))); border-radius: var(--tb-radius-md);
+  background: var(--tb-surface); border: 1px solid var(--tb-border); border-left: var(--tb-stripe-width, 3px) solid var(--tb-stripe, var(--k, var(--tb-border))); border-radius: var(--tb-radius-md);
   font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis); text-decoration: none;
 }
 :is(a, button).tb-row{ cursor: pointer } :is(a, button).tb-row:hover{ background-color: var(--tb-surface-muted); color: var(--tb-text-emphasis) }
