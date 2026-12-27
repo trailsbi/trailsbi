@@ -222,6 +222,11 @@ $("mdDiagram").addEventListener("click", function (e) {
   pop.hidden = true;
   pop.parentNode.querySelector(".dexp-btn").setAttribute("aria-expanded", "false");
 });
+/* What a diagram table is, for its Details badge: the same words as Lineage and the Model list. */
+function dTableKind(t) {
+  return t.k === "calcgroup" ? "Calculation group" : t.k === "fieldparam" ? "Field parameter"
+       : t.k === "calc" ? "Calculated table" : "Table";
+}
 /* Side pane: a table's fields, or a relationship's details. */
 function mdPanelEmpty() {
   var line = function (dash) {
@@ -302,7 +307,7 @@ function showDiagramSelection() {
       ]);
     };
     fill($("mdPanel"), [
-      h("span", {"class": "badge " + (t.k === "calcgroup" ? "t-calcgroup" : "t-table")}, t.k === "calcgroup" ? "Calculation group" : "Table"),
+      h("span", {"class": "badge " + (t.k === "calcgroup" ? "t-calcgroup" : "t-table")}, dTableKind(t)),
       h("h2", null, [icon(dTableIcon(t), 20, t.k === "calcgroup" ? "t-calcgroup" : "t-table"), t.n]),
       t.d ? h("p", {"class": "muted"}, t.d) : null,
       paneHead("Columns", t.cols.length),
