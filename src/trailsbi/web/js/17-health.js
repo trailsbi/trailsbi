@@ -79,7 +79,8 @@ function ruleLink(r, cls, text, label) {
 }
 /* The rule's page as a small icon, with the other actions of a row. */
 function fixIcon(r) {
-  var a = ruleLink(r, "mfix", "How to fix", "How to fix it: " + r.name);   // the Health board's text link
+  // A wrench, like the row's other actions: it shows on hover, or always when View options turns hover off.
+  var a = ruleLink(r, "mfix", icon("ui_fix", 14), "How to fix it: " + r.name);
   a.title = "How to fix it (opens this rule's page on trailsbi.com)";
   return h("span", {"class": "macts"}, a);
 }

@@ -64,13 +64,14 @@ the Details pane follow the Lineage, Controls, Cards, Canvas and Details pane bo
 and block headings in `web/js/02-graph-state.js` and `03-layout.js`); the Details pane is restyled only, its markup unchanged.
 Scan and Diff follow their boards with the `tb-kpi`, `tb-table` and `tb-panel` parts, and names in Diff carry their kind's icon.
 
-Step 3, second part: Model (list, code and diagram), Reports with Cleanup, Health, AI readiness and Summary follow their boards, through `web/views.css` on the views' existing markup, with small markup changes only: Health's "How to fix" text link and severity tiles, the AI readiness ring, Summary's primary Copy summary, and code blocks one step under their row.
+Step 3, second part: Model (list, code and diagram), Reports with Cleanup, Health, AI readiness and Summary follow their boards, through `web/views.css` on the views' existing markup, with small markup changes only: Health's severity tiles, the AI readiness ring, Summary's primary Copy summary, and code blocks one step under their row.
 
 Rules from the first review of step 3 (27 Dec 2026), also on the Cards board and in the design system's LineageNode and Antipatterns pages:
 
 - A card or row action (Show in Model, Show in Reports) uses the sidebar icon of the view it opens, the same glyph drawn the same way.
 - Style a button's own background with `> rect`, never every `rect` inside it: an icon's own rectangles must keep their corners and fill.
 - A control that shows only on hover keeps its room at all times. In Compact, a visual's type and the name end before the open icon.
+- How to fix on a Health or AI readiness rule is a wrench icon button (its tooltip and label say How to fix), one of the row's hover actions: it shows on hover, and all the time when View options' Actions on hover is off.
 - A divider has the same gap on both sides, equal to the gap between its neighbours (8px in the card footer). In the card footer it runs the full height, from the footer's top line to the card's edge, in the same colour as that line.
 - Every kind of card counts what depends on it after the divider; data sources and parameters count queries and tables.
 - Left out in Cleanup means the `tb-left-out` hatching and nothing else (no strike-through, no red outline), page previews included.

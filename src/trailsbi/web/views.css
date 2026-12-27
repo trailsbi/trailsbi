@@ -99,10 +99,10 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .hname{ font-size: 14px; font-weight: 500; color: var(--tb-text-emphasis) }
 .hsrc{ border-color: var(--tb-border); color: var(--tb-text-subtle); border-radius: 6px; padding: 0 6px }
 .hcnt{ background: none; padding: 0; font-size: 13px; font-weight: 600; color: var(--tb-text-emphasis) }
-/* "How to fix" is always on the row, so it is never a hover control with nothing kept for it. */
-.hrule > summary .macts{ opacity: 1 }
-.macts .mfix{ padding: 0; color: var(--tb-accent); font-size: 13px; text-decoration: underline; text-underline-offset: 2px }
-.macts .mfix:hover{ background: none; color: var(--tb-text-emphasis) }
+/* How to fix: a wrench beside the count, a hover control like the row's other actions (its room is kept,
+   and View options' "Actions on hover" switched off shows it all the time). UI icons stay in the text colour. */
+.macts .mfix{ width: 26px; height: 26px; padding: 0; justify-content: center; border-radius: 6px; color: var(--tb-text-subtle) }
+.macts .mfix:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
 .hbody{ padding: 0 14px 14px 40px }
 .hbody > p, .hbody > p.muted{ margin: 0 0 10px; font-size: 13px; color: var(--tb-text) }
 .hbody .pcards .fcard{ min-height: 32px; padding-top: 4px; padding-bottom: 4px; margin-bottom: 6px }
