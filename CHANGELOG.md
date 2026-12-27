@@ -2,6 +2,20 @@
 
 All notable changes to TrailsBI.
 
+## 2.0.0 - 2026-12-27
+
+- **New look** Lineage, Scan and Diff pages use the TrailsBI 2.0 design, in every view: Lineage (map and graph), Workspace, Model (details and diagram), Reports, Health, AI Readiness and Summary. The views are in a sidebar on the left, and the Appearance button in the header picks Light or Dark, and Colour or Mono. Cards carry their kind's colour as a stripe, and Mono turns those colours grey.
+
+- **Model diagram** Each semantic model is its own card, with its Export button in the card's header. With nothing selected, the Details pane shows a legend of the lines and marks. Field parameters and calculated tables are named as such in Details.
+
+- **Cleanup** Marks are checkboxes on reports, pages, visuals and the visuals on the page layout. A marked box shows a red cross under Leave out marked and a green tick under Keep only marked, and left-out items are hatched.
+
+- **Health and AI Readiness** Each rule's How to fix link is a wrench that shows when you hover over the rule, as does the count of what it found. Turn off **Show actions on hover only** in View options to see them all the time.
+
+- **Workspace** A zoom control, as on the Lineage map. Each card shows what it reads from and what uses it, or a report's pages and visuals.
+
+- Diff's Markdown for pull requests, every JSON output and what TrailsBI prints in the terminal are unchanged.
+
 ## 1.9.5 - 2026-12-26
 
 - **Rule pages** Every rule in Health and AI Readiness now includes 'how to fix it'.

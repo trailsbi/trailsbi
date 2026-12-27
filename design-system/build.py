@@ -107,7 +107,9 @@ def css_tokens(t):
         + theme("dark")
         + "\n  }\n}\n"
         # :root[data-icons] outranks the system-dark block above (:root:not(...)), so Mono also wins in a dark system theme.
-        ':root[data-icons="mono"], [data-icons="mono"], [data-icons="mono"] [data-theme]{\n' + "\n".join(mono) + "\n}\n"
+        ':root[data-icons="mono"], [data-icons="mono"], [data-icons="mono"] [data-theme]{\n'
+        + "\n".join(mono)
+        + "\n}\n"
     )
 
 
