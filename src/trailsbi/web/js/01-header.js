@@ -54,6 +54,23 @@ document.querySelectorAll(".appear-ic, .rail .rail-ic").forEach(function (el) {
     if (mq.addEventListener) mq.addEventListener("change", function () { syncAppearance(); appearanceChanged(); });
   }
 })();
+/* When the sidebar shows icons only, Appearance and About move to its foot, below Summary; on wider screens
+   they go back to the app bar. The same buttons move, so their handlers and the menu stay as they are. */
+(function () {
+  var foot = $("railFoot"), end = document.querySelector(".tb-appbar__end");
+  if (!foot || !end || !window.matchMedia) return;
+  var appear = $("themeBtn").parentNode, about = $("aboutBtn");
+  var mq = window.matchMedia("(max-width: 860px)");
+  function place() {
+    var rail = mq.matches;
+    if (!$("appearPop").hidden) openAppearance(false);
+    (rail ? foot : end).appendChild(appear);
+    (rail ? foot : end).appendChild(about);
+    foot.hidden = !rail;
+  }
+  place();
+  if (mq.addEventListener) mq.addEventListener("change", place); else if (mq.addListener) mq.addListener(place);
+})();
 function openAppearance(open, focusBack) {
   $("appearPop").hidden = !open;
   $("themeBtn").setAttribute("aria-expanded", String(open));

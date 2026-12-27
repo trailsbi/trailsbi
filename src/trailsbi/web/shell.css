@@ -34,6 +34,15 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 .tb-sidebar .tb-nav__item .rail-ic{ display: flex; flex: none }
 .tb-sidebar .tb-nav__item .rail-filter{ top: -3px; right: -5px }
 
+/* Icons-only sidebar: Appearance and About sit at its foot (01-header.js moves them). The menu opens beside
+   the rail, fixed, since the sidebar scrolls and would clip it. */
+.rail-foot{ display: flex; flex-direction: column; gap: 2px; margin-top: -10px; padding-top: 8px; border-top: 1px solid var(--tb-border-subtle) }
+.rail-foot[hidden]{ display: none }
+.rail-foot .appear{ position: static }
+.rail-foot .tb-btn{ width: 100%; height: 36px; padding: 0; justify-content: center; gap: 0; color: var(--tb-text-subtle) }
+.rail-foot .tb-btn:hover{ color: var(--tb-text-emphasis) }
+.rail-foot .appear-pop{ position: fixed; top: auto; right: auto; left: 68px; bottom: 14px }
+
 /* The search sits in the app bar, in the middle, for every view. The view's name is in the sidebar, so the
    content panel has no title row: its heading stays for screen readers only. */
 .tb-appbar > .tb-search{ flex: 0 1 520px; min-width: 160px; margin: 0 auto }
@@ -63,6 +72,7 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 @media (max-width: 640px){
   .tb-shell, .tb-shell:not(.tb-shell--bare){ grid-template-columns: 48px minmax(0, 1fr) }
   .tb-sidebar{ padding: 4px 4px 10px }
+  .rail-foot .appear-pop{ left: 56px }
   .tb-appbar{ gap: 8px; padding: 0 8px 0 14px }
   .tb-appbar > .tb-search{ min-width: 0 }
   .gsearch > .tb-kbd{ display: none }
