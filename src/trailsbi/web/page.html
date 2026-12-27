@@ -51,6 +51,12 @@
 <header class="tb-appbar">
   <div class="tb-appbar__brand"><a class="logo-link" href="https://trailsbi.com" target="_blank" rel="noopener noreferrer" title="TrailsBI Lineage · trailsbi.com"><svg class="logo" viewBox="__LOGOVB__" role="img" aria-label="TrailsBI">__LOGO__</svg><svg class="logo-mark" viewBox="__MARKVB__" aria-hidden="true">__MARK__</svg></a><span class="tb-appbar__product component">Lineage</span></div>
   <h1 class="tb-appbar__project" title="__TITLE__">__TITLE__</h1>
+  <div class="tb-search gsearch" role="search">
+    <span id="gIcon"></span>
+    <input type="search" id="q" placeholder="Search" aria-label="Search" title="Enter jumps to the next match · Esc clears">
+    <span id="hits" class="tb-search__status" aria-live="polite"></span>
+    <kbd class="tb-kbd">/</kbd>
+  </div>
   <div class="tb-appbar__end">
     <span class="tb-appbar__meta" id="metaGen"></span>
     <div class="appear">
@@ -88,16 +94,7 @@
   </nav>
 </aside>
 <main class="tb-main views">
-  <div class="tb-page-header">
-    <h2 id="viewTitle">Lineage</h2>
-    <div class="tb-search gsearch" role="search">
-      <span id="gIcon"></span>
-      <input type="search" id="q" placeholder="Search" aria-label="Search" title="Enter jumps to the next match · Esc clears">
-      <span id="hits" class="tb-search__status" aria-live="polite"></span>
-      <kbd class="tb-kbd">/</kbd>
-    </div>
-    <span class="tb-page-header__end" aria-hidden="true"></span>
-  </div>
+  <h2 id="viewTitle" class="view-title">Lineage</h2>
   <div class="toolbar tb-toolbar" id="toolbar">
     <div class="menu scope" id="scopeBox" hidden>
       <button class="tbtn" id="scopeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="scopePop"></button>

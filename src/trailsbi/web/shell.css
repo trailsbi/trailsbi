@@ -34,14 +34,12 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 .tb-sidebar .tb-nav__item .rail-ic{ display: flex; flex: none }
 .tb-sidebar .tb-nav__item .rail-filter{ top: -3px; right: -5px }
 
-/* Content panel: the view's title and the search, then its toolbar, then the view. */
-.tb-page-header{ flex: none }
-.tb-page-header > h2{
-  flex: none; margin: 0; white-space: nowrap;
-  font: var(--tb-title-weight) var(--tb-title-size)/var(--tb-title-line) var(--tb-font-display);
-  letter-spacing: var(--tb-title-track); color: var(--tb-text-emphasis);
-}
-.tb-page-header__end{ flex: none; width: 1px }
+/* The search sits in the app bar, in the middle, for every view. The view's name is in the sidebar, so the
+   content panel has no title row: its heading stays for screen readers only. */
+.tb-appbar > .tb-search{ flex: 0 1 520px; min-width: 160px; margin: 0 auto }
+.tb-appbar__project{ flex: 0 1 auto; max-width: 28%; }
+.tb-appbar__end{ margin-left: 0; flex: none }
+.view-title{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
 .gsearch > #gIcon{ display: flex; flex: none }
 .gsearch > #hits:empty{ display: none }
 .gsearch > input:not(:placeholder-shown) ~ .tb-kbd{ display: none }
@@ -50,7 +48,7 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 
 /* Narrow pages and small visuals in Power BI give up room in steps: the generated date first (it is in About
    too), then the tool's name and the sidebar's words (the icons stay, with their names on hover), then the
-   view's title, then the wordmark for the mark. The toolbar wraps (styles.css). */
+   search's / hint, then the wordmark for the mark. The toolbar wraps (styles.css). */
 @media (max-width: 1100px){ .tb-appbar__meta{ display: none } }
 @media (max-width: 860px){
   .tb-shell, .tb-shell:not(.tb-shell--bare){ grid-template-columns: 60px minmax(0, 1fr); grid-template-rows: var(--tb-appbar-height) minmax(0, 1fr) }
@@ -60,15 +58,13 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .tb-sidebar .nav-count{ display: none }
   .tb-appbar__product{ display: none }
   #appearLabel{ display: none }
-  .tb-page-header{ padding: 12px 14px; gap: 12px }
   .toolbar.tb-toolbar{ padding: 8px 14px }
 }
 @media (max-width: 640px){
   .tb-shell, .tb-shell:not(.tb-shell--bare){ grid-template-columns: 48px minmax(0, 1fr) }
   .tb-sidebar{ padding: 4px 4px 10px }
   .tb-appbar{ gap: 8px; padding: 0 8px 0 14px }
-  .tb-page-header > h2{ display: none }
-  .tb-page-header > .tb-search{ margin: 0 }
+  .tb-appbar > .tb-search{ min-width: 0 }
   .gsearch > .tb-kbd{ display: none }
 }
 @media (max-width: 560px){
@@ -77,6 +73,6 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 }
 @media print{
   .tb-shell{ display: block; height: auto }
-  .tb-sidebar, .tb-appbar__end, .tb-page-header > .tb-search{ display: none }
+  .tb-sidebar, .tb-appbar__end, .tb-appbar > .tb-search{ display: none }
   .tb-main{ margin: 0; border: 0 }
 }
