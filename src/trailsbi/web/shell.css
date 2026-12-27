@@ -57,7 +57,7 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 .toolbar.tb-toolbar{ flex: none; gap: 8px 10px; padding: 8px 12px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface) }
 .tb-panel > .tab{ min-width: 0 }
 /* Switches: each option has its icon and its name. In the toolbar on narrow pages only the icon shows; the
-   name stays for screen readers, and the title names it on hover. */
+   name stays for screen readers, and the title names it on hover (from 1100px down, with the date). */
 .seg button:has(> .seg-ic){ display: inline-flex; align-items: center; gap: 6px }
 .seg .seg-ic{ display: flex; flex: none }
 .seg .seg-ic .ic{ stroke-width: var(--tb-icon-stroke) }
@@ -65,7 +65,12 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 /* Narrow pages and small visuals in Power BI give up room in steps: the generated date first (it is in About
    too), then the tool's name and the sidebar's words (the icons stay, with their names on hover), then the
    search's / hint, then the wordmark for the mark. The toolbar wraps (styles.css). */
-@media (max-width: 1100px){ .tb-appbar__meta{ display: none } }
+/* Under 1100px the design system hides the Generated line (ds/trailsbi.css); the toolbar's switches show their
+   icons alone from the same width. */
+@media (max-width: 1100px){
+  .toolbar .seg button:has(> .tb-segment__label){ padding: 0 9px }
+  .toolbar .seg .tb-segment__label{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+}
 @media (max-width: 860px){
   .tb-shell, .tb-shell:not(.tb-shell--bare){ grid-template-columns: 60px minmax(0, 1fr); grid-template-rows: var(--tb-appbar-height) minmax(0, 1fr) }
   .tb-shell > .tb-main{ margin-left: 0 }
@@ -75,8 +80,6 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .tb-appbar__product{ display: none }
   #appearLabel{ display: none }
   .toolbar.tb-toolbar{ padding: 6px 8px }
-  .toolbar .seg button:has(> .tb-segment__label){ padding: 0 9px }
-  .toolbar .seg .tb-segment__label{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 }
 @media (max-width: 640px){
   .tb-shell, .tb-shell:not(.tb-shell--bare){ grid-template-columns: 48px minmax(0, 1fr) }

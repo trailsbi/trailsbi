@@ -50,8 +50,9 @@
 }
 .toolbar .tbtn .ic{ stroke-width: var(--tb-icon-stroke) }
 .toolbar .tbtn, .toolbar .tbtn .vlabel{ white-space: nowrap }
-/* The 2.0 controls are a little larger, so the toolbar takes a second row sooner. */
-@media (max-width: 1100px){ .toolbar.tb-toolbar{ flex-wrap: wrap } }
+/* A toolbar that runs out of room takes a second row rather than running past its ribbon (with Workspace's
+   Scope control, Lineage and Model need about 1250px on one row). */
+.toolbar.tb-toolbar{ flex-wrap: wrap }
 .toolbar .tbtn:hover{ border-color: var(--tb-border-control) }
 .toolbar .tbtn[aria-expanded="true"], .toolbar .tbtn.on{ border-color: var(--tb-text-emphasis) }
 .tbtn .chev{ color: var(--tb-text-subtle) }

@@ -403,11 +403,11 @@
 .tb-segment--fill{ display: flex } .tb-segment--fill > button{ flex: 1 }
 /* Options with an icon: <button aria-pressed="true" title="Map"><svg class="tb-icon tb-icon--s"><use href="#tb-i-seg_map"/></svg>
    <span class="tb-segment__label">Map</span></button>. Every segmented control in a toolbar has them (Map, Graph,
-   Compact, Detailed, Details, Diagram, By rule, By item, Leave out marked, Keep only marked). On narrow pages,
-   under 860px, a toolbar shows the icons alone; the label stays for screen readers and the title names it on
-   hover. Segments outside a toolbar, like Theme and Icons in Appearance, keep their words. */
+   Compact, Detailed, Details, Diagram, By rule, By item, Leave out marked, Keep only marked). Under 1100px, where the
+   app bar drops its "Generated" line, a toolbar shows the icons alone; the label stays for screen readers and
+   the title names it on hover. Segments outside a toolbar, like Theme and Icons in Appearance, keep their words. */
 .tb-segment > button > .tb-icon{ flex: none }
-@media (max-width: 860px){
+@media (max-width: 1100px){
   .tb-toolbar .tb-segment > button:has(> .tb-segment__label){ padding: 0 9px }
   .tb-toolbar .tb-segment__label{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 }
@@ -517,6 +517,8 @@
 .tb-appbar > .tb-search{ flex: 0 4 520px; min-width: 180px; margin: 0 auto }
 .tb-appbar > .tb-search ~ .tb-appbar__end{ margin-left: 0 }
 .tb-appbar__meta{ margin-right: 8px; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
+/* The Generated line goes under 1100px, the same width at which toolbar segments drop to icons. */
+@media (max-width: 1100px){ .tb-appbar__meta{ display: none } }
 
 .tb-sidebar{ display: flex; flex-direction: column; gap: 18px; min-height: 0; padding: 4px 12px 14px; overflow: auto }
 .tb-sidebar__spacer{ flex: 1 }
