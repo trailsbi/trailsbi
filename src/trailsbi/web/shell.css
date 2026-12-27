@@ -87,8 +87,11 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .tb-sidebar{ padding: 4px 8px 14px }
   .tb-sidebar .tb-nav__item{ justify-content: center; gap: 0; padding: 0; font-size: 0 }
   .tb-sidebar .nav-count{ display: none }
-  /* The errors dot (ds/trailsbi.css) takes the top corner, so the "filtered to an item" dot moves to the bottom one. */
-  .tb-sidebar .tb-nav__item .rail-filter{ top: auto; bottom: -4px; right: -6px }
+  /* The errors dot (ds/trailsbi.css) takes the top right corner of the item, so the "filtered to an item" dot
+     takes the bottom right one, centred on the same line (the errors dot is 7px at 6px in, this one 9px at 5px). */
+  .tb-sidebar .tb-nav__item{ position: relative }
+  .tb-sidebar .tb-nav__item .rail-ic{ position: static }
+  .tb-sidebar .tb-nav__item .rail-filter{ top: auto; bottom: 6px; right: 5px }
   .tb-appbar__product{ display: none }
   #appearLabel{ display: none }
 }
