@@ -72,6 +72,7 @@ Rules from the first review of step 3 (27 Dec 2026), also on the Cards board and
 - Style a button's own background with `> rect`, never every `rect` inside it: an icon's own rectangles must keep their corners and fill.
 - A control that shows only on hover keeps its room at all times. In Compact, a visual's type and the name end before the open icon.
 - How to fix on a Health or AI readiness rule is a wrench icon button (its tooltip and label say How to fix), one of the row's hover actions: it shows on hover, and all the time when View options' Actions on hover is off.
+- A rule's count goes with it: shown on hover (or always when Actions on hover is off), in the subtle text colour.
 - A divider has the same gap on both sides, equal to the gap between its neighbours (8px in the card footer). In the card footer it runs the full height, from the footer's top line to the card's edge, in the same colour as that line.
 - Every kind of card counts what depends on it after the divider; data sources and parameters count queries and tables.
 - Left out in Cleanup means the `tb-left-out` hatching and nothing else (no strike-through, no red outline), page previews included.

@@ -98,7 +98,11 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .sev-info .hbadge, .hfind.sev-info .hbadge{ background: var(--tb-surface-subtle); color: var(--tb-text) }
 .hname{ font-size: 14px; font-weight: 500; color: var(--tb-text-emphasis) }
 .hsrc{ border-color: var(--tb-border); color: var(--tb-text-subtle); border-radius: 6px; padding: 0 6px }
-.hcnt{ background: none; padding: 0; font-size: 13px; font-weight: 600; color: var(--tb-text-emphasis) }
+/* The rule's count shows with the row's actions: on hover, or all the time when View options' Actions on hover
+   is off. Its room is kept, and it is in the subtle text colour. */
+.hcnt{ background: none; padding: 0; font-size: 13px; font-weight: 600; color: var(--tb-text-subtle); opacity: 0 }
+.hrule > summary:hover .hcnt, .hrule > summary:focus-within .hcnt, body.show-actions .hrule > summary .hcnt{ opacity: 1 }
+@media (hover: none){ .hrule > summary .hcnt{ opacity: 1 } }
 /* How to fix: a wrench beside the count, a hover control like the row's other actions (its room is kept,
    and View options' "Actions on hover" switched off shows it all the time). UI icons stay in the text colour. */
 .macts .mfix{ width: 26px; height: 26px; padding: 0; justify-content: center; border-radius: 6px; color: var(--tb-text-subtle) }
