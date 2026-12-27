@@ -53,8 +53,9 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 .gsearch > #hits:empty{ display: none }
 .gsearch > input:not(:placeholder-shown) ~ .tb-kbd{ display: none }
 /* The toolbar is a ribbon above the view's panel (tb-main--ribbon, tb-ribbon, tb-panel in ds/trailsbi.css): a
-   plain holder for the view's controls, with no padding, background or border of its own. */
-.toolbar.tb-toolbar{ flex: none; gap: 8px 10px; padding: 0; border: 0; border-radius: 0; background: transparent }
+   holder for the view's controls: in light a strip in the map's background, in dark nothing of its own
+   (--tb-ribbon-* in ds/trailsbi.css). */
+.toolbar.tb-toolbar{ flex: none; gap: 8px 10px; padding: var(--tb-ribbon-pad, 0); border: 1px solid var(--tb-ribbon-border, transparent); border-radius: var(--tb-radius-xl); background: var(--tb-ribbon-bg, transparent) }
 .tb-panel > .tab{ min-width: 0 }
 /* Under the ribbon, 8px apart (the design system's ribbon layout). Lineage and Workspace draw a map: the map is a
    card of its own, and the Details pane beside it is a separate card, like the Filters panel in Reports (collapsed,

@@ -13,9 +13,7 @@
 [data-icons="mono"] .card .bar{ display: none }
 
 /* The panel the views sit in: one width, centred, on the muted ground (Model, Health, AI readiness, Summary). */
-#tab-model .doc, #tab-health .doc, #tab-ai .doc, #tab-sum .doc{ background: var(--tb-surface-muted) }
 #modelDoc, #healthDoc, #aiDoc, #sumDoc{ max-width: none; margin: 0 }   /* no outer card: edge to edge with the toolbar */
-#tab-report .doc{ background: var(--tb-surface-muted) }
 
 /* A section's heading: chevron first, then the 17px title and its counts (Model, Reports, Health boards). */
 .rep{ border: 1px solid var(--tb-border); border-radius: 12px; background: var(--tb-surface); margin: 0 0 16px }
@@ -272,7 +270,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 /* ---------- Cleanup (Cleanup board) ---------- */
 .cbar{ top: -24px; margin: -8px 0 16px; padding: 10px 12px; border: 1.5px solid var(--tb-text-emphasis); border-radius: 12px;
   background: var(--tb-surface); box-shadow: var(--tb-shadow-float) }
-.cbar .seg{ background: var(--tb-surface-subtle) }
+.cbar .seg{ background: var(--tb-track, var(--tb-surface-subtle)) }
 .cbar .seg button[aria-pressed="true"]{ background: var(--tb-surface); color: var(--tb-text-emphasis); font-weight: 500;
   box-shadow: var(--tb-shadow-segment), 0 0 0 1px var(--tb-border) }
 .cbar .cb-count{ font-size: 13px; color: var(--tb-text-subtle) }

@@ -25,7 +25,7 @@
 #about a{ color: var(--tb-accent); text-decoration: none } #about a:hover{ text-decoration: underline }
 
 /* Toolbar: the type chips and every switch are the design system's segment; buttons and menus its own. */
-.toolbar .types{ height: auto; gap: 2px; padding: 2px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-surface-subtle) }
+.toolbar .types{ height: auto; gap: 2px; padding: 2px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-track, var(--tb-surface-subtle)) }
 .types button{
   width: auto; min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--tb-radius-md);
   background: transparent; color: var(--tb-text-subtle); font-size: var(--tb-ui-s-size); font-weight: 500;
@@ -36,7 +36,7 @@
 .types button.picked{ background: var(--tb-surface); color: var(--tb-text-emphasis); box-shadow: var(--tb-shadow-segment), 0 0 0 1px var(--tb-border) }
 .types button.dim, .types button.dim:hover{ opacity: 1 }
 /* A light border shows the options are one group (the design system's tb-segment). */
-.seg{ height: auto; gap: 2px; padding: 2px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-surface-subtle); overflow: visible }
+.seg{ height: auto; gap: 2px; padding: 2px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-track, var(--tb-surface-subtle)); overflow: visible }
 .seg button{
   height: 32px; padding: 0 12px; border: 0; border-radius: var(--tb-radius-md); background: transparent;
   color: var(--tb-text-subtle); font-size: var(--tb-ui-s-size); font-weight: 500;

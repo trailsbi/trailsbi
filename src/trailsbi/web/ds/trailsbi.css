@@ -162,6 +162,10 @@
   --tb-shadow-float: 0 2px 6px rgba(0, 0, 0, 0.06);
   --tb-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.12);
   --tb-shadow-window: 0 10px 40px rgba(0, 0, 0, 0.06);
+  --tb-track: var(--tb-surface-muted);
+  --tb-ribbon-bg: var(--tb-surface-muted);
+  --tb-ribbon-border: var(--tb-border);
+  --tb-ribbon-pad: 6px 8px;
 }
 [data-theme="dark"]{
   color-scheme: dark;
@@ -221,6 +225,10 @@
   --tb-shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4);
   --tb-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.5);
   --tb-shadow-window: 0 10px 40px rgba(0, 0, 0, 0.4);
+  --tb-track: var(--tb-surface-subtle);
+  --tb-ribbon-bg: transparent;
+  --tb-ribbon-border: transparent;
+  --tb-ribbon-pad: 0;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -281,6 +289,10 @@
   --tb-shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4);
   --tb-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.5);
   --tb-shadow-window: 0 10px 40px rgba(0, 0, 0, 0.4);
+  --tb-track: var(--tb-surface-subtle);
+  --tb-ribbon-bg: transparent;
+  --tb-ribbon-border: transparent;
+  --tb-ribbon-pad: 0;
   }
 }
 :root[data-icons="mono"], [data-icons="mono"], [data-icons="mono"] [data-theme]{
@@ -390,8 +402,9 @@
 /* ---------- Segmented control and type chips ----------
    <div class="tb-segment" role="group"><button aria-pressed="true">Map</button>...</div>
    Icon-only type chips: tb-segment__icon on the button, with aria-label and title. */
-/* The border shows the options are one group, also where the segment sits straight on the page, as in a ribbon. */
-.tb-segment{ display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--tb-radius-lg); border: 1px solid var(--tb-border); background: var(--tb-surface-subtle) }
+/* A subtle border shows the options are one group. The track is --tb-track: the map background (surface-muted) in
+   light, surface-subtle in dark. */
+.tb-segment{ display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--tb-radius-lg); border: 1px solid var(--tb-border); background: var(--tb-track, var(--tb-surface-subtle)) }
 .tb-segment > button{
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: var(--tb-control-height-s); padding: 0 12px; border: 0; border-radius: var(--tb-radius-md);
@@ -547,18 +560,18 @@
 .tb-page-header__actions{ display: flex; gap: 8px; margin-left: auto }
 .tb-toolbar{ position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
 .tb-toolbar__gap{ flex: 1 }
-/* Ribbon layout. The toolbar is a plain holder for the view's controls, with no padding, background or border
-   of its own, so it never reads as a header. Under it, 8px apart, the view:
+/* Ribbon layout. The toolbar sits above the view. In light it is a strip with the map background
+   (surface-muted), a subtle border and rounded corners; in dark it draws nothing and the controls sit on the page. Under it, 8px apart, the view:
      <main class="tb-main tb-main--ribbon"><div class="tb-toolbar tb-ribbon"/>
        <div class="tb-view"><div class="tb-canvas"/><aside class="tb-pane"/></div></main>
    - A view that draws a map or graph (Lineage, Workspace) puts it in .tb-canvas, which is a card of its own.
      The Details pane beside it is a separate card, 8px away, like the Filters panel in Reports; collapsed, it
      is a narrow card of its own too.
    - A view that lists things (Model, Reports, Health, AI readiness, Summary) puts .tb-content straight in the
-     view, with no card around it: its own cards sit on the page, lined up with the toolbar.
+     view, with no card and no background of its own: its cards sit on the page ground, lined up with the toolbar.
    A .tb-panel wrapper around .tb-view, from the first ribbon version, is kept but draws nothing. */
 .tb-main--ribbon{ gap: 8px; overflow: visible; background: transparent; border: 0; border-radius: 0 }
-.tb-toolbar.tb-ribbon{ flex: none; padding: 0; border: 0; border-radius: 0; background: transparent }
+.tb-toolbar.tb-ribbon{ flex: none; padding: var(--tb-ribbon-pad, 0); border: 1px solid var(--tb-ribbon-border, transparent); border-radius: var(--tb-radius-xl); background: var(--tb-ribbon-bg, transparent) }
 .tb-main--ribbon > .tb-panel{ flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: visible; background: transparent; border: 0; border-radius: 0 }
 .tb-main--ribbon .tb-view{ gap: 8px; overflow: visible }
 .tb-main--ribbon .tb-view > .tb-canvas{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); background: var(--tb-surface-muted) }
