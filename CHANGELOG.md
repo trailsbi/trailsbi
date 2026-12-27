@@ -8,7 +8,7 @@ All notable changes to TrailsBI.
 
 - **Model diagram** Each semantic model is its own card, with its Export button in the card's header. With nothing selected, the Details pane shows a legend of the lines and marks. Field parameters and calculated tables are named as such in Details.
 
-- **Cleanup** Marks are checkboxes on reports, pages, visuals and the visuals on the page layout. A marked box shows a red cross under Leave out marked and a green tick under Keep only marked, and left-out items are hatched.
+- **Cleanup** Marks are checkboxes on reports, pages, visuals and the visuals on the page layout. A marked box shows a red cross under Leave out marked and a green tick under Keep only marked, and left-out items are hatched. Switching between the two inverts the marks, so the same items stay left out.
 
 - **Health and AI Readiness** Each rule's How to fix link is a wrench that shows when you hover over the rule, as does the count of what it found. Turn off **Show actions on hover only** in View options to see them all the time.
 

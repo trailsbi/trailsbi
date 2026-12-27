@@ -396,8 +396,44 @@ function openCleanList() {
 fill($("cleanFindIc"), icon("ui_search", 14, "is-muted"));
 $("cleanBtn").addEventListener("click", function () { setCleanup(!CLEAN.on); });
 $("cleanDone").addEventListener("click", function () { setCleanup(false); });
-$("cleanModeEx").addEventListener("click", function () { CLEAN.mode = "exclude"; cleanPaint(); });
-$("cleanModeIn").addEventListener("click", function () { CLEAN.mode = "include"; cleanPaint(); });
+/* Switching between Leave out marked and Keep only marked inverts the marks, so the same reports,
+   pages and visuals stay left out: what was left out is now what isn't kept, and the other way
+   round. Each is marked at the highest level that says it: a whole report, else a whole page,
+   else its visuals. With nothing marked there is nothing to invert. */
+function cleanInvertTo(mode) {
+  if (mode === CLEAN.mode) return;
+  if (!CLEAN.marks.size) { CLEAN.mode = mode; cleanPaint(); return; }
+  cleanIndex();
+  var next = new Set();
+  cleanCatalog().forEach(function (r) {
+    var rOut = cleanLeftOut("r", r.key);
+    var pages = r.pages.map(function (p) {
+      return {p: p, out: cleanLeftOut("p", r.key, p.name),
+              vis: p.visuals.map(function (v) { return {v: v, out: cleanLeftOut("v", r.key, p.name, v.label)}; })};
+    });
+    if (mode === "include") {                      // keep what wasn't left out
+      if (rOut) return;
+      var none = pages.every(function (x) { return !x.out && x.vis.every(function (y) { return !y.out; }); });
+      if (none) { next.add(cleanKey("r", r.key)); return; }
+      pages.forEach(function (x) {
+        if (x.out) return;
+        if (x.vis.every(function (y) { return !y.out; })) { next.add(cleanKey("p", r.key, x.p.name)); return; }
+        x.vis.forEach(function (y) { if (!y.out) next.add(cleanKey("v", r.key, x.p.name, y.v.label)); });
+      });
+    } else {                                       // leave out what wasn't kept
+      if (rOut) { next.add(cleanKey("r", r.key)); return; }
+      pages.forEach(function (x) {
+        if (x.out) { next.add(cleanKey("p", r.key, x.p.name)); return; }
+        x.vis.forEach(function (y) { if (y.out) next.add(cleanKey("v", r.key, x.p.name, y.v.label)); });
+      });
+    }
+  });
+  CLEAN.mode = mode;
+  CLEAN.marks = next;
+  cleanPaint();
+}
+$("cleanModeEx").addEventListener("click", function () { cleanInvertTo("exclude"); });
+$("cleanModeIn").addEventListener("click", function () { cleanInvertTo("include"); });
 $("cleanClear").addEventListener("click", function () { CLEAN.marks.clear(); cleanPaint(); });
 $("cleanSave").addEventListener("click", cleanSave);
 $("cleanSaved").addEventListener("click", function (e) {
