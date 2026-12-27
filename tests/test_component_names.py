@@ -250,7 +250,8 @@ def test_on_a_phone_the_bar_gives_up_the_date_first():
     from trailsbi import pages, render
 
     shell = (Path(render.__file__).parent / "web" / "shell.css").read_text(encoding="utf-8")
-    assert re.search(r"@media \(max-width: 1100px\)\{ \.tb-appbar__meta\{ display: none \} \}", shell)
+    # The design system hides the date under 1100px, where the toolbar's switches drop to icons (the user, 28 Dec).
+    assert "@media (max-width: 1100px){ .tb-appbar__meta{ display: none } }" in render.design_system()
     assert "#appearLabel{ display: none }" in shell
     assert re.search(
         r"@media screen and \(max-width:900px\)\{\.tb-appbar__meta\{display:none\}\}", pages._STYLES
