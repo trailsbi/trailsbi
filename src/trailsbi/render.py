@@ -43,8 +43,8 @@ def page_template() -> str:
 
 
 def design_system() -> str:
-    """The TrailsBI 2.0 design system, as built in the repository's design-system/ folder: Inter (inside the
-    CSS, so the page still loads nothing), then the tokens and base parts."""
+    """The TrailsBI 2.0 design system, as trailsbi-design-system's build.py copies it into web/ds/: Inter
+    (inside the CSS, so the page still loads nothing), then the tokens and base parts."""
     return _read("ds/trailsbi-fonts-inline.css") + _read("ds/trailsbi.css")
 
 

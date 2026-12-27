@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import os
 import re
 from pathlib import Path
 
@@ -101,15 +102,20 @@ def test_the_package_carries_the_design_system_as_built():
     from trailsbi import render
 
     web = Path(render.__file__).parent / "web" / "ds"
-    built = Path(__file__).resolve().parents[1] / "design-system"
+    # The design system is its own repository (trailsbi/trailsbi-design-system). Next to this checkout,
+    # or where TRAILSBI_DESIGN_SYSTEM points, its built files must match the copies the package ships.
+    built = Path(
+        os.environ.get("TRAILSBI_DESIGN_SYSTEM")
+        or Path(__file__).resolve().parents[2] / "trailsbi-design-system"
+    )
     assert (web / "OFL.txt").read_text(encoding="utf-8").startswith("Copyright"), (
         "Inter's licence is not shipped"
     )
-    if not built.is_dir():  # an installed copy has no design-system/ folder
+    if not (built / "assets").is_dir():  # no checkout of the design system here
         return
     for name in ("trailsbi.css", "trailsbi-fonts-inline.css", "tool-bridge.css"):
         assert (web / name).read_bytes() == (built / "assets" / name).read_bytes(), (
-            f"web/ds/{name} differs from design-system/assets/{name}: copy it again after build.py"
+            f"web/ds/{name} differs from the design system's assets/{name}: run its build.py --tool again"
         )
 
 

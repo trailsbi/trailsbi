@@ -1,7 +1,7 @@
 /* TrailsBI 2.0: the Model, Reports, Health, AI readiness and Summary views, restyled to the tool boards
    (Model, Model code, Diagram, Reports, Cleanup, Health, AI readiness, Summary), on the views' existing markup.
    Loaded after lineage.css. The rules from the first review of step 3 hold here too
-   (design-system/README.md): action icons are the sidebar's, hover controls keep their room, left-out
+   (trailsbi-design-system README): action icons are the sidebar's, hover controls keep their room, left-out
    items are hatched only, and Mono greys every entity colour and turns stripes into the border colour. */
 
 /* ---------- Shared: the row (Model rows, page cards, visual rows, findings, filters) ---------- */
