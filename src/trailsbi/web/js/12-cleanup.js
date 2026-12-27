@@ -25,11 +25,29 @@ var CLEAN_SCOPE_START = cleanScopeSig();
 function cleanKey(kind, rkey, page, visual) {
   return [kind, rkey].concat(kind === "r" ? [] : kind === "p" ? [page] : [page, visual]).join(CSEP);
 }
-/* The toggle beside a report, page or visual; cleanPaint() sets its state and text. */
+/* The checkbox beside a report, page or visual; cleanPaint() sets its state. A marked box shows
+   a red cross under "Leave out marked" and a green tick under "Keep only marked". */
 function cleanMark(kind, rkey, page, visual) {
   var what = kind === "r" ? "report" : kind === "p" ? "page " + page : visual;
-  return h("button", {"class": "cmark", type: "button", "data-mk": cleanKey(kind, rkey, page, visual),
-                      "aria-pressed": "false", "aria-label": "Mark " + what});
+  return h("button", {"class": "cmark" + (kind === "r" ? " cmark-r" : ""), type: "button",
+                      "data-mk": cleanKey(kind, rkey, page, visual), "aria-pressed": "false", "aria-label": "Mark " + what}, [
+    h("span", {"class": "cm-box", "aria-hidden": "true"}, [icon("ui_check", 12, "cm-tick"), icon("ui_close", 12, "cm-cross")]),
+    kind === "r" ? h("span", {"class": "cm-l"}) : null
+  ]);
+}
+/* The same checkbox on a visual's box in the page layout, drawn in page units and sized to real
+   pixels like the layout's other corner actions. A click on the box marks the visual. */
+function cleanMarkSvg(b) {
+  return sg("g", {"class": "pv-cmark", "aria-hidden": "true", transform: "translate(" + (b.x + b.w) + "," + b.y + ")"},
+    sg("g", {"class": "fit"}, [
+      sg("rect", {"class": "cm-bg", x: -21, y: 5, width: 16, height: 16, rx: 4}),
+      sg("path", {"class": "cm-tick", d: "M-17.2 13.4l2.8 2.8 5.6-6"}),
+      sg("path", {"class": "cm-cross", d: "M-16.5 9.5l7 7M-9.5 9.5l-7 7"})
+    ]));
+}
+function cleanOutLabel(b) {
+  return sg("g", {"class": "pv-outl", transform: "translate(" + b.x + "," + (b.y + b.h) + ")"},
+    sg("g", {"class": "fit"}, sg("text", {x: 6, y: -6, "font-size": 10.5}, "Left out")));
 }
 function cleanAvailable() {
   return typeof CAN_DOWNLOAD !== "undefined" && CAN_DOWNLOAD && cleanCatalog().length > 0;
@@ -256,8 +274,9 @@ function cleanPaint() {
     b.setAttribute("aria-pressed", String(on));
     b.classList.toggle("inherited", inh);
     b.disabled = inh;
-    b.textContent = cleanMarkText(on);
-    b.title = inh ? "Marked with its " + (k.charAt(0) === "p" ? "report" : "report or page") : "";
+    var l = b.querySelector(".cm-l");
+    if (l) l.textContent = CLEAN.mode === "include" ? "Keep this report" : "Leave out this report";
+    b.title = inh ? "Marked with its " + (k.charAt(0) === "p" ? "report" : "report or page") : cleanMarkText(on);
   });
   doc.querySelectorAll("section.rep[data-rkey]").forEach(function (sec) {
     var rk = sec.getAttribute("data-rkey");
@@ -267,7 +286,10 @@ function cleanPaint() {
     });
     sec.querySelectorAll("[data-cvis]").forEach(function (el) {
       var holder = el.closest("[data-cpn]");
-      if (holder) el.classList.toggle("is-out", cleanLeftOut("v", rk, holder.getAttribute("data-cpn"), el.getAttribute("data-cvis")));
+      if (!holder) return;
+      var vk = cleanKey("v", rk, holder.getAttribute("data-cpn"), el.getAttribute("data-cvis"));
+      el.classList.toggle("is-out", cleanLeftOut("v", rk, holder.getAttribute("data-cpn"), el.getAttribute("data-cvis")));
+      if (el.classList.contains("pv-box")) el.classList.toggle("is-marked", cleanInherited(vk) || CLEAN.marks.has(vk));
     });
   });
   var t = cleanTally(), n = CLEAN.marks.size;

@@ -308,18 +308,22 @@ $("scopePop").addEventListener("keydown", function (e) {
 });
 
 /* ----- overview map ----- */
-var WS_W = 280, WS_HEAD = 52, WS_FOOT = 26, WS_H = 78, WS_GAP = 14, WS_COL = 90, WS_TOP = 50, WS_PAD = 20;
+/* Sizes from the Workspace board: 264px cards, 84px tall when Detailed (a 30px footer),
+   16px between cards and 120px between columns. */
+var WS_W = 264, WS_HEAD = 54, WS_FOOT = 30, WS_H = 84, WS_GAP = 16, WS_COL = 120, WS_TOP = 96, WS_PAD = 40, WS_R = 10;
 function applyWsDensity() {
   var compact = state.dense === "compact";
-  WS_HEAD = compact ? 34 : 52;
-  WS_FOOT = compact ? 0 : 26;
+  WS_HEAD = compact ? 36 : 54;
+  WS_FOOT = compact ? 0 : 30;
   WS_H = WS_HEAD + WS_FOOT;
-  WS_GAP = compact ? 10 : 14;
+  WS_GAP = compact ? 10 : 16;
 }
 var WSV = {focus: null, pos: new Map(), els: new Map(), edges: [], hits: [], hitIdx: -1};
+/* Rounded at every corner; the kind's 3px stripe is clipped to it (#wsClip). */
 function wsCardPath(w, hh, r) {
-  return "M0,0H" + (w - r) + "A" + r + "," + r + " 0 0 1 " + w + "," + r + "V" + (hh - r) +
-         "A" + r + "," + r + " 0 0 1 " + (w - r) + "," + hh + "H0Z";
+  return "M" + r + ",0H" + (w - r) + "A" + r + "," + r + " 0 0 1 " + w + "," + r +
+         "V" + (hh - r) + "A" + r + "," + r + " 0 0 1 " + (w - r) + "," + hh +
+         "H" + r + "A" + r + "," + r + " 0 0 1 0," + (hh - r) + "V" + r + "A" + r + "," + r + " 0 0 1 " + r + ",0Z";
 }
 function byLabel(a, b) { return a.label.localeCompare(b.label); }
 function wsColumns() {
@@ -361,39 +365,35 @@ function itemLine(it) {
   if (it.kind === "report") return it.space ? "Report · " + it.space : "Report";
   return it.line || "";
 }
-function itemReach(id, adj) {
-  var seen = new Set(), st = [id];
-  while (st.length) (adj.get(st.pop()) || []).forEach(function (y) { if (!seen.has(y)) { seen.add(y); st.push(y); } });
-  seen.delete(id);
-  return seen.size;
-}
 function wsPair(ic, num, cls, x, tip) {
   return sg("g", {"class": "cnt " + cls}, [
-    iconG(ic, {"class": "cnt-ic", transform: "translate(" + x + "," + (WS_HEAD + 6) + ") scale(" + (12 / 24) + ")"}),
-    sg("text", {"class": "cnt-n", x: x + 15, y: WS_HEAD + 15}, num),
+    iconG(ic, {"class": "cnt-ic", transform: "translate(" + x + "," + (WS_HEAD + 8.5) + ") scale(" + (13 / 24) + ")"}),
+    sg("text", {"class": "cnt-n", x: x + 16, y: WS_HEAD + 19.5}, num),
     sg("title", null, tip)
   ]);
 }
-function wsCountRow(it, rightEdge) {
-  var up = itemReach(it.id, IIN), down = itemReach(it.id, IOUT);
-  var x = 14, out = [];
-  out.push(wsPair("ui_up", String(up), "tot" + (up ? "" : " zero"), x, plural(up, "item feeds", "items feed") + " this, directly or further back"));
-  x += 25 + String(up).length * 6.6;
-  out.push(wsPair("ui_down", String(down), "tot" + (down ? "" : " zero"), x, plural(down, "item depends", "items depend") + " on this, directly or further on"));
-  x += 25 + String(down).length * 6.6;
-  var counts = it.counts || [];
-  if (counts.length) {
-    var need = 8 + counts.reduce(function (t, c) { return t + 25 + c[2].toLocaleString("en-US").length * 6.6; }, 0);
-    if (x + need <= rightEdge) {                         // the per-kind counts only when they all fit
-      out.push(sg("path", {"class": "vdiv", d: "M" + (x - 3) + "," + WS_HEAD + "V" + WS_H}));
-      x += 8;
-      counts.forEach(function (c) {
-        var num = c[2].toLocaleString("en-US");
-        out.push(wsPair(c[0], num, "t-" + c[1] + (c[2] ? "" : " zero"), x, c[3]));
-        x += 25 + num.length * 6.6;
-      });
-    }
+/* What the board's footer shows: what this reads from and what uses it, one step away;
+   a report shows its pages and visuals. The rest is in the Details pane. */
+function wsNear(ids, kind, one, many) {
+  var all = (ids || []).map(function (id) { return ITEM_BY_ID.get(id); }).filter(Boolean);
+  var same = all.every(function (x) { return wsKind(x) === kind; });
+  return {n: all.length, what: same ? (all.length === 1 ? one : many) : (all.length === 1 ? "item" : "items")};
+}
+function wsCountRow(it) {
+  var x = 13, out = [];
+  if (it.kind === "report") {
+    out.push(sg("text", {"class": "cnt-n line", x: x, y: WS_HEAD + 19.5}, it.line || ""));
+    return out;
   }
+  var up = wsNear(IIN.get(it.id), "source", "data source", "data sources");
+  var down = wsNear(IOUT.get(it.id), it.kind === "source" ? "model" : "report",
+                    it.kind === "source" ? "semantic model" : "report", it.kind === "source" ? "semantic models" : "reports");
+  if (it.kind !== "source") {
+    out.push(wsPair("ws_in", String(up.n), up.n ? "" : "zero", x, "Reads from " + up.n + " " + up.what));
+    x += 26 + String(up.n).length * 7;
+  }
+  out.push(wsPair("ws_out", String(down.n), down.n ? "" : "zero", x,
+    it.kind === "source" ? down.n + " " + down.what + (down.n === 1 ? " reads" : " read") + " this" : "Used by " + down.n + " " + down.what));
   return out;
 }
 function itemActions(it) {
@@ -402,9 +402,9 @@ function itemActions(it) {
   var onMap = it.kind === "model" || it.kind === "report"
            || (it.kind === "source" && (it.mkeys || []).length > 0)
            || (it.kind === "external" && (it.reports || []).length > 0);
-  if (onMap) acts.push(["lineage", "nav_lineage", "Open in Lineage"]);
   if (it.kind === "model") acts.push(["model", "nav_model", "Show in Model"]);
   if (it.kind === "report") acts.push(["pages", "nav_report", "Show the report pages"]);
+  if (onMap) acts.push(["lineage", "nav_lineage", "Open in Lineage"]);
   return acts;
 }
 function runItemAction(act, it) {
@@ -428,16 +428,15 @@ function runItemAction(act, it) {
   }
 }
 function wsActs(it, y) {
-  var acts = itemActions(it), x = WS_W - 6, els = [];
+  var acts = itemActions(it), x = WS_W - 4, els = [];
   acts.slice().reverse().forEach(function (a) {
-    x -= 22;
+    x -= 24;
     els.push(sg("g", {"class": "act", "data-act": a[0], "data-item": it.id, tabindex: 0, role: "button",
                       "aria-label": a[2] + ": " + (it.name || it.label), transform: "translate(" + x + "," + y + ")"}, [
-      sg("rect", {width: 22, height: 22, rx: 4}),
-      iconG(a[1], {"class": "aic", transform: "translate(4,4) scale(" + (14 / 24) + ")"}),
+      sg("rect", {width: 24, height: 24, rx: 6}),
+      iconG(a[1], {"class": "aic", transform: "translate(4.5,4.5) scale(" + (15 / 24) + ")"}),
       sg("title", null, a[2])
     ]));
-    x -= 2;
   });
   return {els: els, left: acts.length ? x - 4 : WS_W - 10};
 }
@@ -449,30 +448,31 @@ function wsTip(it) {
 }
 function wsCard(it, p) {
   var name = it.name || it.label, kids = [], flag = [], flagW = 0;
-  kids.push(sg("path", {"class": "box", d: wsCardPath(WS_W, WS_H, 5)}), sg("rect", {"class": "bar", width: 4, height: WS_H}));
+  kids.push(sg("path", {"class": "box", d: wsCardPath(WS_W, WS_H, WS_R)}),
+            sg("rect", {"class": "bar", width: 3, height: WS_H, "clip-path": "url(#wsClip)"}));
   if (state.dense === "compact") {
-    var ca = wsActs(it, (WS_H - 22) / 2);
-    kids.push(iconG(it.icon || "db", {"class": "ico", transform: "translate(12," + ((WS_H - 18) / 2) + ") scale(" + (18 / 24) + ")"}),
-              cardText("t1", 38, WS_H / 2 + 4, Math.max(40, ca.left - 38 - (it.missing ? 20 : 0)), name));
+    var ca = wsActs(it, (WS_H - 24) / 2);
+    kids.push(iconG(it.icon || "db", {"class": "ico", transform: "translate(13," + ((WS_H - 16) / 2) + ") scale(" + (16 / 24) + ")"}),
+              cardText("t1", 37, WS_H / 2 + 4.5, Math.max(40, ca.left - 37 - (it.missing ? 20 : 0)), name));
     if (it.missing) kids.push(iconG("missing", {"class": "fic", transform: "translate(" + (ca.left - 16) + "," + ((WS_H - 14) / 2) + ") scale(" + (14 / 24) + ")"}));
     kids.push(ca.els);
   } else {
     if (it.missing) {
       var txt = it.missing + " missing";
       flagW = 22 + txt.length * 6.4;
-      flag = [iconG("missing", {"class": "fic", transform: "translate(" + (WS_W - flagW) + ",10) scale(.55)"}),
-              sg("text", {"class": "flag", x: WS_W - flagW + 16, y: 21}, txt)];
+      flag = [iconG("missing", {"class": "fic", transform: "translate(" + (WS_W - flagW) + ",11) scale(.55)"}),
+              sg("text", {"class": "flag", x: WS_W - flagW + 16, y: 22}, txt)];
     } else if (it.kind === "model" && !(it.reports || []).length) {
       flagW = 70;
-      flag = [sg("text", {"class": "flag soft", x: WS_W - 64, y: 21}, "No reports")];
+      flag = [sg("text", {"class": "flag soft", x: WS_W - 64, y: 22}, "No reports")];
     }
-    var acts = wsActs(it, WS_HEAD + 2);
-    kids.push(iconG(it.icon || "db", {"class": "ico", transform: "translate(14," + ((WS_HEAD - 20) / 2) + ") scale(" + (20 / 24) + ")"}),
-              cardText("t1", CARD_TEXT_X, 22, WS_W - CARD_TEXT_X - 12 - flagW, name),
-              cardText("t2", CARD_TEXT_X, 39, WS_W - CARD_TEXT_X - 10, itemLine(it)),
+    var acts = wsActs(it, WS_HEAD + 3);
+    kids.push(iconG(it.icon || "db", {"class": "ico", transform: "translate(13,11) scale(" + (16 / 24) + ")"}),
+              cardText("t1", 37, 23, WS_W - 37 - 10 - flagW, name),
+              cardText("t2", 37, 40, WS_W - 37 - 10, itemLine(it)),
               flag,
-              sg("path", {"class": "divider", d: "M4," + WS_HEAD + "H" + WS_W}),
-              wsCountRow(it, acts.left), acts.els);
+              sg("path", {"class": "divider", d: "M3," + (WS_HEAD + 0.5) + "H" + WS_W}),
+              wsCountRow(it), acts.els);
   }
   kids.push(sg("title", null, wsTip(it)));
   var g = sg("g", {"class": "wi k-" + it.kind, transform: "translate(" + p.x + "," + p.y + ")", tabindex: 0, role: "button",
@@ -513,7 +513,7 @@ function wsRender() {
     });
   });
   var heads = cols.map(function (col, ci) {
-    return sg("text", {"class": "colhead", x: colX(ci), y: 26}, [col.title + " ", sg("tspan", {"class": "cnt"}, String(col.list.length))]);
+    return sg("text", {"class": "colhead ws-colhead", x: colX(ci), y: WS_TOP - 31}, [col.title + " ", sg("tspan", {"class": "cnt"}, String(col.list.length))]);
   });
   var edges = [], edgeEls = [];
   (D.itemEdges || []).forEach(function (e) {
@@ -539,7 +539,8 @@ function wsRender() {
   svgEl.setAttribute("viewBox", "0 0 " + width + " " + height);
   svgEl.setAttribute("width", width);
   svgEl.setAttribute("height", height);
-  fill(svgEl, [heads, sg("g", null, edgeEls), sg("g", null, cards),
+  fill(svgEl, [sg("defs", null, sg("clipPath", {id: "wsClip"}, sg("path", {d: wsCardPath(WS_W, WS_H, WS_R)}))),
+               heads, sg("g", null, edgeEls), sg("g", null, cards),
                empty ? sg("text", {"class": "ws-none", x: WS_PAD, y: WS_TOP + 20},
                           state.wsPick.size ? "Nothing of these kinds in the scope." : "Nothing in scope. Use Scope above to pick semantic models and reports.") : null]);
   WSV.edges = edges;
@@ -667,10 +668,12 @@ function wsEmptyPanel() {
   ]));
   var legend = [];
   [["db", "k-source", "Data source (the icon shows the connector)"], ["ws_model", "k-model", "Semantic model"],
-   ["ws_model", "k-model", "Semantic model from another workspace (dashed card)"], ["nav_report", "k-report", "Report"],
+   [null, "k-model", "Semantic model from another workspace"], ["nav_report", "k-report", "Report"],
    ["missing", "is-bad", "Report uses fields missing from its model"]]
-    .forEach(function (x) { legend.push(icon(x[0], 18, x[1]), h("span", null, x[2])); });
-  out.push(h("div", {"class": "legend"}, legend));
+    .forEach(function (x) {
+      legend.push(x[0] ? icon(x[0], 18, x[1]) : h("span", {"class": "lg-dash", "aria-hidden": "true"}), h("span", null, x[2]));
+    });
+  out.push(h("h3", {"class": "dleg-h"}, "Legend"), h("div", {"class": "legend"}, legend));
   fill($("wsPanel"), out);
   $("wsRailItem").textContent = "";
 }

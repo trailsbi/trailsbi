@@ -224,9 +224,21 @@ $("mdDiagram").addEventListener("click", function (e) {
 });
 /* Side pane: a table's fields, or a relationship's details. */
 function mdPanelEmpty() {
+  var line = function (dash) {
+    return sg("svg", {width: 36, height: 8, "aria-hidden": "true"},
+      sg("path", {d: "M2 4H34", "class": "dleg-line", "stroke-dasharray": dash || null}));
+  };
   fill($("mdPanel"), [h("h2", null, "Select a table or a relationship."),
     h("p", {"class": "muted"}, "Tables show their columns and measures here. Relationships show both sides, " +
-                               "the cardinality, the filter direction and whether they are active.")]);
+                               "the cardinality, the filter direction and whether they are active."),
+    // The Diagram board's legend: what the lines and marks on the diagram mean.
+    h("h3", {"class": "dleg-h"}, "Legend"),
+    h("div", {"class": "dleg"}, [
+      line(), h("span", null, "Active relationship"),
+      line("5 4"), h("span", null, "Inactive relationship"),
+      h("span", {"class": "dleg-mark"}, "* · 1"), h("span", null, "Many side and one side"),
+      h("span", {"class": "dleg-mark"}, icon("key", 14)), h("span", null, "Relationship key")
+    ])]);
 }
 function openMdSide() {
   var side = $("mdSide");

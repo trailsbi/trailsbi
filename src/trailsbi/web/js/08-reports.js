@@ -42,6 +42,10 @@ function pagePreview(p) {
             ])))
       ]);
     }
+    if (b.id && wpx >= 30 && hpx >= 20 && typeof cleanMarkSvg === "function") {
+      g.appendChild(cleanMarkSvg(b));                 // shown only while Cleanup is on
+      if (hpx >= 40) g.appendChild(cleanOutLabel(b));
+    }
     if (b.id && wpx >= 46 && hpx >= 24) {
       /* Anchored to the box corner; sized in real pixels by sizePreviewActions(). */
       g.appendChild(sg("g", {"class": "pv-act", "data-go-vid": b.id, role: "button", tabindex: 0,

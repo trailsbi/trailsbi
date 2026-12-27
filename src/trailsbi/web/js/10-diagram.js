@@ -923,11 +923,12 @@ function buildDiagram() {
                                       plural(V.rels.length, "relationship", "relationships")),
         dExportMenu()
       ]),
-      h("div", {"class": "dwrap", "data-w": CW, "data-h": CH},
+      // The card keeps the pane's width; a diagram wider than that scrolls inside it, header in view.
+      h("div", {"class": "dbody"}, h("div", {"class": "dwrap", "data-w": CW, "data-h": CH},
         h("div", {"class": "dcanvas", style: "width:" + CW + "px;height:" + CH + "px"}, [
           sg("svg", {"class": "dlines", width: CW, height: CH}, [layer.lines, sg("g", {"class": "dbars"}, layer.bars)]),
           V.tables.map(function (t) { var p = L.pos[t.n]; return p ? dTableCard(t, p, m.key, keys) : null; })
-        ]))
+        ])))
     ]));
   });
   live.forEach(function (m) {

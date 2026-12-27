@@ -66,6 +66,13 @@ Scan and Diff follow their boards with the `tb-kpi`, `tb-table` and `tb-panel` p
 
 Step 3, second part: Model (list, code and diagram), Reports with Cleanup, Health, AI readiness and Summary follow their boards, through `web/views.css` on the views' existing markup, with small markup changes only: Health's severity tiles, the AI readiness ring, Summary's primary Copy summary, and code blocks one step under their row.
 
+Step 3, board review (27 Dec 2026), Adnaan's calls:
+- Lineage opens at 100%. The boards open there too.
+- Diagram: each semantic model is its own outer card, like a table in Model Details and a report in Reports. Its header holds the name, the counts and that model's Export. A diagram wider than the pane scrolls inside its card, so the header and Export stay in view.
+- Diagram Details pane, with nothing selected: the Legend under the hint (active and inactive lines, many and one sides, the key icon).
+- Cleanup marks are checkboxes on report headers, page cards, visual rows and the visuals in the page layout. A marked box shows a red cross (`--tb-danger-emphasis`) under Leave out marked and a green tick (`--tb-success`) under Keep only marked. A box marked through its report or page is paler and can't be changed on its own. Left-out items stay hatched, and a left-out visual in the layout says "Left out".
+- Workspace cards: 264 by 84px (36px when Compact), rounded 10px with the kind's 3px stripe, 16px apart in columns 120px apart. The footer shows what the card reads from and what uses it, one step away, or a report's pages and visuals. Tables, columns and measures are in the Details pane. Actions (Show in Model or the report pages, then Open in Lineage) show on hover. The Details pane has a Legend heading, with a dashed box for a model from another workspace.
+
 Rules from the first review of step 3 (27 Dec 2026), also on the Cards board and in the design system's LineageNode and Antipatterns pages:
 
 - A card or row action (Show in Model, Show in Reports) uses the sidebar icon of the view it opens, the same glyph drawn the same way.

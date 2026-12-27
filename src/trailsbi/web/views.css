@@ -144,11 +144,21 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .sum-body p{ padding: 10px 0; border-top-color: var(--tb-border-subtle); color: var(--tb-text-subtle) }
 
 /* ---------- Model diagram (Diagram board) ---------- */
-.dtitle{ font-size: 14px; font-weight: 600; color: var(--tb-text-emphasis) }
+/* Each model is its own outer card, as tables are in Details and reports are in Reports.
+   Its header holds the name, the counts and, at the right, that model's Export. */
+.dsec{ margin: 0 0 16px; border: 1px solid var(--tb-border);
+  border-radius: 12px; background: var(--tb-surface) }
+.dtitle{ margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--tb-border-subtle);
+  font-size: 15px; font-weight: 600; color: var(--tb-text-emphasis) }
 .dtitle .muted{ font-size: 13px; color: var(--tb-text-subtle) }
 .dtitle .ic{ color: var(--tb-entity-model) }
+.dexport{ margin-left: auto }
+.dexport .pop{ left: auto; right: 0; border-radius: 10px }
 .dexport .tbtn{ height: 32px; gap: 6px; padding: 0 10px; font-size: 13px; font-weight: 500 }
+.dexport .tbtn > span{ margin: 0 }
+.dbody{ overflow-x: auto; border-radius: 0 0 12px 12px }
 .dwrap{ border: 0; border-radius: 0; background: transparent }
+.dsec > p{ margin: 0; padding: 14px 18px }
 .dcanvas{ background: transparent }
 /* A table: a white card with its kind's 3px stripe along the top, rounded 10px. */
 .dcard{ border: 1px solid var(--tb-border); border-top: 3px solid var(--c); border-left-width: 1px; border-radius: 10px;
@@ -249,7 +259,6 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .fchip .fact button:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
 .fcard.fchip.is-bad{ border-color: color-mix(in srgb, var(--tb-danger) 40%, var(--tb-border)) }
 .fcard.fchip.is-bad .fname{ color: var(--tb-danger) }
-.cmark{ border-radius: 6px }
 .macts .ic, .rowact .ic{ color: currentColor }   /* action icons in the text colour (UI icons stay neutral) */
 
 /* ---------- Cleanup (Cleanup board) ---------- */
@@ -262,3 +271,72 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .cbar .tbtn.primary, .tbtn.primary{ background: var(--tb-brand); color: var(--tb-brand-text); border-color: transparent }
 .cbar .tbtn.primary:hover, .tbtn.primary:hover{ background: color-mix(in srgb, var(--tb-brand) 86%, var(--tb-surface)); color: var(--tb-brand-text) }
 #reportDoc .rep-mark{ top: 16px; right: 18px }   /* the chevron moved to the left of the title */
+/* The diagram's Details pane, with nothing selected: the legend under the hint. */
+.pane h3.dleg-h{ display: block; margin: 22px 0 0; padding: 0; border: 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--tb-text-subtle) }
+.dleg{ display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--tb-text) }
+.dleg-line{ stroke: var(--tb-text-subtle); stroke-width: 1.4; fill: none }
+.dleg-mark{ display: inline-flex; justify-content: center; color: var(--tb-text-subtle); font-size: 13px }
+
+/* Cleanup marks are checkboxes (Cleanup board). Marked: a red cross under "Leave out marked",
+   a green tick under "Keep only marked". A box marked through its report or page is paler. */
+.cmark{ display: none; align-items: center; gap: 8px; padding: 0; border: 0; border-radius: 4px; background: none;
+  color: var(--tb-text-subtle); font: 500 13px var(--tb-font-sans, inherit); cursor: pointer }
+#reportDoc.cleaning .cmark{ display: inline-flex }
+.cmark:hover{ color: var(--tb-text-emphasis) }
+.cm-box{ display: inline-flex; align-items: center; justify-content: center; flex: none; width: 16px; height: 16px;
+  box-sizing: border-box; border: 1.5px solid var(--tb-border-control); border-radius: 4px; background: var(--tb-surface) }
+.cmark:hover .cm-box{ border-color: var(--tb-text-subtle) }
+.cm-box .ic{ display: none; color: var(--tb-surface); stroke-width: 2.6 }
+.cmark[aria-pressed="true"] .cm-box{ border-color: var(--tb-danger-emphasis); background: var(--tb-danger-emphasis) }
+.cmark[aria-pressed="true"] .cm-cross{ display: block }
+.c-in .cmark[aria-pressed="true"] .cm-box{ border-color: var(--tb-success); background: var(--tb-success) }
+.c-in .cmark[aria-pressed="true"] .cm-cross{ display: none }
+.c-in .cmark[aria-pressed="true"] .cm-tick{ display: block }
+.cmark.inherited{ cursor: default }
+.cmark.inherited .cm-box{ opacity: .5 }
+.cmark:focus-visible{ outline: 2px solid var(--tb-focus, var(--tb-text-emphasis)); outline-offset: 2px }
+/* Where each one sits: a visual row's box comes first; a page's at its top right; the report's in its header. */
+.vname > .cmark{ order: -1 }
+.pwrap > .cmark{ top: 12px; right: 12px; transform: none }
+#reportDoc.cleaning .pwrap > .pcard{ padding-right: 36px }
+/* On the layout: the box at the visual's top right, and "Left out" at its bottom left. */
+.pv-cmark, .pv-outl{ display: none; pointer-events: none }
+#reportDoc.cleaning .pv-cmark{ display: inline }
+#reportDoc.cleaning .pv-box .pv-act{ display: none }
+#reportDoc.cleaning .pv-box.is-out .pv-outl{ display: inline }
+.pv-box .pv-cmark rect.cm-bg{ fill: var(--tb-surface); stroke: var(--tb-border-control); stroke-width: 1.5 }
+.pv-cmark path{ display: none; fill: none; stroke: var(--tb-surface); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+.pv-box.is-marked .pv-cmark rect.cm-bg{ fill: var(--tb-danger-emphasis); stroke: var(--tb-danger-emphasis) }
+.pv-box.is-marked .pv-cmark .cm-cross{ display: inline }
+.c-in .pv-box.is-marked .pv-cmark rect.cm-bg{ fill: var(--tb-success); stroke: var(--tb-success) }
+.c-in .pv-box.is-marked .pv-cmark .cm-cross{ display: none }
+.c-in .pv-box.is-marked .pv-cmark .cm-tick{ display: inline }
+#reportDoc.cleaning .pv-box .pv-outl text{ fill: var(--tb-text-subtle); font-weight: 500 }
+.dexport .dexp-btn{ display: inline-flex; align-items: center; gap: 6px }
+
+/* ---------- Workspace (Workspace board) ---------- */
+/* Cards: rounded 10px, the kind's 3px stripe, 13px name, 12px line, a 30px footer of counts. */
+.wi .box{ fill: var(--tb-surface); stroke: var(--tb-border); stroke-width: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .04)) }
+.wi.k-external .box{ stroke: var(--tb-border-control); stroke-dasharray: 5 3 }
+.wi .ico{ stroke-width: var(--tb-icon-stroke, 1.75) }
+.wi .t1{ font-size: 13px; font-weight: 600; fill: var(--tb-text-emphasis) }
+.wi .t2{ font-size: 12px; fill: var(--tb-text-subtle) }
+.wi .divider{ stroke: var(--tb-border-subtle) }
+.wi .cnt-ic{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke, 1.75) }
+.wi .cnt-n{ font-size: 12px; fill: var(--tb-text-subtle); font-weight: 400 }
+.wi .cnt.zero{ opacity: .5 }
+.wi .act > rect{ fill: transparent; stroke: none }
+.wi .act:hover > rect{ fill: var(--tb-surface-emphasis) }
+.wi .act .aic{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke, 1.75) }
+.wi .act:hover .aic{ stroke: var(--tb-text-emphasis); color: var(--tb-text-emphasis) }
+.wi:hover .box{ stroke: var(--tb-border-control); stroke-width: 1 }
+.wi.focus .box{ stroke: var(--tb-text-emphasis); stroke-width: 2 }
+.wi:focus-visible:not(.focus) .box{ stroke: var(--tb-text-emphasis); stroke-width: 2; stroke-dasharray: none }
+.wi.match .box{ fill: color-mix(in srgb, var(--tb-warning-subtle, #FEF3C7) 60%, var(--tb-surface)); stroke: var(--tb-text-emphasis); stroke-width: 1 }
+[data-icons="mono"] .wi rect.bar{ fill: var(--tb-border) }
+.ws-colhead{ font-size: 14px; font-weight: 600; fill: var(--tb-text-emphasis) }
+.ws-colhead .cnt{ fill: var(--tb-text-subtle); font-weight: 500 }
+/* The Details pane: the board's Legend heading, and a dashed box for a model from another workspace. */
+#wsPanel .legend{ margin-top: 10px }
+.lg-dash{ display: inline-block; width: 16px; height: 12px; box-sizing: border-box; margin: 0 1px;
+  border: 1.5px dashed var(--tb-entity-model); border-radius: 3px }
