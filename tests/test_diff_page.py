@@ -194,7 +194,10 @@ def test_very_long_lists_end(compare):
     body = "".join(f"\tmeasure M{i} = {{}}{i}\n\t\tlineageTag: x{i}\n\n" for i in range(n))
     files = [{**MODEL, "tables/Many.tmdl": "table Many\n\tlineageTag: tt\n\n" + body.format(*[x] * n)} for x in ("", "1 + ")]  # fmt: skip
     text = page(compare({"files": files[0]}, {"files": files[1]}))
-    assert "5 more" in Reader(text).of("What changed") and text.count("<tr>") == LIMIT + 2
+    assert (
+        "5 more" in Reader(text).of("What changed")
+        and text[text.index("</style>") :].count("<tr>") == LIMIT + 2
+    )  # the rows, not the CSS comments
 
 
 # ---------------------------------------------------------------- what is safe about it

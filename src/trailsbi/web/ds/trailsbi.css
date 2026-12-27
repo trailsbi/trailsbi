@@ -1,7 +1,7 @@
 /* TrailsBI 2.0.0 design tokens. Made by build.py from src/tokens.json: edit that file, not this one.
    Light is the default. Dark follows the system setting until data-theme="light" or "dark" is set
    on <html> (the tool's Appearance switch). data-theme also works on any element, so a page can show
-   both themes at once. data-icons="mono" turns entity colours grey and removes the colour stripe on cards. */
+   both themes at once. data-icons="mono" turns entity colours grey and drops the card stripes: the side is a plain border. */
 :root{
   --tb-font-display: "Plus Jakarta Sans", Inter, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --tb-font-sans: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -296,6 +296,7 @@
   --tb-entity-model: var(--tb-text-subtle);
   --tb-entity-report: var(--tb-text-subtle);
   --tb-stripe: var(--tb-border);
+  --tb-stripe-hover: var(--tb-border-control);
   --tb-stripe-selected: var(--tb-text-emphasis);
   --tb-stripe-width: 1px;
 }
@@ -400,6 +401,16 @@
 .tb-segment > .tb-segment__icon{ padding: 0 8px }
 .tb-segment > .tb-segment__step{ padding: 0 10px; font-variant-numeric: tabular-nums }
 .tb-segment--fill{ display: flex } .tb-segment--fill > button{ flex: 1 }
+/* Options with an icon: <button aria-pressed="true" title="Map"><svg class="tb-icon tb-icon--s"><use href="#tb-i-seg_map"/></svg>
+   <span class="tb-segment__label">Map</span></button>. Every segmented control in a toolbar has them (Map, Graph,
+   Compact, Detailed, Details, Diagram, By rule, By item, Leave out marked, Keep only marked). On narrow pages,
+   under 860px, a toolbar shows the icons alone; the label stays for screen readers and the title names it on
+   hover. Segments outside a toolbar, like Theme and Icons in Appearance, keep their words. */
+.tb-segment > button > .tb-icon{ flex: none }
+@media (max-width: 860px){
+  .tb-toolbar .tb-segment > button:has(> .tb-segment__label){ padding: 0 9px }
+  .tb-toolbar .tb-segment__label{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+}
 
 /* ---------- Badges, counts, dots, keys ---------- */
 .tb-badge{
@@ -468,16 +479,34 @@
 
 /* ---------- Tool shell ----------
    <div class="tb-root tb-shell">
-     <header class="tb-appbar">...</header>
+     <header class="tb-appbar">brand, project, <label class="tb-search"/>, end</header>
      <aside class="tb-sidebar"><nav class="tb-nav">...</nav></aside>
-     <main class="tb-main"><div class="tb-page-header"/><div class="tb-toolbar"/><div class="tb-view"><div class="tb-content"/></div></main>
+     <main class="tb-main"><div class="tb-toolbar"/><div class="tb-view"><div class="tb-content"/></div></main>
+   The search for the open view sits in the app bar, so a view has no title row of its own: the sidebar names it.
    </div>
    Scan and Diff pages have no sidebar: add tb-shell--bare. */
 .tb-shell{ display: grid; grid-template-columns: var(--tb-sidebar-width) minmax(0, 1fr); grid-template-rows: var(--tb-appbar-height) minmax(0, 1fr); height: 100vh; overflow: hidden; background: var(--tb-surface-ground) }
 .tb-shell > .tb-appbar{ grid-column: 1 / -1 }
 .tb-shell--bare{ grid-template-columns: minmax(0, 1fr) }
 .tb-shell--bare > .tb-main{ margin-left: 8px }
-@media (max-width: 760px){ .tb-shell{ grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--tb-appbar-height) auto minmax(0, 1fr) } .tb-shell > .tb-main{ margin-left: 8px } }
+/* Narrow pages (under 860px): the sidebar keeps only its icons, with their names on hover, and Appearance and
+   About leave the app bar for the rail footer, under Summary. Put them in both places; tb-rail-only shows the
+   rail copies only on a narrow page:
+   <div class="tb-sidebar__foot"><a class="tb-nav__item tb-nav__item--s">Summary</a><span class="tb-nav__sep tb-rail-only"></span>
+     <button class="tb-nav__item tb-nav__item--s tb-rail-only" aria-label="Appearance">..</button><button ... aria-label="About">..</button></div> */
+.tb-sidebar__foot{ display: flex; flex-direction: column; gap: 2px }
+.tb-nav__sep{ height: 1px; margin: 6px; background: var(--tb-border) }
+.tb-sidebar .tb-rail-only{ display: none }
+@media (max-width: 860px){
+  .tb-shell:not(.tb-shell--bare){ grid-template-columns: 60px minmax(0, 1fr) }
+  .tb-shell:not(.tb-shell--bare) > .tb-sidebar{ padding: 4px 8px 14px }
+  .tb-shell:not(.tb-shell--bare) .tb-sidebar .tb-nav__item{ justify-content: center; gap: 0; padding: 0; font-size: 0 }
+  .tb-shell:not(.tb-shell--bare) .tb-sidebar .tb-nav__item > .tb-badge, .tb-shell:not(.tb-shell--bare) .tb-sidebar .tb-nav__aside{ display: none }
+  .tb-shell:not(.tb-shell--bare) .tb-sidebar .tb-nav__item:has(> .tb-badge--danger)::after{ content: ""; position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--tb-danger) }
+  .tb-shell:not(.tb-shell--bare) .tb-sidebar .tb-rail-only{ display: flex }
+  .tb-shell:not(.tb-shell--bare) .tb-appbar__end, .tb-shell:not(.tb-shell--bare) .tb-appbar__product{ display: none }
+}
+@media (max-width: 760px){ .tb-shell--bare > .tb-main{ margin-left: 8px } }
 
 .tb-appbar{ position: relative; z-index: 4; display: flex; align-items: center; gap: 14px; height: var(--tb-appbar-height); padding: 0 12px 0 20px }
 .tb-appbar__brand{ display: flex; align-items: center; gap: 10px; color: var(--tb-text-emphasis); text-decoration: none }
@@ -485,6 +514,8 @@
 .tb-appbar__product{ padding-left: 10px; border-left: 1px solid var(--tb-border); font-size: var(--tb-ui-s-size); font-weight: 600; color: var(--tb-text-subtle) }
 .tb-appbar__project{ margin-left: 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis) }
 .tb-appbar__end{ margin-left: auto; display: flex; align-items: center; gap: 4px }
+.tb-appbar > .tb-search{ flex: 0 4 520px; min-width: 180px; margin: 0 auto }
+.tb-appbar > .tb-search ~ .tb-appbar__end{ margin-left: 0 }
 .tb-appbar__meta{ margin-right: 8px; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
 
 .tb-sidebar{ display: flex; flex-direction: column; gap: 18px; min-height: 0; padding: 4px 12px 14px; overflow: auto }
@@ -504,6 +535,7 @@
 .tb-nav__dot{ position: absolute; left: 22px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--tb-accent); box-shadow: 0 0 0 2px var(--tb-surface-ground) }
 
 .tb-main{ display: flex; flex-direction: column; min-width: 0; min-height: 0; margin: 0 8px 8px 0; overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl) }
+/* Page header: for pages with a title of their own (docs, dialogs pages). Tool views do not use it. */
 .tb-page-header{ display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
 .tb-page-header h1{ margin: 0; font: var(--tb-title-weight) var(--tb-title-size)/var(--tb-title-line) var(--tb-font-display); letter-spacing: var(--tb-title-track); color: var(--tb-text-emphasis) }
 .tb-page-header p{ margin: 2px 0 0; font-size: var(--tb-ui-size); color: var(--tb-text-subtle) }
@@ -511,6 +543,12 @@
 .tb-page-header__actions{ display: flex; gap: 8px; margin-left: auto }
 .tb-toolbar{ position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
 .tb-toolbar__gap{ flex: 1 }
+/* The toolbar as a ribbon: its own rounded strip above the content panel, so it reads as the view's controls
+   and not as a header of the page. <main class="tb-main tb-main--ribbon"><div class="tb-toolbar tb-ribbon"/>
+   <div class="tb-panel"><div class="tb-view">..</div></div></main> */
+.tb-main--ribbon{ gap: 8px; overflow: visible; background: transparent; border: 0; border-radius: 0 }
+.tb-toolbar.tb-ribbon{ flex: none; padding: 8px 12px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface) }
+.tb-panel{ flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl) }
 .tb-view{ flex: 1 1 0; display: flex; min-height: 0; overflow: hidden }
 .tb-content{ flex: 1 1 600px; min-width: 0; min-height: 0; overflow: auto; background: var(--tb-surface-muted) }
 .tb-content__inner{ max-width: var(--tb-content-max); margin: 0 auto; padding: 24px 28px 48px }
@@ -558,16 +596,15 @@
 .tb-inline-code{ padding: 1px 6px; border-radius: var(--tb-radius-sm); background: var(--tb-surface-subtle); color: var(--tb-text-emphasis); font: .88em var(--tb-font-mono) }
 
 /* ---------- Lineage nodes (cards on the map) and list rows ----------
-   The 3px stripe is the only entity colour on a node. Mono removes it: the side is the plain 1px border. */
+   The 3px stripe is the only entity colour on a node. Mono has no stripe: the side is the same 1px border as the rest. */
 .tb-node{
   position: relative; display: flex; flex-direction: column; width: var(--tb-card-width); padding: 0; text-align: left; cursor: pointer;
   background: var(--tb-surface); border: 1px solid var(--tb-border); border-left: var(--tb-stripe-width, 3px) solid var(--tb-stripe, var(--k)); border-radius: var(--tb-radius-lg);
   box-shadow: var(--tb-shadow-card); font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis);
   transition: opacity var(--tb-duration-base) var(--tb-ease-standard);
 }
-.tb-node:hover{ border-color: var(--tb-border-control); border-left-color: var(--tb-stripe, var(--k)) }
+.tb-node:hover{ border-color: var(--tb-border-control); border-left-color: var(--tb-stripe-hover, var(--tb-stripe, var(--k))) }
 .tb-node:is(.tb-node--selected, [aria-pressed="true"]){ border-color: var(--tb-text-emphasis); border-left-color: var(--tb-stripe-selected, var(--k)); box-shadow: 0 0 0 1px var(--tb-text-emphasis), var(--tb-shadow-selected) }
-[data-icons="mono"] .tb-node:not(.tb-node--selected, [aria-pressed="true"]):hover{ border-left-color: var(--tb-border-control) }
 .tb-node--dimmed{ opacity: .38 }
 .tb-node--hidden .tb-node__name{ font-style: italic }
 .tb-node--unused{ border-style: dashed; border-color: var(--tb-warning-border); border-left-style: solid }
@@ -651,17 +688,61 @@
 .tb-table td{ padding: 6px 10px; border-bottom: 1px solid var(--tb-border-subtle); font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis) }
 .tb-table tr:last-child > td{ border-bottom: 0 }
 .tb-table .tb-num{ text-align: right }
-.tb-table .tb-path{ font-family: var(--tb-font-mono); font-size: var(--tb-caption-size); color: var(--tb-text-subtle); word-break: break-all }
+.tb-table .tb-path{ font-family: var(--tb-font-mono); font-size: var(--tb-caption-size); color: var(--tb-text-subtle); overflow-wrap: anywhere }
 .tb-table .tb-secret{ font-family: var(--tb-font-mono); font-size: var(--tb-caption-size); color: var(--tb-danger) }
+/* Findings tables (Scan, Diff, Summary) at three widths, chosen by the table's own width, so a Power BI
+   visual, a pane or a dialog gets the right one as well as a phone. Wide (900px and up): one column per
+   field. Medium (600 to 899px): the file moves under Where. Narrow (under 600px): each row is a block, with
+   What and Found on the first line, then Where, then the file. Paths and codes wrap anywhere, never a
+   column squeezed to one letter. Markup:
+   <table class="tb-table tb-table--findings"><colgroup>..</colgroup><thead><tr><th class="tb-table__title">..
+   <tr><td class="c-what">..</td><td class="c-where">..<div class="tb-table__sub tb-path">file</div></td>
+       <td class="c-file tb-path">file</td><td class="c-found">..</td></tr> */
+.tb-table-wrap:has(> .tb-table--findings){ container-type: inline-size; overflow-x: visible }
+.tb-table--findings{ table-layout: fixed }
+.tb-table--findings td{ vertical-align: top }
+.tb-table--findings .c-found{ font-family: var(--tb-font-mono); font-size: var(--tb-caption-size); overflow-wrap: anywhere }
+.tb-table__sub{ display: none; margin-top: 3px }
+@container (max-width: 899px){
+  .tb-table--findings col.c-file, .tb-table--findings th.c-file, .tb-table--findings td.c-file{ display: none }
+  .tb-table--findings .tb-table__sub{ display: block }
+  .tb-table--findings col.c-what{ width: 28% } .tb-table--findings col.c-where{ width: auto } .tb-table--findings col.c-found{ width: 150px }
+}
+@container (max-width: 599px){
+  .tb-table--findings, .tb-table--findings tbody, .tb-table--findings tr, .tb-table--findings td{ display: block }
+  .tb-table--findings colgroup{ display: none }
+  .tb-table--findings thead tr{ display: flex } .tb-table--findings thead th:not(.tb-table__title){ display: none }
+  .tb-table--findings tbody tr{ display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 10px 6px; border-bottom: 1px solid var(--tb-border-subtle) }
+  .tb-table--findings tbody tr:last-child{ border-bottom: 0 }
+  .tb-table--findings td{ padding: 0; border: 0 }
+  .tb-table--findings td.c-what{ font-weight: 600 }
+  .tb-table--findings td.c-found{ grid-column: 2; grid-row: 1; text-align: right }
+  .tb-table--findings td.c-where{ grid-column: 1 / -1 }
+}
 /* The website's reading tables: a grey header row and roomier cells */
 .tb-table--doc th{ padding: 10px 14px; background: var(--tb-surface-subtle); font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis); vertical-align: top }
 .tb-table--doc td{ padding: 10px 14px; font-size: var(--tb-ui-size); line-height: 1.55; color: var(--tb-text); vertical-align: top }
 .tb-table-wrap--doc{ padding: 0; overflow: hidden }
 
+/* A rule row on a narrow page: the badge, count and wrench stay on the first line, the rule's name goes under
+   them and wraps. On a touch screen the row's actions always show. */
+.tb-rule{ container-type: inline-size }
+@container (max-width: 520px){
+  .tb-rule__head{ flex-wrap: wrap; row-gap: 4px; padding: 10px }
+  .tb-rule__head > .tb-rule__name{ order: 9; flex: 1 0 100%; padding-left: 24px; line-height: 1.35 }
+}
 .tb-rule{ overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg) }
 .tb-rule__head{ display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; font-size: var(--tb-ui-size); color: var(--tb-text-emphasis) }
 .tb-rule__name{ font-weight: 500 }
-.tb-rule__count{ margin-left: auto; font-size: var(--tb-ui-s-size); font-weight: 600; font-variant-numeric: tabular-nums }
+.tb-rule__count{ margin-left: auto; font-size: var(--tb-ui-s-size); font-weight: 500; color: var(--tb-text-subtle); font-variant-numeric: tabular-nums }
+/* Row actions: icon buttons and a rule's count at a row's right end, like the wrench (How to fix it). They show
+   when the row is pointed at or has focus, always on a touch screen, and on every row when View options'
+   "Show actions on hover only" is off (tb-show-actions on any ancestor). They stay in the tab order. */
+.tb-act{ display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-sm); background: var(--tb-surface); color: var(--tb-text-subtle) }
+.tb-act:hover{ color: var(--tb-text-emphasis); background: var(--tb-surface-muted) }
+:is(.tb-rule__head, .tb-row) > :is(.tb-act, .tb-rule__count, .tb-actions){ opacity: 0; transition: opacity var(--tb-duration-fast, .12s) }
+:is(.tb-rule__head, .tb-row):is(:hover, :focus-within) > :is(.tb-act, .tb-rule__count, .tb-actions), .tb-show-actions :is(.tb-act, .tb-rule__count, .tb-actions){ opacity: 1 }
+@media (hover: none){ :is(.tb-rule__head, .tb-row) > :is(.tb-act, .tb-rule__count, .tb-actions){ opacity: 1 } }
 .tb-rule__body{ padding: 4px 14px 14px 40px; font-size: var(--tb-ui-s-size); color: var(--tb-text) }
 
 .tb-actionbar{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--tb-text-emphasis); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-selected) }

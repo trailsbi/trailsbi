@@ -94,9 +94,9 @@
   </nav>
   <div class="rail-foot" id="railFoot" hidden></div>
 </aside>
-<main class="tb-main views">
+<main class="tb-main tb-main--ribbon views">
   <h2 id="viewTitle" class="view-title">Lineage</h2>
-  <div class="toolbar tb-toolbar" id="toolbar">
+  <div class="toolbar tb-toolbar tb-ribbon" id="toolbar">
     <div class="menu scope" id="scopeBox" hidden>
       <button class="tbtn" id="scopeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="scopePop"></button>
       <div class="pop scope-pop" id="scopePop" role="dialog" aria-label="Choose semantic models and reports" hidden></div>
@@ -153,12 +153,12 @@
       </div>
     </div>
     <div class="seg" id="lnModeSeg" role="group" aria-label="Lineage view">
-      <button id="lnMap" aria-pressed="true" title="Columns from data source to page">Map</button>
-      <button id="lnGraph" aria-pressed="false" title="Everything as one network">Graph</button>
+      <button id="lnMap" aria-pressed="true" title="Map: columns from data source to page"><span class="seg-ic" data-icon="seg_map" data-size="16"></span><span class="tb-segment__label">Map</span></button>
+      <button id="lnGraph" aria-pressed="false" title="Graph: everything as one network"><span class="seg-ic" data-icon="seg_graph" data-size="16"></span><span class="tb-segment__label">Graph</span></button>
     </div>
     <div class="seg" id="mdModeSeg" role="group" aria-label="Model view" hidden>
-      <button id="mdList" aria-pressed="true">Details</button>
-      <button id="mdDiag" aria-pressed="false">Diagram</button>
+      <button id="mdList" aria-pressed="true" title="Details"><span class="seg-ic" data-icon="seg_list" data-size="16"></span><span class="tb-segment__label">Details</span></button>
+      <button id="mdDiag" aria-pressed="false" title="Diagram"><span class="seg-ic" data-icon="seg_diagram" data-size="16"></span><span class="tb-segment__label">Diagram</span></button>
     </div>
     <div class="menu" id="hvViewBox" hidden>
       <button class="tbtn" id="hvViewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="hvViewPop"></button>
@@ -168,15 +168,16 @@
       </div>
     </div>
     <div class="seg" id="ruleModeSeg" role="group" aria-label="Group findings" hidden>
-      <button id="rvRule" class="on" aria-pressed="true" title="Each rule, with what breaks it">By rule</button>
-      <button id="rvItem" aria-pressed="false" title="Each table and what is in it, with the rules it breaks">By item</button>
+      <button id="rvRule" class="on" aria-pressed="true" title="By rule: each rule, with what breaks it"><span class="seg-ic" data-icon="seg_byrule" data-size="16"></span><span class="tb-segment__label">By rule</span></button>
+      <button id="rvItem" aria-pressed="false" title="By item: each table and what is in it, with the rules it breaks"><span class="seg-ic" data-icon="seg_byitem" data-size="16"></span><span class="tb-segment__label">By item</span></button>
     </div>
     <div class="seg" id="densitySeg" role="group" aria-label="Card detail">
-      <button id="dCompact" aria-pressed="true">Compact</button>
-      <button id="dDetailed" aria-pressed="false">Detailed</button>
+      <button id="dCompact" aria-pressed="true" title="Compact"><span class="seg-ic" data-icon="seg_compact" data-size="16"></span><span class="tb-segment__label">Compact</span></button>
+      <button id="dDetailed" aria-pressed="false" title="Detailed"><span class="seg-ic" data-icon="seg_detailed" data-size="16"></span><span class="tb-segment__label">Detailed</span></button>
     </div>
   </div>
 
+<div class="tb-panel">
 <section class="tab on" id="tab-graph">
   <div class="split">
     <div class="canvas-wrap">
@@ -238,8 +239,8 @@
 <section class="tab" id="tab-report"><div class="doc">
   <div class="cbar" id="cleanBar" role="region" aria-label="Cleanup" hidden>
     <div class="seg" role="group" aria-label="What a mark does">
-      <button id="cleanModeEx" aria-pressed="true">Leave out marked</button>
-      <button id="cleanModeIn" aria-pressed="false">Keep only marked</button>
+      <button id="cleanModeEx" aria-pressed="true" title="Leave out marked"><span class="seg-ic" data-icon="seg_leaveout" data-size="16"></span><span class="tb-segment__label">Leave out marked</span></button>
+      <button id="cleanModeIn" aria-pressed="false" title="Keep only marked"><span class="seg-ic" data-icon="seg_keeponly" data-size="16"></span><span class="tb-segment__label">Keep only marked</span></button>
     </div>
     <span class="cb-count" id="cleanCount" aria-live="polite"></span>
     <span class="spacer"></span>
@@ -278,6 +279,7 @@
 <section class="tab" id="tab-health"><div class="doc"><div id="healthDoc"></div></div></section>
 <section class="tab" id="tab-ai"><div class="doc"><div id="aiDoc"></div></div></section>
 <section class="tab" id="tab-sum"><div class="doc"><div id="sumDoc"></div></div></section>
+</div>
 </main>
 </div>
 

@@ -41,7 +41,7 @@ function setIcons(v, keep) {
   if (keep) remember(ICONS_KEY, v);
   syncAppearance();
 }
-document.querySelectorAll(".appear-ic, .rail .rail-ic").forEach(function (el) {
+document.querySelectorAll(".appear-ic, .rail .rail-ic, .seg-ic").forEach(function (el) {
   el.insertBefore(icon(el.getAttribute("data-icon"), +el.getAttribute("data-size") || 18), el.firstChild);
 });
 (function () {

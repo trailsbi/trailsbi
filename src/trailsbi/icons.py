@@ -92,6 +92,23 @@ ICONS = {
     "arrow_both": "<path d='M3 12h18'/><path d='M7.5 7l-4.5 5 4.5 5'/><path d='M16.5 7l4.5 5-4.5 5'/>",
 }
 
+# The options of segmented controls (Map, Graph, Compact, Detailed and so on): from the design system's
+# src/icons.json, on the same 24x24 grid.
+ICONS.update(
+    {
+        "seg_map": "<rect x='3' y='4' width='6.5' height='5' rx='1.2'/><rect x='3' y='15' width='6.5' height='5' rx='1.2'/><rect x='14.5' y='9.5' width='6.5' height='5' rx='1.2'/><path d='M9.5 6.5h1.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H9.5M12.5 12h2'/>",
+        "seg_graph": "<circle cx='6' cy='6.5' r='2.5'/><circle cx='18' cy='9' r='2.5'/><circle cx='9.5' cy='18' r='2.5'/><path d='M8.4 7l7.2 1.5M6.8 8.9l1.9 6.7M16.4 11l-5.2 5.1'/>",
+        "seg_compact": "<rect x='4' y='4.5' width='16' height='4' rx='1.2'/><rect x='4' y='10' width='16' height='4' rx='1.2'/><rect x='4' y='15.5' width='16' height='4' rx='1.2'/>",
+        "seg_detailed": "<rect x='4' y='3' width='16' height='8' rx='1.6'/><rect x='4' y='13' width='16' height='8' rx='1.6'/><path d='M7.5 6h6M7.5 8.2h3.5M7.5 16h6M7.5 18.2h3.5'/>",
+        "seg_list": "<path d='M9.5 6h10.5M9.5 12h10.5M9.5 18h10.5'/><path d='M4.5 6h.01M4.5 12h.01M4.5 18h.01' stroke-width='3'/>",
+        "seg_diagram": "<rect x='3' y='3.5' width='8' height='7' rx='1.4'/><rect x='13' y='13.5' width='8' height='7' rx='1.4'/><path d='M7 10.5v4.5a2 2 0 0 0 2 2h4'/>",
+        "seg_byrule": "<path d='M10.5 6h9.5M10.5 12h9.5M10.5 18h9.5'/><path d='M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5'/>",
+        "seg_byitem": "<path d='M12 3 4 7.5v9L12 21l8-4.5v-9z'/><path d='M4 7.5 12 12l8-4.5M12 12v9'/>",
+        "seg_leaveout": "<rect x='4' y='4' width='16' height='16' rx='3'/><path d='M9 9l6 6M15 9l-6 6'/>",
+        "seg_keeponly": "<rect x='4' y='4' width='16' height='16' rx='3'/><path d='M8 12.5l3 3 5-6'/>",
+    }
+)
+
 SOURCE_ICONS = [
     (("file.contents",), "file"),
     (("folder.", "hdfs."), "folder"),

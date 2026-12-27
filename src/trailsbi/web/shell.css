@@ -52,8 +52,15 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 .gsearch > #gIcon{ display: flex; flex: none }
 .gsearch > #hits:empty{ display: none }
 .gsearch > input:not(:placeholder-shown) ~ .tb-kbd{ display: none }
-.toolbar.tb-toolbar{ flex: none; gap: 8px 10px; padding: 10px 20px; background: transparent; border-bottom: 1px solid var(--tb-border-subtle) }
-.tb-main > .tab{ min-width: 0 }
+/* The toolbar is a ribbon: its own rounded strip above the view's panel (tb-main--ribbon, tb-ribbon, tb-panel in
+   ds/trailsbi.css), so it reads as the view's controls and not as a header. */
+.toolbar.tb-toolbar{ flex: none; gap: 8px 10px; padding: 8px 12px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface) }
+.tb-panel > .tab{ min-width: 0 }
+/* Switches: each option has its icon and its name. In the toolbar on narrow pages only the icon shows; the
+   name stays for screen readers, and the title names it on hover. */
+.seg button:has(> .seg-ic){ display: inline-flex; align-items: center; gap: 6px }
+.seg .seg-ic{ display: flex; flex: none }
+.seg .seg-ic .ic{ stroke-width: var(--tb-icon-stroke) }
 
 /* Narrow pages and small visuals in Power BI give up room in steps: the generated date first (it is in About
    too), then the tool's name and the sidebar's words (the icons stay, with their names on hover), then the
@@ -67,7 +74,9 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .tb-sidebar .nav-count{ display: none }
   .tb-appbar__product{ display: none }
   #appearLabel{ display: none }
-  .toolbar.tb-toolbar{ padding: 8px 14px }
+  .toolbar.tb-toolbar{ padding: 6px 8px }
+  .toolbar .seg button:has(> .tb-segment__label){ padding: 0 9px }
+  .toolbar .seg .tb-segment__label{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 }
 @media (max-width: 640px){
   .tb-shell, .tb-shell:not(.tb-shell--bare){ grid-template-columns: 48px minmax(0, 1fr) }
@@ -84,5 +93,6 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 @media print{
   .tb-shell{ display: block; height: auto }
   .tb-sidebar, .tb-appbar__end, .tb-appbar > .tb-search{ display: none }
-  .tb-main{ margin: 0; border: 0 }
+  .tb-main, .tb-panel{ margin: 0; border: 0 }
+  .toolbar.tb-toolbar{ display: none }
 }
