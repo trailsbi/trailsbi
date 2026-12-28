@@ -152,3 +152,11 @@ def test_phone_popups_open_full_width_and_tiles_keep_one_row():
     )
     shell = (WEB / "shell.css").read_text(encoding="utf-8")
     assert "#reportDoc .rep.fcollapsed .row1{ min-height: 0; padding-bottom: 0;" in shell
+
+
+def test_by_item_rows_fit_on_phones():
+    js = _js("17-health.js")
+    assert '"class": "muted hmeta"' in js
+    css = (WEB / "views.css").read_text(encoding="utf-8")
+    assert ".hrule.htable > summary .hmeta{ display: none }" in css
+    assert ".hrule.htable > summary{ flex-wrap: wrap; row-gap: 8px }" in css

@@ -447,6 +447,12 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
   .hrule > summary .hname-w{ flex: 1 1 auto; min-width: 0; flex-direction: column; align-items: flex-start; gap: 4px }
   .hrule > summary .hname{ flex: none; line-height: 1.35 }
   .hrule > summary .hcnt, .hrule > summary .macts{ flex: none }
+  /* By item group rows (the design system's tb-itemgroup): no item count, and the severity pills never run past
+     the card; when they don't fit they move under the name, at the right. */
+  .hrule.htable > summary{ flex-wrap: wrap; row-gap: 8px }
+  .hrule.htable > summary .hmeta{ display: none }
+  .hrule.htable > summary .hname{ flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .hrule.htable > summary .hpills{ flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; max-width: 100% }
 }
 .hname-w{ display: flex; align-items: center; gap: 10px; min-width: 0 }
 

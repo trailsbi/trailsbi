@@ -1060,6 +1060,24 @@
 .tb-dtable__head{ display: flex; align-items: center; gap: 8px }
 .tb-dtable__head > .tb-act{ margin-left: auto }
 .tb-dtable__col{ border-left: 0 }
+/* Health and AI readiness, By item: a group card for a table (or "The model itself") with its findings counted as
+   outlined severity pills.
+     <div class="tb-itemgroup"><button class="tb-itemgroup__head" aria-expanded="false">chevron, entity icon,
+       <span class="tb-itemgroup__name">The model itself</span><span class="tb-itemgroup__meta">1 item</span>
+       <span class="tb-sevpills"><span class="tb-sevpill tb-sevpill--danger" title="1 error">icon 1</span>..</span></button>..</div>
+   The pills never run past the card: on a narrow row they move under the name, at the right. On phones the item
+   count is left out (the head's title still says it), so the name keeps its room and never wraps beside a count. */
+.tb-itemgroup{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-surface) }
+.tb-itemgroup__head{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; min-height: 44px; box-sizing: border-box; padding: 8px 12px; border: 0; background: transparent; font: inherit; font-size: var(--tb-ui-size); color: var(--tb-text-emphasis); text-align: left; cursor: pointer }
+.tb-itemgroup__head > .tb-chev{ flex: none; color: var(--tb-text-subtle) }
+.tb-itemgroup__head[aria-expanded="false"] > .tb-chev{ transform: rotate(-90deg) }
+.tb-itemgroup__name{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 }
+.tb-itemgroup__meta{ flex: none; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
+.tb-sevpills{ display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto }
+.tb-sevpill{ display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; box-sizing: border-box; border: 1px solid currentColor; border-radius: 999px; font-size: var(--tb-ui-s-size); font-weight: 500; font-variant-numeric: tabular-nums }
+.tb-sevpill--danger{ color: var(--tb-danger) } .tb-sevpill--warning{ color: var(--tb-warning) } .tb-sevpill--info{ color: var(--tb-info) }
+.tb-sevpill > .tb-icon{ width: 14px; height: 14px }
+@media (max-width: 600px){ .tb-itemgroup__meta{ display: none } .tb-itemgroup__head{ padding: 10px } }
 .tb-rule__body{ padding: 4px 14px 14px 40px; font-size: var(--tb-ui-s-size); color: var(--tb-text) }
 
 .tb-actionbar{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--tb-text-emphasis); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-selected) }

@@ -206,10 +206,11 @@ function itemTable(t, openKey, open) {
     ]);
   };
   var d = h("details", {"class": "hrule htable"}, [
-    h("summary", {"class": "card", style: "--c:var(--table)"}, [
+    h("summary", {"class": "card", style: "--c:var(--table)",           // the count also in the title, for phones
+                  title: t.items.length ? plural(t.items.length, "item", "items") : null}, [
       h("span", {"class": "bar"}), icon(t.name ? "table" : "ws_model", 16, t.name ? "t-table" : "k-model"),
       h("span", {"class": "hname"}, t.name || "The model itself"),
-      t.items.length ? h("span", {"class": "muted"}, plural(t.items.length, "item", "items")) : null, sevPills(t.counts)
+      t.items.length ? h("span", {"class": "muted hmeta"}, plural(t.items.length, "item", "items")) : null, sevPills(t.counts)
     ]), body
   ]);
   if (open || state.openTables.has(openKey)) { draw(); d.open = true; }
