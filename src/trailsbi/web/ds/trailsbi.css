@@ -454,7 +454,8 @@
    Under 600px the words go and the counts show with muted icons (text-subtle, never the entity colour), each
    with a title. Model Details: tables, columns, measures. Model diagram: tables, relationships.
    A button whose word can go on phones: <button class="tb-btn tb-btn--phone-icon">icon<span class="tb-btn__label">Export</span>chevron</button>
-   Under 600px only the icon stays, and aria-label names the button. */
+   Under 600px only the icon stays, with no chevron, and aria-label names the button. View options is one of these on
+   every view: the eye icon alone in a square button on phones. */
 .tb-summary{ display: inline-flex; align-items: center; min-width: 0; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
 .tb-summary__icons{ display: none; gap: 10px }
 .tb-summary__icons > .tb-count{ font-size: var(--tb-ui-s-size) }
@@ -696,6 +697,10 @@
 .tb-kpi{ position: relative }
 .tb-kpi > .tb-kpi__hint{ position: absolute; top: 8px; right: 8px }
 .tb-kpis + .tb-hint__text{ margin-top: 8px }
+/* A section's own help works the same way: a tb-hint beside the section heading (AI readiness's Descriptions:
+   "Not in the score..."), with its tb-hint__text under the heading on tap, never a standing paragraph. */
+.tb-sechead{ display: flex; align-items: center; gap: 6px } .tb-sechead > .tb-hint{ flex: none }
+.tb-sechead + .tb-hint__text{ margin: 0 0 10px }
 .tb-hint{ display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size); height: var(--tb-act-size); padding: 0; border: 0; border-radius: var(--tb-radius-sm); background: transparent; color: var(--tb-text-subtle); cursor: pointer }
 .tb-hint > .tb-icon{ width: var(--tb-act-icon); height: var(--tb-act-icon) }
 .tb-hint:hover, .tb-hint[aria-expanded="true"]{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }

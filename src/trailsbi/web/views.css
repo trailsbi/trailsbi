@@ -78,7 +78,11 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 
 /* A category: a heading on the ground, its rules as rows under it (no card around it). */
 .hcat{ background: transparent; border: 0; border-radius: 0; margin: 0 0 6px; overflow: visible }
-.hcat > .rep-h{ padding: 10px 0 10px 4px }
+.hcat > .rep-h, .hcat > .hcat-head > .rep-h{ padding: 10px 0 10px 4px }
+.hcat-head{ gap: 2px }
+.hcat-head > .rep-h{ flex: 0 1 auto; width: auto }
+.hcat-hint{ color: var(--tb-text-subtle) } .hcat-hint .tb-icon{ color: inherit }
+.hcat .hcat-note{ margin: 0 0 10px; max-width: none }
 .hcat .hbodywrap{ padding: 0 0 8px }
 .hrule{ margin-bottom: 8px }
 .hrule > summary{ min-height: 44px; padding: 0 14px 0 12px; border-radius: 10px; gap: 12px }

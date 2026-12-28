@@ -329,14 +329,20 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
     if ((filtering || q) && !failing.length && (filtering || !ok.length)) return;   // only show what matches
     var counts = {1: 0, 2: 0, 3: 0};
     failing.forEach(function (r) { counts[r.severity] += r.items.length; });
+    var noteId = "catHint-" + docId + "-" + cat.replace(/\W+/g, "-"), noteOpen = !!(state.catHints && state.catHints[noteId]);
+    var head = h("button", {"class": "rep-h", "aria-expanded": "true"}, [
+      cat,
+      failing.length ? sevCounts(counts) : h("span", {"class": "muted"}, "no findings"),
+      h("span", {"class": "rep-chev"})
+    ]);
     out.push(h("section", {"class": "rep hcat"}, [
-      h("button", {"class": "rep-h", "aria-expanded": "true"}, [
-        cat,
-        failing.length ? sevCounts(counts) : h("span", {"class": "muted"}, "no findings"),
-        h("span", {"class": "rep-chev"})
-      ]),
+      // A category's own help (AI readiness's Descriptions) sits behind an info icon beside its heading
+      // (the design system's tb-sechead with a tb-hint), shown under the heading on tap.
+      catNotes && catNotes[cat] ? h("div", {"class": "tb-sechead hcat-head"}, [head,
+        h("button", {"class": "tb-hint hcat-hint", type: "button", "aria-expanded": String(noteOpen), "aria-controls": noteId,
+                     "aria-label": "About " + cat, title: "About " + cat}, icon("ui_info", 14, "tb-icon"))]) : head,
       h("div", {"class": "hbodywrap"}, [
-        catNotes && catNotes[cat] ? h("p", {"class": "muted pnote"}, catNotes[cat]) : null,
+        catNotes && catNotes[cat] ? h("p", {"class": "tb-hint__text hcat-note", id: noteId, hidden: !noteOpen}, catNotes[cat]) : null,
         failing.map(healthRule),
         ok.length && !filtering ? h("details", {"class": "hpass", open: !!q}, [
           h("summary", null, ok.length + " rule" + (ok.length === 1 ? "" : "s") + " passed"),
@@ -413,7 +419,16 @@ function ruleViewClick(sevSet, rebuild) { return function (e) {
     rebuild();
     return;
   }
-  var head = e.target.closest && e.target.closest(".hcat > .rep-h");
+  var hint = e.target.closest && e.target.closest(".hcat-hint");
+  if (hint) {
+    var id = hint.getAttribute("aria-controls"), open = hint.getAttribute("aria-expanded") !== "true";
+    state.catHints = state.catHints || {};
+    state.catHints[id] = open;
+    hint.setAttribute("aria-expanded", String(open));
+    if ($(id)) $(id).hidden = !open;
+    return;
+  }
+  var head = e.target.closest && e.target.closest(".hcat > .rep-h, .hcat > .hcat-head > .rep-h");
   if (head) {
     var sec = head.closest("section"), closed = sec.classList.toggle("collapsed");
     head.setAttribute("aria-expanded", String(!closed));

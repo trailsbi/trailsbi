@@ -85,6 +85,8 @@ function syncControls() {
 }
 /* The "View options" button: eye, label, how many options differ from the default, chevron. */
 function viewButtonKids(changed) {
+  // On phones the label and chevron go and the eye stays, in a square button; aria-label keeps the name.
+  ["viewBtn", "rpViewBtn", "mdViewBtn", "hvViewBtn"].forEach(function (id) { if ($(id)) $(id).setAttribute("aria-label", "View options"); });
   return [icon("ui_eye", 15), h("span", {"class": "vlabel"}, "View options"), h("span", {"class": "vcount"}, changed || ""),
           icon("ui_chev", 14, "chev")];
 }

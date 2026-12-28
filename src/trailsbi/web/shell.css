@@ -176,3 +176,10 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .tb-main, .tb-panel{ margin: 0; border: 0 }
   .toolbar.tb-toolbar{ display: none }
 }
+
+/* Phones: View options on every view is the eye alone in a square button (the design system's tb-btn--phone-icon). */
+@media (max-width: 600px){
+  .toolbar :is(#viewBtn, #rpViewBtn, #mdViewBtn, #hvViewBtn){ position: relative; justify-content: center; width: var(--tb-control-height, 36px); padding: 0; gap: 0 }
+  .toolbar :is(#viewBtn, #rpViewBtn, #mdViewBtn, #hvViewBtn) > :is(.vlabel, .chev){ display: none }
+  .toolbar :is(#viewBtn, #rpViewBtn, #mdViewBtn, #hvViewBtn) > .vcount:not(:empty){ position: absolute; top: -5px; right: -5px }
+}

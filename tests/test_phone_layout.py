@@ -176,3 +176,15 @@ def test_readiness_help_sits_behind_an_info_icon():
     js = _js("17-health.js")
     assert '"tb-hint tb-kpi__hint hscore-hint"' in js and 'id: "aiScoreHint", hidden: !state.aiHint' in js
     assert 'out.push(h("p", {"class": "muted pnote"}, catNotes[""]))' not in js
+
+
+def test_view_options_is_the_eye_alone_on_phones():
+    css = (WEB / "shell.css").read_text(encoding="utf-8")
+    assert ":is(#viewBtn, #rpViewBtn, #mdViewBtn, #hvViewBtn) > :is(.vlabel, .chev){ display: none }" in css
+    assert 'setAttribute("aria-label", "View options")' in _js("05-controls.js")
+
+
+def test_descriptions_note_sits_behind_an_info_icon():
+    js = _js("17-health.js")
+    assert '"tb-sechead hcat-head"' in js and '"tb-hint__text hcat-note"' in js
+    assert 'h("p", {"class": "muted pnote"}, catNotes[cat])' not in js
