@@ -25,9 +25,10 @@ function entityWhere(e) {
   return word + (e.table ? " in table " + e.table : "");
 }
 state.issueEntity = null;                               // {id, label} when filtered from the Model view
-var HSEV = {3: {k: "error", label: "Error", c: "var(--bad)", ic: "sev_error", tone: "danger"},
-            2: {k: "warning", label: "Warning", c: "#b7791f", ic: "sev_warning", tone: "warning"},
-            1: {k: "info", label: "Info", c: "var(--table)", ic: "sev_info", tone: "info"}};
+// One severity palette on every screen, from the design system: error red, warning orange, info blue.
+var HSEV = {3: {k: "error", label: "Error", c: "var(--tb-danger)", ic: "sev_error", tone: "danger"},
+            2: {k: "warning", label: "Warning", c: "var(--tb-warning)", ic: "sev_warning", tone: "warning"},
+            1: {k: "info", label: "Info", c: "var(--tb-info)", ic: "sev_info", tone: "info"}};
 /* The design system's severity marks: an icon before the word, and on phones the icon alone (tb-sev__word keeps
    the word for screen readers). */
 function sevBadge(sev) {
@@ -184,7 +185,7 @@ function sevPills(counts) {
 }
 function itemFindings(found) {
   return found.map(function (x) {
-    return h("div", {"class": "hfind", style: "--c:" + HSEV[x.rule.severity].c}, [
+    return h("div", {"class": "hfind sev-" + HSEV[x.rule.severity].k, style: "--c:" + HSEV[x.rule.severity].c}, [
       sevBadge(HSEV[x.rule.severity]), h("span", {"class": "hftxt", title: x.rule.desc}, x.rule.name),
       x.it.note ? h("span", {"class": "muted hfnote", title: x.it.note}, x.it.note) : null, fixIcon(x.rule)
     ]);
@@ -287,7 +288,7 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
   var stats = [];
   if (withScore) {
     var score = scored ? Math.round(100 * scoredPassed / scored) : 0;
-    var sc = score >= 75 ? "var(--column)" : score >= 50 ? "#b7791f" : "var(--bad)";
+    var sc = score >= 75 ? "var(--tb-success)" : score >= 50 ? "var(--tb-warning)" : "var(--tb-danger)";
     // The AI readiness board's gauge: a ring that fills to the score, then the number and its label.
     var ring = sg("svg", {"class": "hring", width: 56, height: 56, viewBox: "0 0 56 56", "aria-hidden": "true"}, [
       sg("circle", {"class": "hring-track", cx: 28, cy: 28, r: 23}),

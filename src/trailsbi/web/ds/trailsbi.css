@@ -127,15 +127,15 @@
   --tb-logo-ink: #0B1220;
   --tb-logo-accent: #1FA79A;
   --tb-danger-subtle: #FEE2E2;
-  --tb-danger: #991B1B;
+  --tb-danger: #B91C1C;
   --tb-danger-emphasis: #DC2626;
-  --tb-warning-subtle: #FEF3C7;
-  --tb-warning: #92400E;
-  --tb-warning-border: #FDE68A;
+  --tb-warning-subtle: #FFEDD5;
+  --tb-warning: #C2410C;
+  --tb-warning-border: #FED7AA;
   --tb-success-subtle: #DCFCE7;
   --tb-success: #166534;
   --tb-info-subtle: #DBEAFE;
-  --tb-info: #1E40AF;
+  --tb-info: #1D4ED8;
   --tb-entity-source: #2F8A71;
   --tb-entity-query: #7C5CC4;
   --tb-entity-table: #2F74C8;
@@ -192,9 +192,9 @@
   --tb-danger-subtle: #3B1518;
   --tb-danger: #FCA5A5;
   --tb-danger-emphasis: #F87171;
-  --tb-warning-subtle: #3A2A0C;
-  --tb-warning: #FCD34D;
-  --tb-warning-border: #5C4410;
+  --tb-warning-subtle: #3B200C;
+  --tb-warning: #FDBA74;
+  --tb-warning-border: #6B3A12;
   --tb-success-subtle: #0F2E1C;
   --tb-success: #86EFAC;
   --tb-info-subtle: #0E2240;
@@ -256,9 +256,9 @@
   --tb-danger-subtle: #3B1518;
   --tb-danger: #FCA5A5;
   --tb-danger-emphasis: #F87171;
-  --tb-warning-subtle: #3A2A0C;
-  --tb-warning: #FCD34D;
-  --tb-warning-border: #5C4410;
+  --tb-warning-subtle: #3B200C;
+  --tb-warning: #FDBA74;
+  --tb-warning-border: #6B3A12;
   --tb-success-subtle: #0F2E1C;
   --tb-success: #86EFAC;
   --tb-info-subtle: #0E2240;
@@ -846,7 +846,8 @@
 .tb-kpi{ padding: 14px 16px; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl) }
 .tb-kpi__value{ margin: 0; font: var(--tb-number-weight) var(--tb-number-size)/var(--tb-number-line) var(--tb-font-display); letter-spacing: var(--tb-number-track); color: var(--tb-text-emphasis); font-variant-numeric: tabular-nums }
 .tb-kpi__label{ margin: 2px 0 0; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
-/* Severity icons: sev_error, sev_warning, sev_info, sev_pass, in the severity colour. They go before the word in
+/* Severity icons: sev_error, sev_warning, sev_info, sev_pass. One palette on every screen: error red (danger),
+   warning orange (warning), info blue (info), passed green (success), for tiles, badges, counts and icons alike. They go before the word in
    three places, Health and AI readiness alike:
      KPI tiles      <div class="tb-kpi__label">sev icon<span class="tb-sev__word">errors</span></div>
      Rule badges    <span class="tb-badge tb-badge--severity tb-badge--danger">sev icon<span class="tb-sev__word">Error</span></span>
@@ -854,14 +855,16 @@
    On phones, under 600px, only the icons show: the words are kept for screen readers and every item has a title. */
 .tb-kpi__label{ display: flex; align-items: center; gap: 6px }
 .tb-kpi--danger .tb-kpi__label .tb-icon{ color: var(--tb-danger) } .tb-kpi--warning .tb-kpi__label .tb-icon{ color: var(--tb-warning) }
-.tb-kpi--success .tb-kpi__label .tb-icon{ color: var(--tb-success) }
+.tb-kpi--info .tb-kpi__label .tb-icon{ color: var(--tb-info) } .tb-kpi--success .tb-kpi__label .tb-icon{ color: var(--tb-success) }
 .tb-sevcounts{ display: inline-flex; align-items: center; gap: 10px; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
 .tb-sevcount{ display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums }
-.tb-sevcount--danger .tb-icon{ color: var(--tb-danger) } .tb-sevcount--warning .tb-icon{ color: var(--tb-warning) } .tb-sevcount--info .tb-icon{ color: var(--tb-text-subtle) }
+.tb-sevcount--danger .tb-icon{ color: var(--tb-danger) } .tb-sevcount--warning .tb-icon{ color: var(--tb-warning) } .tb-sevcount--info .tb-icon{ color: var(--tb-info) }
 .tb-badge--severity > .tb-icon{ flex: none }
 @media (max-width: 600px){
   .tb-sev__word{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
-  .tb-badge--severity{ min-width: 0; padding: 0 6px }
+  /* A severity badge on a phone is the icon alone in its colour, never a filled block. */
+  .tb-badge--severity{ min-width: 0; width: 22px; height: 22px; padding: 0; background: transparent }
+  .tb-badge--severity > .tb-icon{ width: 16px; height: 16px }
   .tb-kpi__label .tb-icon{ width: 18px; height: 18px }
 }
 .tb-kpi__note{ margin: 2px 0 0; font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
@@ -870,6 +873,7 @@
 .tb-kpi--count{ padding: 12px 14px } .tb-kpi--count .tb-kpi__value{ font-size: 22px } .tb-kpi--count .tb-kpi__label{ font-size: var(--tb-caption-size) }
 .tb-kpi--danger .tb-kpi__value{ color: var(--tb-danger) }
 .tb-kpi--warning .tb-kpi__value{ color: var(--tb-warning) }
+.tb-kpi--info .tb-kpi__value{ color: var(--tb-info) }
 .tb-kpi--success .tb-kpi__value{ color: var(--tb-success) }
 .tb-kpi--alarm{ background: var(--tb-danger-subtle); border-color: color-mix(in srgb, var(--tb-danger) 30%, transparent) }
 .tb-kpi--alarm :is(.tb-kpi__value, .tb-kpi__label){ color: var(--tb-danger) }

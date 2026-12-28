@@ -70,3 +70,15 @@ def test_severities_have_icons_and_go_icons_only_on_phones():
     assert js.count('"tb-sev__word"') >= 4 and '"tb-kpi__label"' in js
     ds = (WEB / "ds" / "trailsbi.css").read_text(encoding="utf-8")
     assert ".tb-sev__word" in ds
+
+
+def test_one_severity_palette_and_no_colour_blocks():
+    js = _js("17-health.js")
+    assert 'c: "var(--tb-danger)"' in js and 'c: "var(--tb-warning)"' in js and 'c: "var(--tb-info)"' in js
+    assert "#b7791f" not in js and 'c: "var(--table)"' not in js
+    assert '"hfind sev-" + HSEV' in js
+    css = (WEB / "views.css").read_text(encoding="utf-8")
+    assert '.hstat[data-k="info"] b{ color: var(--tb-info) }' in css
+    assert "background: transparent !important }   /* the icon alone" in css
+    ds = (WEB / "ds" / "trailsbi.css").read_text(encoding="utf-8")
+    assert "--tb-danger: #B91C1C" in ds and "--tb-warning: #C2410C" in ds and "--tb-info: #1D4ED8" in ds

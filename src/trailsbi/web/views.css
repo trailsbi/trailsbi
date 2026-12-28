@@ -64,6 +64,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .hstat small{ font-size: 13px; color: var(--tb-text-subtle) }
 .hstat[data-k="error"] b{ color: var(--tb-danger) }
 .hstat[data-k="warning"] b{ color: var(--tb-warning) }
+.hstat[data-k="info"] b{ color: var(--tb-info) }
 .hstat[data-k="pass"] b{ color: var(--tb-success) }
 .hstat.zero b{ color: var(--tb-text-emphasis) }   /* "0 errors" stays black, as on the AI readiness board */
 .hstat.on{ border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 1px var(--tb-text-emphasis) }
@@ -92,7 +93,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
   border-radius: 6px; font-size: 12px; font-weight: 500 }
 .sev-error .hbadge, .hfind.sev-error .hbadge{ background: var(--tb-danger-subtle); color: var(--tb-danger) }
 .sev-warning .hbadge, .hfind.sev-warning .hbadge{ background: var(--tb-warning-subtle); color: var(--tb-warning) }
-.sev-info .hbadge, .hfind.sev-info .hbadge{ background: var(--tb-surface-subtle); color: var(--tb-text) }
+.sev-info .hbadge, .hfind.sev-info .hbadge{ background: var(--tb-info-subtle); color: var(--tb-info) }
 .hname{ font-size: 14px; font-weight: 500; color: var(--tb-text-emphasis) }
 .hsrc{ border-color: var(--tb-border); color: var(--tb-text-subtle); border-radius: 6px; padding: 0 6px }
 /* The rule's count shows with the row's actions: on hover, or all the time when View options' Actions on hover
@@ -422,14 +423,15 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 .hstat .tb-kpi__label{ display: flex; align-items: center; gap: 6px }
 .hstat[data-k="error"] .tb-icon, .tb-sevcount--danger .tb-icon, .sev-error .hbadge .tb-icon{ color: var(--tb-danger) }
 .hstat[data-k="warning"] .tb-icon, .tb-sevcount--warning .tb-icon, .sev-warning .hbadge .tb-icon{ color: var(--tb-warning) }
-.hstat[data-k="info"] .tb-icon, .tb-sevcount--info .tb-icon{ color: var(--tb-text-subtle) }
+.hstat[data-k="info"] .tb-icon, .tb-sevcount--info .tb-icon, .sev-info .hbadge .tb-icon{ color: var(--tb-info) }
 .hstat[data-k="pass"] .tb-icon{ color: var(--tb-success) }
 .hstat.zero .tb-icon{ color: var(--tb-text-subtle) }
 .hbadge.tb-badge--severity{ gap: 4px }
 .hpill{ display: inline-flex; align-items: center; gap: 3px }
 .hcat .rep-h .tb-sevcounts{ margin-left: 4px; font-weight: 400 }
 @media (max-width: 600px){
-  .hbadge.tb-badge--severity{ min-width: 0; width: 26px; padding: 0 }
+  .hbadge.tb-badge--severity{ min-width: 0; width: 22px; padding: 0; background: transparent !important }   /* the icon alone, in its colour */
+  .hbadge.tb-badge--severity > .tb-icon{ width: 16px; height: 16px }
   .hstat .tb-kpi__label .tb-icon{ width: 18px; height: 18px }
   /* The AI readiness score keeps its number: the ring over it, and no words. */
   .hscore{ flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px }
