@@ -71,7 +71,13 @@ document.querySelectorAll(".appear-ic, .rail .rail-ic, .seg-ic").forEach(functio
   place();
   if (mq.addEventListener) mq.addEventListener("change", place); else if (mq.addListener) mq.addListener(place);
 })();
+/* The Icons help sits behind the info icon at the right of its heading (the design system's tb-hint). */
+function appearHint(open) {
+  $("appearHint").setAttribute("aria-expanded", String(open));
+  $("appearHintText").hidden = !open;
+}
 function openAppearance(open, focusBack) {
+  if (!open) appearHint(false);
   $("appearPop").hidden = !open;
   $("themeBtn").setAttribute("aria-expanded", String(open));
   if (!open && focusBack) $("themeBtn").focus();
@@ -87,6 +93,7 @@ $("appearPop").addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("button");
   if (!b) return;
   if (b.id === "appearClose") { openAppearance(false, true); return; }
+  if (b.id === "appearHint") { appearHint(b.getAttribute("aria-expanded") !== "true"); return; }
   if (b.id === "thLight" || b.id === "thDark") setTheme(b.id === "thDark" ? "dark" : "light", true);
   else if (b.id === "icColour" || b.id === "icMono") setIcons(b.id === "icMono" ? "mono" : "colour", true);
   else return;
@@ -94,6 +101,7 @@ $("appearPop").addEventListener("click", function (e) {
 });
 document.addEventListener("click", function () { if (!$("appearPop").hidden) openAppearance(false); });
 document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !$("appearHintText").hidden) { e.stopImmediatePropagation(); appearHint(false); $("appearHint").focus(); return; }
   if (e.key === "Escape" && !$("appearPop").hidden) { e.stopImmediatePropagation(); openAppearance(false, true); }
 }, true);
 

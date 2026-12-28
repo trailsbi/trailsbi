@@ -69,12 +69,13 @@
             <button id="thLight" aria-pressed="false"><span class="appear-ic" data-icon="ui_sun" data-size="14"></span>Light</button>
             <button id="thDark" aria-pressed="false"><span class="appear-ic" data-icon="ui_moon" data-size="14"></span>Dark</button>
           </div></div>
-        <div class="appear-group"><div class="tb-label--s" id="appearIcons">Icons</div>
+        <div class="appear-group"><div class="tb-labelrow"><div class="tb-label--s" id="appearIcons">Icons</div>
+            <button class="tb-hint" id="appearHint" type="button" aria-expanded="false" aria-controls="appearHintText" aria-label="About Icons" title="About Icons"><span class="appear-ic" data-icon="ui_info" data-size="14"></span></button></div>
           <div class="tb-segment tb-segment--fill" role="group" aria-labelledby="appearIcons">
             <button id="icColour" aria-pressed="true"><span class="appear-sw appear-sw--colour" aria-hidden="true"></span>Colour</button>
             <button id="icMono" aria-pressed="false"><span class="appear-sw" aria-hidden="true"></span>Mono</button>
           </div></div>
-        <p class="tb-hint appear-note">Mono turns entity icons grey and removes the colour stripe on cards.</p>
+        <p class="tb-hint__text" id="appearHintText" hidden>Mono turns entity icons grey and removes the colour stripe on cards.</p>
       </div>
     </div>
     <button class="tb-btn tb-btn--icon" id="aboutBtn" title="About TrailsBI Lineage" aria-label="About TrailsBI Lineage" aria-haspopup="dialog"><span class="appear-ic" data-icon="ui_info" data-size="17"></span></button>
@@ -183,7 +184,7 @@
         <p class="ghint" id="ghint">Scroll to zoom · drag to move · click an item to trace it</p>
         <p class="gempty" id="gempty" hidden></p>
         <button class="gset-btn" id="gSetBtn" aria-expanded="false" aria-controls="gSet" title="Graph settings"></button>
-        <div class="gset" id="gSet" role="dialog" aria-label="Graph settings" hidden></div>
+        <div class="gset tb-mapmenu" id="gSet" role="dialog" aria-label="Display options" hidden></div>
       </div>
       <div class="zoom" role="group" aria-label="Zoom">
         <button id="zFit" class="zfit" aria-label="Fit to screen" title="Fit to screen"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"/></svg></button>

@@ -28,7 +28,9 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 .appear-sw{ flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--tb-text-subtle) }
 /* A picture of colour, so it keeps the light theme's measure and table colours in Mono too. */
 .appear-sw--colour{ background: linear-gradient(135deg, #C2427F 0 50%, #2F74C8 50%) }
-.appear-note{ margin: 10px 0 0; font-size: var(--tb-caption-size); line-height: 1.4 }
+.appear-pop{ box-sizing: border-box; max-width: calc(100vw - 24px) }
+.appear-pop .tb-labelrow{ justify-content: space-between }
+.appear-pop .tb-segment--fill > button{ gap: 6px; justify-content: center; white-space: nowrap }
 
 /* Sidebar: the views, then Summary at the foot. Health counts its errors, AI readiness shows its score. */
 .tb-sidebar .tb-nav__item .rail-ic{ display: flex; flex: none }

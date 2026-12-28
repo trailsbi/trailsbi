@@ -97,3 +97,13 @@ def test_workspace_cards_are_lineage_cards():
     )
     assert '"class": "colhead", x: colX(ci), y: WS_TOP - 13' in ws and "ws-colhead" not in ws
     assert 'iconG("sev_error", {"class": "fic"' in ws and "it.counts || []" in ws
+
+
+def test_icons_help_is_behind_an_info_icon_and_display_options_is_a_map_menu():
+    page = (WEB / "page.html").read_text(encoding="utf-8")
+    assert 'class="tb-hint" id="appearHint"' in page and 'id="appearHintText" hidden' in page
+    assert "appear-note" not in page
+    assert 'class="gset tb-mapmenu" id="gSet"' in page
+    assert "function appearHint" in _js("01-header.js")
+    css = (WEB / "lineage.css").read_text(encoding="utf-8")
+    assert "#gwrap .gset.tb-mapmenu{ left: 8px; right: 8px; width: auto; max-width: none }" in css

@@ -100,6 +100,11 @@
   --tb-control-height-s: 32px;
   --tb-row-height: 34px;
   --tb-card-width: 200px;
+  --tb-card-height: 82px;
+  --tb-map-pad: 24px;
+  --tb-map-top: 50px;
+  --tb-map-col-gap: 60px;
+  --tb-map-card-gap: 14px;
   --tb-content-max: 1040px;
   --tb-site-max: 1240px;
   --tb-icon-stroke: 1.75;
@@ -415,7 +420,8 @@
 .tb-segment > button:disabled{ opacity: .45; cursor: default }
 .tb-segment > .tb-segment__icon{ padding: 0 8px }
 .tb-segment > .tb-segment__step{ padding: 0 10px; font-variant-numeric: tabular-nums }
-.tb-segment--fill{ display: flex } .tb-segment--fill > button{ flex: 1 }
+/* Fill: the options share the width equally and never run past it; a long word ends in an ellipsis. */
+.tb-segment--fill{ display: flex; min-width: 0; max-width: 100%; box-sizing: border-box } .tb-segment--fill > button{ flex: 1 1 0; min-width: 0; padding: 0 8px; overflow: hidden; text-overflow: ellipsis }
 /* Options with an icon: <button aria-pressed="true" title="Map"><svg class="tb-icon tb-icon--s"><use href="#tb-i-seg_map"/></svg>
    <span class="tb-segment__label">Map</span></button>. Every segmented control in a toolbar has them (Map, Graph,
    Compact, Detailed, Details, Diagram, By rule, By item, Leave out marked, Keep only marked). Under 1100px, where the
@@ -618,6 +624,33 @@
 .tb-sortmenu > .tb-menu__item[aria-checked="true"] > .tb-menu__dir{ visibility: visible }
 .tb-popover{ padding: 12px 14px 14px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-menu); color: var(--tb-text-emphasis) }
 .tb-popover__head{ display: flex; align-items: center; justify-content: space-between; font-size: var(--tb-ui-size); font-weight: 600 }
+/* A popover never runs past the screen: on a phone it is at most the width of the screen less 12px each side. */
+.tb-popover{ box-sizing: border-box; max-width: calc(100vw - 24px) }
+/* Help behind an info icon: a label row with a tb-hint button at its right; the text shows under the row on tap
+   (aria-expanded true) and hides again on a second tap or Escape. It sits in the flow, so it never leaves its card.
+   <div class="tb-labelrow"><span class="tb-label tb-label--s">Icons</span>
+     <button class="tb-hint" type="button" aria-expanded="false" aria-controls="h1" aria-label="About Icons" title="About Icons">info icon</button></div>
+   <p class="tb-hint__text" id="h1" hidden>...</p> */
+.tb-labelrow{ display: flex; align-items: center; gap: 4px }
+.tb-hint{ display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size); height: var(--tb-act-size); padding: 0; border: 0; border-radius: var(--tb-radius-sm); background: transparent; color: var(--tb-text-subtle); cursor: pointer }
+.tb-hint > .tb-icon{ width: var(--tb-act-icon); height: var(--tb-act-icon) }
+.tb-hint:hover, .tb-hint[aria-expanded="true"]{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.tb-hint__text{ margin: 6px 0 0; padding: 8px 10px; border-radius: var(--tb-radius-md); background: var(--tb-surface-subtle); font-size: var(--tb-caption-size); line-height: 1.45; color: var(--tb-text) }
+/* A menu or options card opened from a control on a map or diagram (Display options from the Graph's gear, Export):
+   it is placed in the map frame (the frame is position: relative), under the control at the frame's top right, and
+   is never wider than the frame less 8px each side; a tall one scrolls inside. On phones it spans the frame with 8px
+   on each side, so nothing is cut at either edge.
+   <div class="tb-mapmenu" role="dialog" aria-label="Display options">
+     <details class="tb-mapmenu__group" open><summary>Display</summary>
+       <label class="tb-mapmenu__field">Node size<output>1</output><input type="range"></label> ...</details>
+     <button class="tb-btn tb-btn--s">Restore defaults</button></div> */
+.tb-mapmenu{ position: absolute; z-index: 5; top: 48px; right: 8px; left: auto; box-sizing: border-box; width: 280px; max-width: calc(100% - 16px); max-height: calc(100% - 56px); overflow: auto; padding: 8px 14px 14px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-menu); color: var(--tb-text-emphasis) }
+.tb-mapmenu__group > summary{ display: flex; align-items: center; gap: 6px; padding: 6px 0; font-size: var(--tb-ui-s-size); font-weight: 600; cursor: pointer; list-style: none }
+.tb-mapmenu__field{ display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; margin-top: 10px; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-mapmenu__field > output{ color: var(--tb-text-emphasis); font-variant-numeric: tabular-nums }
+.tb-mapmenu__field > input[type="range"]{ grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--tb-brand) }
+.tb-mapmenu > .tb-btn{ margin-top: 14px }
+@media (max-width: 600px){ .tb-mapmenu{ left: 8px; right: 8px; width: auto; max-width: none } }
 
 /* ---------- Tool shell ----------
    <div class="tb-root tb-shell">
@@ -793,7 +826,7 @@
 .tb-node__open{ margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size); height: var(--tb-act-size); border-radius: var(--tb-radius-sm); color: var(--tb-text-subtle) }
 .tb-node__open > .tb-icon, .tb-act > .tb-icon{ width: var(--tb-act-icon); height: var(--tb-act-icon) }
 .tb-node__open:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
-.tb-node--detailed{ height: 82px }
+.tb-node--detailed{ height: var(--tb-card-height) }
 .tb-node--compact{ flex-direction: row; align-items: center; gap: 8px; height: var(--tb-row-height); padding: 0 10px }
 .tb-node--compact .tb-node__name{ font-weight: 500 }
 
@@ -817,7 +850,15 @@
 .tb-chip__table{ color: var(--tb-text-subtle) }
 .tb-chip--missing{ border-color: color-mix(in srgb, var(--tb-danger) 40%, transparent); color: var(--tb-danger) }
 
-.tb-colhead{ font-size: var(--tb-ui-s-size); font-weight: 600; color: var(--tb-text-emphasis) }
+/* Every map (Lineage, Workspace and any other) uses the Lineage card as its standard: tb-node at card-width
+   (200px), card-height when Detailed and row-height when Compact, inset map-pad (24px) from the frame, columns
+   map-col-gap (60px) apart and cards map-card-gap (14px) apart, with one tb-colhead above each column. A view
+   never draws wider or taller cards of its own, on a phone or a desktop. */
+.tb-map{ position: relative; padding: var(--tb-map-top) var(--tb-map-pad) var(--tb-map-pad); display: flex; gap: var(--tb-map-col-gap); align-items: flex-start }
+.tb-map__col{ display: flex; flex-direction: column; gap: var(--tb-map-card-gap); width: var(--tb-card-width); flex: none }
+.tb-map__col > .tb-colhead{ margin: -26px 0 12px; line-height: 14px }
+/* A map column heading, as on Lineage: caption size, semibold, text-subtle, its count regular. */
+.tb-colhead{ font-size: var(--tb-caption-size); font-weight: 600; color: var(--tb-text-subtle) }
 .tb-colhead > span{ font-weight: 400; color: var(--tb-text-subtle) }
 
 /* Lineage lines: two colours only, dark for what feeds the selection, teal for what uses it. */
