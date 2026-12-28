@@ -57,6 +57,7 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
    (--tb-ribbon-* in ds/trailsbi.css). */
 .toolbar.tb-toolbar{ flex: none; gap: 8px 10px; padding: var(--tb-ribbon-pad, 0); border: 1px solid var(--tb-ribbon-border, transparent); border-radius: var(--tb-radius-xl); background: var(--tb-ribbon-bg, transparent) }
 .tb-panel > .tab{ min-width: 0 }
+.pop, .tb-popover{ max-width: calc(100vw - 16px); box-sizing: border-box }   /* menus fit a phone; 05-controls.js keeps them on screen */
 /* Under the ribbon, 8px apart (the design system's ribbon layout). Lineage and Workspace draw a map: the map is a
    card of its own, and the Details pane beside it is a separate card, like the Filters panel in Reports (collapsed,
    a narrow card). The list views (Model, Reports, Health, AI readiness, Summary) have no card around them: their

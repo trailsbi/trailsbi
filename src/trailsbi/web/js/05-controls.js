@@ -127,6 +127,37 @@ function fitLineage() {
 }
 $("zFit").addEventListener("click", function () { if (graphOn()) { GV.autoFit = false; graphFit(); graphRun(); } else fitLineage(); });
 
+/* Every menu stays on screen: when one opens (its hidden attribute goes), it moves sideways by as much as it
+   would run past either edge of the window, 8px in. On a phone the View options menu ran off the left edge. */
+function fitPop(pop) {
+  pop.style.translate = "";
+  if (pop.hidden) return;
+  var dx = 0;
+  for (var pass = 0; pass < 3; pass++) {                  // its width can change once it moves, so look again
+    var r = pop.getBoundingClientRect(), w = document.documentElement.clientWidth, step = 0;
+    if (r.right > w - 8) step = w - 8 - r.right;
+    if (r.left + step < 8) step = 8 - r.left;
+    if (Math.abs(step) < 1) break;
+    dx += step;
+    pop.style.translate = Math.round(dx) + "px 0";
+  }
+}
+function watchPops(root) {
+  if (!window.MutationObserver) return;
+  var seen = new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      var el = m.target;
+      if (el.nodeType === 1 && el.matches && el.matches(".pop, .tb-popover")) {
+        fitPop(el);
+        requestAnimationFrame(function () { fitPop(el); });   // again once its rows are filled in
+      }
+    });
+  });
+  seen.observe(root, {attributes: true, attributeFilter: ["hidden"], subtree: true});
+  window.addEventListener("resize", function () { root.querySelectorAll(".pop:not([hidden]), .tb-popover:not([hidden])").forEach(fitPop); });
+}
+watchPops(document.body);
+
 /* toolbar menus (View options): one open at a time, close on outside click or Esc */
 function closeMenus(except) {
   if (except !== "appearPop" && !$("appearPop").hidden) openAppearance(false);
