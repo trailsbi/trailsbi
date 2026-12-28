@@ -910,6 +910,9 @@
 /* ---------- KPI tiles, tables, rule rows ---------- */
 .tb-panel{ background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl) }
 .tb-kpis{ display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px }
+/* On phones the rules passed tile (tb-kpi--success) is left out, so errors, warnings and info share the width.
+   Rules passed still shows on each group's "N rules passed" line. */
+@media (max-width: 600px){ .tb-kpis{ grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px } .tb-kpis > .tb-kpi--success{ display: none } }
 .tb-kpi{ padding: 14px 16px; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl) }
 .tb-kpi__value{ margin: 0; font: var(--tb-number-weight) var(--tb-number-size)/var(--tb-number-line) var(--tb-font-display); letter-spacing: var(--tb-number-track); color: var(--tb-text-emphasis); font-variant-numeric: tabular-nums }
 .tb-kpi__label{ margin: 2px 0 0; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
@@ -996,6 +999,12 @@
 @container (max-width: 520px){
   .tb-rule__head{ flex-wrap: wrap; row-gap: 4px; padding: 10px }
   .tb-rule__head > .tb-rule__name{ order: 9; flex: 1 0 100%; padding-left: 24px; line-height: 1.35 }
+}
+/* On phones the severity badge is an icon, so the row keeps one line of controls: chevron, icon, the name (which
+   wraps), count and wrench. A wrapped name keeps 10px above and below, and the controls stay centred on it. */
+@media (max-width: 600px){
+  .tb-rule__head{ flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px }
+  .tb-rule__head > .tb-rule__name{ order: 0; flex: 1 1 auto; min-width: 0; padding-left: 0; line-height: 1.35 }
 }
 .tb-rule{ overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg) }
 .tb-rule__head{ display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; font-size: var(--tb-ui-size); color: var(--tb-text-emphasis) }

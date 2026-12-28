@@ -102,8 +102,11 @@ function healthRule(r) {
   var sev = HSEV[r.severity], n = r.items.length, LIMIT = 100;
   return h("details", {"class": "hrule sev-" + sev.k, "data-sev": r.severity}, [
     h("summary", {"class": "card", style: "--c:" + sev.c}, [
-      h("span", {"class": "bar"}), sevBadge(sev), h("span", {"class": "hname"}, r.name),
-      r.source === "lineage" ? h("span", {"class": "hsrc", title: "Check from this tool, not the BPA rule set"}, "lineage check") : null,
+      h("span", {"class": "bar"}), sevBadge(sev),
+      // The name and its "lineage check" tag go together, so on a phone the tag sits under the name and the
+      // row keeps one line of controls: chevron, icon, name, count and wrench.
+      h("span", {"class": "hname-w"}, [h("span", {"class": "hname"}, r.name),
+        r.source === "lineage" ? h("span", {"class": "hsrc", title: "Check from this tool, not the BPA rule set"}, "lineage check") : null]),
       h("span", {"class": "hcnt"}, n),
       fixIcon(r)
     ]),

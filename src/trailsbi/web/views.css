@@ -431,12 +431,20 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
   .hbadge.tb-badge--severity{ min-width: 0; width: 22px; padding: 0; background: transparent !important }   /* the icon alone, in its colour */
   .hbadge.tb-badge--severity > .tb-icon{ width: 16px; height: 16px }
   .hstat .tb-kpi__label .tb-icon{ width: 18px; height: 18px }
-  /* The AI readiness score keeps its number: the ring over it, and no words. */
-  .hscore{ flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px }
-  .hscore .hring{ width: 32px; height: 32px }
-  .hscore b{ font-size: 20px }
-  .hscore small{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0) }
+  /* No rules passed tile on phones (each group keeps its "N rules passed" line), so errors, warnings and info share
+     the width; AI readiness keeps its score on its own row above them. */
+  #healthDoc .hstats, #aiDoc .hstats, #healthDoc .hstats:has(.hscore), #aiDoc .hstats:has(.hscore){ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px }
+  #healthDoc .hstat[data-k="pass"], #aiDoc .hstat[data-k="pass"]{ display: none }
+  #aiDoc .hscore{ grid-column: 1 / -1; min-height: 0; padding: 10px 14px }
+  .hscore .hring{ width: 40px; height: 40px }
+  .hscore b{ font-size: 22px }
+  /* Rule rows: one line of controls, centred on the name, with 10px above and below a wrapped name. */
+  .hrule > summary{ flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px 12px 10px 10px }
+  .hrule > summary .hname-w{ flex: 1 1 auto; min-width: 0; flex-direction: column; align-items: flex-start; gap: 4px }
+  .hrule > summary .hname{ flex: none; line-height: 1.35 }
+  .hrule > summary .hcnt, .hrule > summary .macts{ flex: none }
 }
+.hname-w{ display: flex; align-items: center; gap: 10px; min-width: 0 }
 
 /* Workspace's missing-fields flag: the error icon and its number, in the severity red. */
 .wi .fic{ stroke: var(--tb-danger) }

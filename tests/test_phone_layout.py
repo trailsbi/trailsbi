@@ -120,3 +120,14 @@ def test_list_view_has_the_mode_switch_and_chevrons_and_no_count():
         '$("cleanPopIn").setAttribute("aria-pressed"' in js
         and 'closest("#cleanPopIn")) { cleanInvertTo("include")' in js
     )
+
+
+def test_phones_drop_the_passed_tile_and_keep_rule_rows_on_one_line():
+    css = (WEB / "views.css").read_text(encoding="utf-8")
+    assert '#healthDoc .hstat[data-k="pass"], #aiDoc .hstat[data-k="pass"]{ display: none }' in css
+    assert "#aiDoc .hscore{ grid-column: 1 / -1;" in css
+    assert (
+        ".hrule > summary{ flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px 12px 10px 10px }"
+        in css
+    )
+    assert '"class": "hname-w"' in _js("17-health.js")
