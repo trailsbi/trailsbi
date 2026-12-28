@@ -195,6 +195,7 @@ def test_descriptions_note_sits_behind_an_info_icon():
 
 def test_scope_and_cleanup_are_icons_on_phones_with_their_own_icons():
     assert 'icon("ui_cleanup", 15), h("span", {"class": "vlabel"}, "Cleanup")' in _js("12-cleanup.js")
+    assert 'icon("filter"' not in _js("12-cleanup.js")
     assert '$("scopeBtn").setAttribute("aria-label", "Scope: " + scopeShort())' in _js("19-workspace.js")
     flt = _js("14-filter.js")
     assert 'icon("filter"' not in flt and flt.count('icon("ui_filefilter"') == 3
