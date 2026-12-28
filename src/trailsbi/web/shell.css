@@ -18,7 +18,7 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 .tb-appbar__end .tb-btn--icon{ color: var(--tb-text-subtle) }
 .appear-ic{ display: inline-flex }
 
-/* Appearance: Theme (Light, Dark) and Icons (Colour, Mono), in a popover under its button. */
+/* Appearance: Theme (Light, Dark) and Icons (Color, Mono), in a popover under its button. */
 .appear{ position: relative }
 .appear > .tb-btn--quiet[aria-expanded="true"]{ background: var(--tb-surface); border-color: var(--tb-border); color: var(--tb-text-subtle) }
 .appear-pop{ position: absolute; right: 0; top: 42px; z-index: 8; width: 232px }

@@ -1,7 +1,7 @@
 /* TrailsBI 2.0.0 design tokens. Made by build.py from src/tokens.json: edit that file, not this one.
    Light is the default. Dark follows the system setting until data-theme="light" or "dark" is set
    on <html> (the tool's Appearance switch). data-theme also works on any element, so a page can show
-   both themes at once. data-icons="mono" turns entity colours grey and drops the card stripes: the side is a plain border. */
+   both themes at once. data-icons="mono" turns entity colors grey and drops the card stripes: the side is a plain border. */
 :root{
   --tb-font-display: "Plus Jakarta Sans", Inter, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --tb-font-sans: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -323,7 +323,7 @@
    Class names follow the TrailsBI Design System (components/bundle.css there): tb-btn, tb-badge,
    tb-segment, tb-nav, tb-node, tb-kpi, tb-table, tb-callout, tb-code, tb-card, tb-topnav and so on.
    Values follow the approved tool and site boards. Every value is a --tb-* token from src/tokens.json.
-   Entity colour reaches a part through --k, set with a tb-entity--<kind> class:
+   Entity color reaches a part through --k, set with a tb-entity--<kind> class:
      <button class="tb-node tb-node--compact tb-entity--measure">...  */
 
 /* ---------- Root ---------- */
@@ -367,7 +367,7 @@
 
 /* ---------- Icons ----------
    <svg class="tb-icon"><use href="#tb-i-measure"/></svg> with the sprite in dist/icons.svg, or the tool's own
-   icon() output. tb-entity colours the icon by its kind: class="tb-icon tb-entity tb-entity--measure".
+   icon() output. tb-entity colors the icon by its kind: class="tb-icon tb-entity tb-entity--measure".
    The stroke width is a token, so the tool's icons draw at the 2.0 weight with no change to their markup. */
 .tb-icon, .tb-entity{ flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: var(--tb-icon-stroke); stroke-linecap: round; stroke-linejoin: round; vertical-align: middle }
 .tb-icon--xs{ width: 13px; height: 13px }
@@ -451,7 +451,7 @@
 /* A card header's summary ("3 tables · 9 columns · 4 measures"), with a phone form:
      <span class="tb-summary"><span class="tb-summary__text">3 tables · 9 columns · 4 measures</span>
        <span class="tb-summary__icons" aria-hidden="true"><span class="tb-count">table icon 3</span>...</span></span>
-   Under 600px the words go and the counts show with muted icons (text-subtle, never the entity colour), each
+   Under 600px the words go and the counts show with muted icons (text-subtle, never the entity color), each
    with a title. Model Details: tables, columns, measures. Model diagram: tables, relationships.
    A button whose word can go on phones: <button class="tb-btn tb-btn--phone-icon">icon<span class="tb-btn__label">Export</span>chevron</button>
    Under 600px only the icon stays, with no chevron, and aria-label names the button. View options, Scope and
@@ -892,7 +892,7 @@
 .tb-inline-code{ padding: 1px 6px; border-radius: var(--tb-radius-sm); background: var(--tb-surface-subtle); color: var(--tb-text-emphasis); font: .88em var(--tb-font-mono) }
 
 /* ---------- Lineage nodes (cards on the map) and list rows ----------
-   The 3px stripe is the only entity colour on a node. Mono has no stripe: the side is the same 1px border as the rest. */
+   The 3px stripe is the only entity color on a node. Mono has no stripe: the side is the same 1px border as the rest. */
 .tb-node{
   position: relative; display: flex; flex-direction: column; width: var(--tb-card-width); padding: 0; text-align: left; cursor: pointer;
   background: var(--tb-surface); border: 1px solid var(--tb-border); border-left: var(--tb-stripe-width, 3px) solid var(--tb-stripe, var(--k)); border-radius: var(--tb-radius-lg);
@@ -954,7 +954,7 @@
 .tb-colhead{ font-size: var(--tb-caption-size); font-weight: 600; color: var(--tb-text-subtle) }
 .tb-colhead > span{ font-weight: 400; color: var(--tb-text-subtle) }
 
-/* Lineage lines: two colours only, dark for what feeds the selection, teal for what uses it. */
+/* Lineage lines: two colors only, dark for what feeds the selection, teal for what uses it. */
 .tb-edge{ fill: none; stroke: var(--tb-edge-rest); stroke-width: 1; stroke-linecap: round }
 .tb-edge--up{ stroke: var(--tb-edge-up); stroke-width: 2 }
 .tb-edge--down{ stroke: var(--tb-edge-down); stroke-width: 2 }
@@ -999,7 +999,7 @@
 .tb-badge--severity > .tb-icon{ flex: none }
 @media (max-width: 600px){
   .tb-sev__word{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
-  /* A severity badge on a phone is the icon alone in its colour, never a filled block. */
+  /* A severity badge on a phone is the icon alone in its color, never a filled block. */
   .tb-badge--severity{ min-width: 0; width: 22px; height: 22px; padding: 0; background: transparent }
   .tb-badge--severity > .tb-icon{ width: 16px; height: 16px }
   .tb-kpi__label .tb-icon{ width: 18px; height: 18px }

@@ -162,18 +162,18 @@ def test_lineage_has_appearance_and_about_in_the_bar_and_the_views_in_the_sideba
 
 
 def test_appearance_picks_the_theme_and_the_icons_and_remembers_both(fixtures, tmp_path, capsys):
-    # The Appearance board (L13): Theme, Light or Dark, and Icons, Colour or Mono, under the button, whose
-    # words say what is on ("Light · Colour").
+    # The Appearance board (L13): Theme, Light or Dark, and Icons, Color or Mono, under the button, whose
+    # words say what is on ("Light · Color").
     html = _page(fixtures, tmp_path, "lineage")
     bar = _bar(html)
     assert 'aria-controls="appearPop"' in bar
     pop = bar[bar.index('id="appearPop"') : bar.index('id="aboutBtn"')]
-    for words in ("Theme", "Light", "Dark", "Icons", "Colour", "Mono"):
+    for words in ("Theme", "Light", "Dark", "Icons", "Color", "Mono"):
         assert words in re.sub(r"<[^>]+>", " ", pop), f"Appearance has no {words}"
     js = (Path(trailsbi.__file__).parent / "web" / "js" / "01-header.js").read_text(encoding="utf-8")
     assert '"trailsbi.theme"' in js and '"trailsbi.icons"' in js
     assert 'setAttribute("data-icons", "mono")' in js
-    assert '(dark ? "Dark" : "Light") + " · " + (mono ? "Mono" : "Colour")' in js
+    assert '(dark ? "Dark" : "Light") + " · " + (mono ? "Mono" : "Color")' in js
 
 
 @pytest.mark.parametrize("command", ["diff", "scan"])

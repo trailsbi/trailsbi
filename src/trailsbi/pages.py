@@ -132,10 +132,10 @@ def _block(css: str, selector: str) -> str:
 
 @lru_cache(maxsize=1)
 def _appearance_css() -> str:
-    """Appearance without a script: Light, Dark, Colour and Mono are radio buttons, and :has() puts the
+    """Appearance without a script: Light, Dark, Color and Mono are radio buttons, and :has() puts the
     chosen theme's tokens on the page. The tokens are the design system's own (and the 1.9.x ones that the
     page's older styles still use), read from the files, so nothing is written twice. Nothing is
-    remembered: the page has no script, so it opens with the system's setting and Colour each time."""
+    remembered: the page has no script, so it opens with the system's setting and Color each time."""
     tokens, old = web_text("ds/trailsbi.css"), theme()
     light = _block(tokens, ':root, [data-theme="light"]')
     dark = _block(tokens, '[data-theme="dark"]')
@@ -194,7 +194,7 @@ def _appearance() -> str:
     return (
         '<button class="tb-btn tb-btn--quiet appear-btn" type="button" popovertarget="appear" title="Appearance">'
         f'{_icon("ui_appearance", 16)}<span class="appear-label"><span class="ap-l-light">Light</span>'
-        '<span class="ap-l-dark">Dark</span> · <span class="ap-l-colour">Colour</span><span class="ap-l-mono">Mono</span>'
+        '<span class="ap-l-dark">Dark</span> · <span class="ap-l-colour">Color</span><span class="ap-l-mono">Mono</span>'
         "</span></button>"
     )
 
@@ -212,11 +212,11 @@ def _appearance_pop() -> str:
         '<label class="tb-hint appear-hint" title="About Icons"><input type="checkbox" class="appear-hint-in" '
         f'aria-label="About Icons">{_icon("ui_info", 14)}</label></div><div class="tb-segment tb-segment--fill">'
         '<label class="ap-colour"><input type="radio" name="tb-icons" id="tbIconsColour" checked>'
-        '<span class="appear-sw appear-sw--colour" aria-hidden="true"></span>Colour</label>'
+        '<span class="appear-sw appear-sw--colour" aria-hidden="true"></span>Color</label>'
         '<label class="ap-mono"><input type="radio" name="tb-icons" id="tbIconsMono">'
         '<span class="appear-sw" aria-hidden="true"></span>Mono</label>'
         "</div></fieldset>"
-        '<p class="tb-hint__text appear-note">Mono turns entity icons grey and removes the colour stripe on cards.</p></div>'
+        '<p class="tb-hint__text appear-note">Mono turns entity icons grey and removes the color stripe on cards.</p></div>'
     )
 
 

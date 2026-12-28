@@ -11,7 +11,7 @@ function shownDate(s) {
 $("metaGen").textContent = "Generated " + shownDate(D.meta.generated);
 $("aboutGen").textContent = shownDate(D.meta.generated);   // the app bar drops the line when it is narrow
 
-/* Appearance: Theme (Light, Dark) and Icons (Colour, Mono), in a popover from the app bar. The theme follows
+/* Appearance: Theme (Light, Dark) and Icons (Color, Mono), in a popover from the app bar. The theme follows
    the system's light or dark setting until one is picked; both choices are remembered. Views that draw on a
    canvas read the colours when they draw, so they redraw through appearanceChanged. */
 var THEME_KEY = "trailsbi.theme", ICONS_KEY = "trailsbi.icons";
@@ -26,7 +26,7 @@ function syncAppearance() {
   $("thDark").setAttribute("aria-pressed", String(dark));
   $("icColour").setAttribute("aria-pressed", String(!mono));
   $("icMono").setAttribute("aria-pressed", String(mono));
-  $("appearLabel").textContent = (dark ? "Dark" : "Light") + " · " + (mono ? "Mono" : "Colour");
+  $("appearLabel").textContent = (dark ? "Dark" : "Light") + " · " + (mono ? "Mono" : "Color");
 }
 function remember(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
 function setTheme(t, keep) {
