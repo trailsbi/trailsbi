@@ -58,3 +58,15 @@ def test_pages_and_filters_fold_on_phones():
     assert "#reportDoc .rep.pcollapsed .pgroup > :not(h5)" in css
     assert "#reportDoc .rep.fcollapsed .rfilters > :not(.fhead){ display: none }" in css
     assert ".rep.fcollapsed .rfilters .fsec{ display: block }" not in css
+
+
+def test_severities_have_icons_and_go_icons_only_on_phones():
+    from trailsbi.icons import ICONS
+
+    for name in ("sev_error", "sev_warning", "sev_info", "sev_pass"):
+        assert name in ICONS
+    js = _js("17-health.js")
+    assert "function sevBadge" in js and "function sevCounts" in js
+    assert js.count('"tb-sev__word"') >= 4 and '"tb-kpi__label"' in js
+    ds = (WEB / "ds" / "trailsbi.css").read_text(encoding="utf-8")
+    assert ".tb-sev__word" in ds

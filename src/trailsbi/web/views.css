@@ -417,3 +417,23 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 .dhead .dlin .ic{ color: currentColor; stroke-width: var(--tb-icon-stroke) }
 .dcard:hover .dlin, .dcard:focus-within .dlin, body.show-actions .dhead .dlin{ opacity: 1 }
 @media (hover: none){ .dhead .dlin{ opacity: 1 } }
+
+/* Severity icons (the design system's sev_* marks): coloured like their severity, before the word. */
+.hstat .tb-kpi__label{ display: flex; align-items: center; gap: 6px }
+.hstat[data-k="error"] .tb-icon, .tb-sevcount--danger .tb-icon, .sev-error .hbadge .tb-icon{ color: var(--tb-danger) }
+.hstat[data-k="warning"] .tb-icon, .tb-sevcount--warning .tb-icon, .sev-warning .hbadge .tb-icon{ color: var(--tb-warning) }
+.hstat[data-k="info"] .tb-icon, .tb-sevcount--info .tb-icon{ color: var(--tb-text-subtle) }
+.hstat[data-k="pass"] .tb-icon{ color: var(--tb-success) }
+.hstat.zero .tb-icon{ color: var(--tb-text-subtle) }
+.hbadge.tb-badge--severity{ gap: 4px }
+.hpill{ display: inline-flex; align-items: center; gap: 3px }
+.hcat .rep-h .tb-sevcounts{ margin-left: 4px; font-weight: 400 }
+@media (max-width: 600px){
+  .hbadge.tb-badge--severity{ min-width: 0; width: 26px; padding: 0 }
+  .hstat .tb-kpi__label .tb-icon{ width: 18px; height: 18px }
+  /* The AI readiness score keeps its number: the ring over it, and no words. */
+  .hscore{ flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px }
+  .hscore .hring{ width: 32px; height: 32px }
+  .hscore b{ font-size: 20px }
+  .hscore small{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0) }
+}

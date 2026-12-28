@@ -25,8 +25,21 @@ function entityWhere(e) {
   return word + (e.table ? " in table " + e.table : "");
 }
 state.issueEntity = null;                               // {id, label} when filtered from the Model view
-var HSEV = {3: {k: "error", label: "Error", c: "var(--bad)"}, 2: {k: "warning", label: "Warning", c: "#b7791f"},
-            1: {k: "info", label: "Info", c: "var(--table)"}};
+var HSEV = {3: {k: "error", label: "Error", c: "var(--bad)", ic: "sev_error", tone: "danger"},
+            2: {k: "warning", label: "Warning", c: "#b7791f", ic: "sev_warning", tone: "warning"},
+            1: {k: "info", label: "Info", c: "var(--table)", ic: "sev_info", tone: "info"}};
+/* The design system's severity marks: an icon before the word, and on phones the icon alone (tb-sev__word keeps
+   the word for screen readers). */
+function sevBadge(sev) {
+  return h("span", {"class": "hbadge tb-badge--severity", title: sev.label}, [icon(sev.ic, 14, "tb-icon"), h("span", {"class": "tb-sev__word"}, sev.label)]);
+}
+function sevCounts(counts) {
+  return h("span", {"class": "tb-sevcounts"}, [3, 2, 1].filter(function (k) { return counts[k]; }).map(function (k) {
+    var words = plural(counts[k], HSEV[k].label.toLowerCase(), HSEV[k].label.toLowerCase() + (k === 1 ? "" : "s"));
+    return h("span", {"class": "tb-sevcount tb-sevcount--" + HSEV[k].tone, title: words},
+      [icon(HSEV[k].ic, 14, "tb-icon"), String(counts[k]), h("span", {"class": "tb-sev__word"}, words.slice(String(counts[k]).length))]);
+  }));
+}
 var HKIND_ICON = {relationship: "relationship", model: "ws_model", role: "key", partition: "query",
                   tablePermission: "filter", perspective: "ui_eye", dataSource: "db", calculationItem: "calcitem",
                   hierarchy: "v_tree", table: "table", column: "column", measure: "measure"};
@@ -88,7 +101,7 @@ function healthRule(r) {
   var sev = HSEV[r.severity], n = r.items.length, LIMIT = 100;
   return h("details", {"class": "hrule sev-" + sev.k, "data-sev": r.severity}, [
     h("summary", {"class": "card", style: "--c:" + sev.c}, [
-      h("span", {"class": "bar"}), h("span", {"class": "hbadge"}, sev.label), h("span", {"class": "hname"}, r.name),
+      h("span", {"class": "bar"}), sevBadge(sev), h("span", {"class": "hname"}, r.name),
       r.source === "lineage" ? h("span", {"class": "hsrc", title: "Check from this tool, not the BPA rule set"}, "lineage check") : null,
       h("span", {"class": "hcnt"}, n),
       fixIcon(r)
@@ -165,13 +178,14 @@ function byItem(rules, ownerOf) {
 function sevPills(counts) {
   return h("span", {"class": "hpills"}, [3, 2, 1].filter(function (k) { return counts[k]; }).map(function (k) {
     var word = HSEV[k].label.toLowerCase();
-    return h("span", {"class": "hpill", style: "--c:" + HSEV[k].c, title: counts[k] + " " + word + (k === 1 || counts[k] === 1 ? "" : "s")}, counts[k]);
+    return h("span", {"class": "hpill", style: "--c:" + HSEV[k].c, title: counts[k] + " " + word + (k === 1 || counts[k] === 1 ? "" : "s")},
+      [icon(HSEV[k].ic, 12, "tb-icon"), String(counts[k])]);
   }));
 }
 function itemFindings(found) {
   return found.map(function (x) {
     return h("div", {"class": "hfind", style: "--c:" + HSEV[x.rule.severity].c}, [
-      h("span", {"class": "hbadge"}, HSEV[x.rule.severity].label), h("span", {"class": "hftxt", title: x.rule.desc}, x.rule.name),
+      sevBadge(HSEV[x.rule.severity]), h("span", {"class": "hftxt", title: x.rule.desc}, x.rule.name),
       x.it.note ? h("span", {"class": "muted hfnote", title: x.it.note}, x.it.note) : null, fixIcon(x.rule)
     ]);
   });
@@ -286,11 +300,13 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
   [[3, "error"], [2, "warning"], [1, "info"]].forEach(function (x) {
     var sv = HSEV[x[0]], n = tally[x[0]];
     stats.push(h("button", {"class": "hstat card" + (sevSet.has(x[0]) ? " on" : "") + (n ? "" : " zero"), "data-sev": x[0], "data-k": x[1], style: "--c:" + sv.c},
-      [h("span", {"class": "bar"}), h("b", null, n), h("small", null, x[1] + (x[0] === 1 || n === 1 ? "" : "s"))]));
+      [h("span", {"class": "bar"}), h("b", null, n), h("small", {"class": "tb-kpi__label", title: plural(n, x[1], x[1] + (x[0] === 1 ? "" : "s"))},
+        [icon(sv.ic, 14, "tb-icon"), h("span", {"class": "tb-sev__word"}, x[1] + (x[0] === 1 || n === 1 ? "" : "s"))])]));
   });
   if (!state.issueEntity)
     stats.push(h("div", {"class": "hstat card plain", "data-k": "pass", style: "--c:var(--column)"},
-      [h("span", {"class": "bar"}), h("b", null, passed), h("small", null, "rule" + (passed === 1 ? "" : "s") + " passed")]));
+      [h("span", {"class": "bar"}), h("b", null, passed), h("small", {"class": "tb-kpi__label", title: plural(passed, "rule", "rules") + " passed"},
+        [icon("sev_pass", 14, "tb-icon"), h("span", {"class": "tb-sev__word"}, "rule" + (passed === 1 ? "" : "s") + " passed")])]));
   var out = [h("div", {"class": "hstats", style: "grid-template-columns:repeat(" + cols + ",minmax(0,1fr))"}, stats)];
   if (withScore && catNotes && catNotes[""]) out.push(h("p", {"class": "muted pnote"}, catNotes[""]));
   if (state.ruleView === "item") {
@@ -308,9 +324,7 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
     out.push(h("section", {"class": "rep hcat"}, [
       h("button", {"class": "rep-h", "aria-expanded": "true"}, [
         cat,
-        h("span", {"class": "muted"}, [3, 2, 1].filter(function (k) { return counts[k]; }).map(function (k) {
-          return counts[k] + " " + HSEV[k].label.toLowerCase() + (counts[k] === 1 || k === 1 ? "" : "s");
-        }).concat(failing.length ? [] : ["no findings"]).join(" · ")),
+        failing.length ? sevCounts(counts) : h("span", {"class": "muted"}, "no findings"),
         h("span", {"class": "rep-chev"})
       ]),
       h("div", {"class": "hbodywrap"}, [

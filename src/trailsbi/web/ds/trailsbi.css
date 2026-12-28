@@ -846,6 +846,24 @@
 .tb-kpi{ padding: 14px 16px; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl) }
 .tb-kpi__value{ margin: 0; font: var(--tb-number-weight) var(--tb-number-size)/var(--tb-number-line) var(--tb-font-display); letter-spacing: var(--tb-number-track); color: var(--tb-text-emphasis); font-variant-numeric: tabular-nums }
 .tb-kpi__label{ margin: 2px 0 0; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+/* Severity icons: sev_error, sev_warning, sev_info, sev_pass, in the severity colour. They go before the word in
+   three places, Health and AI readiness alike:
+     KPI tiles      <div class="tb-kpi__label">sev icon<span class="tb-sev__word">errors</span></div>
+     Rule badges    <span class="tb-badge tb-badge--severity tb-badge--danger">sev icon<span class="tb-sev__word">Error</span></span>
+     Group counts   <span class="tb-sevcounts"><span class="tb-sevcount tb-sevcount--warning" title="2 warnings">sev icon 2<span class="tb-sev__word"> warnings</span></span> ..</span>
+   On phones, under 600px, only the icons show: the words are kept for screen readers and every item has a title. */
+.tb-kpi__label{ display: flex; align-items: center; gap: 6px }
+.tb-kpi--danger .tb-kpi__label .tb-icon{ color: var(--tb-danger) } .tb-kpi--warning .tb-kpi__label .tb-icon{ color: var(--tb-warning) }
+.tb-kpi--success .tb-kpi__label .tb-icon{ color: var(--tb-success) }
+.tb-sevcounts{ display: inline-flex; align-items: center; gap: 10px; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-sevcount{ display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums }
+.tb-sevcount--danger .tb-icon{ color: var(--tb-danger) } .tb-sevcount--warning .tb-icon{ color: var(--tb-warning) } .tb-sevcount--info .tb-icon{ color: var(--tb-text-subtle) }
+.tb-badge--severity > .tb-icon{ flex: none }
+@media (max-width: 600px){
+  .tb-sev__word{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+  .tb-badge--severity{ min-width: 0; padding: 0 6px }
+  .tb-kpi__label .tb-icon{ width: 18px; height: 18px }
+}
 .tb-kpi__note{ margin: 2px 0 0; font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
 .tb-kpi__note--warning{ color: var(--tb-warning) } .tb-kpi__note--danger{ color: var(--tb-danger) }
 .tb-kpi__top{ display: flex; align-items: center; justify-content: space-between }
