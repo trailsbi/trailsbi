@@ -689,6 +689,13 @@
      <button class="tb-hint" type="button" aria-expanded="false" aria-controls="h1" aria-label="About Icons" title="About Icons">info icon</button></div>
    <p class="tb-hint__text" id="h1" hidden>...</p> */
 .tb-labelrow{ display: flex; align-items: center; gap: 4px }
+/* A tile's own help: the same tb-hint button in the tile's top-right corner (AI readiness's structural readiness
+   tile). The help shows as a tb-hint__text under the tile row on tap, never as a standing paragraph under the tiles.
+     <div class="tb-kpi tb-kpi--readiness">..<button class="tb-hint tb-kpi__hint" aria-expanded="false" aria-controls="r1"
+       aria-label="About structural readiness">info icon</button></div> .. <p class="tb-hint__text" id="r1" hidden>..</p> */
+.tb-kpi{ position: relative }
+.tb-kpi > .tb-kpi__hint{ position: absolute; top: 8px; right: 8px }
+.tb-kpis + .tb-hint__text{ margin-top: 8px }
 .tb-hint{ display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size); height: var(--tb-act-size); padding: 0; border: 0; border-radius: var(--tb-radius-sm); background: transparent; color: var(--tb-text-subtle); cursor: pointer }
 .tb-hint > .tb-icon{ width: var(--tb-act-icon); height: var(--tb-act-icon) }
 .tb-hint:hover, .tb-hint[aria-expanded="true"]{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }

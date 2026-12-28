@@ -300,7 +300,10 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
                     "stroke-dasharray": score + " 100", transform: "rotate(-90 28 28)"})]);
     stats.push(h("div", {"class": "hstat card plain hscore", "data-k": "score", style: "--c:" + sc,
                          title: "Share of scored rules with no findings. It checks how the model is set up, not whether Copilot answers correctly."},
-      [h("span", {"class": "bar"}), ring, h("span", {"class": "hstat-t"}, [h("b", null, score + "%"), h("small", null, "structural readiness")])]));
+      [h("span", {"class": "bar"}), ring, h("span", {"class": "hstat-t"}, [h("b", null, score + "%"), h("small", null, "structural readiness")]),
+       // Its help sits behind an info icon in the tile's corner (the design system's tb-kpi__hint), shown under the tiles.
+       catNotes && catNotes[""] ? h("button", {"class": "tb-hint tb-kpi__hint hscore-hint", type: "button", "aria-expanded": String(!!state.aiHint),
+         "aria-controls": "aiScoreHint", "aria-label": "About structural readiness", title: "About structural readiness"}, icon("ui_info", 14, "tb-icon")) : null]));
   }
   [[3, "error"], [2, "warning"], [1, "info"]].forEach(function (x) {
     var sv = HSEV[x[0]], n = tally[x[0]];
@@ -313,7 +316,7 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
       [h("span", {"class": "bar"}), h("b", null, passed), h("small", {"class": "tb-kpi__label", title: plural(passed, "rule", "rules") + " passed"},
         [icon("sev_pass", 14, "tb-icon"), h("span", {"class": "tb-sev__word"}, "rule" + (passed === 1 ? "" : "s") + " passed")])]));
   var out = [h("div", {"class": "hstats", style: "grid-template-columns:repeat(" + cols + ",minmax(0,1fr))"}, stats)];
-  if (withScore && catNotes && catNotes[""]) out.push(h("p", {"class": "muted pnote"}, catNotes[""]));
+  if (withScore && catNotes && catNotes[""]) out.push(h("p", {"class": "tb-hint__text hscore-note", id: "aiScoreHint", hidden: !state.aiHint}, catNotes[""]));
   if (state.ruleView === "item") {
     out = out.concat(itemSections(docId, rules.filter(function (r) { return !sevSet.size || sevSet.has(r.severity); })));
   } else cats.forEach(function (cat) {
@@ -426,3 +429,13 @@ $("filterBar").addEventListener("click", function (e) {
 $("healthDoc").addEventListener("click", ruleViewClick(state.hSev, function () { buildHealth(); }));
 $("aiDoc").addEventListener("click", ruleViewClick(state.aiSev, function () { buildAI(); }));
 
+
+/* AI readiness: the structural readiness help opens and closes from the info icon in its tile. */
+$("aiDoc").addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".hscore-hint");
+  if (!b) return;
+  e.stopPropagation();
+  state.aiHint = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", String(state.aiHint));
+  if ($("aiScoreHint")) $("aiScoreHint").hidden = !state.aiHint;
+});

@@ -170,3 +170,9 @@ def test_filtered_builds_get_a_compact_app_bar_button_on_phones():
     assert 'insertBefore(top, $("qOpen"))' in js
     ds = (WEB / "ds" / "trailsbi.css").read_text(encoding="utf-8")
     assert ".tb-toolbar .tb-filterchip{ display: none }" in ds
+
+
+def test_readiness_help_sits_behind_an_info_icon():
+    js = _js("17-health.js")
+    assert '"tb-hint tb-kpi__hint hscore-hint"' in js and 'id: "aiScoreHint", hidden: !state.aiHint' in js
+    assert 'out.push(h("p", {"class": "muted pnote"}, catNotes[""]))' not in js

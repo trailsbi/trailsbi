@@ -480,3 +480,10 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 
 /* The filter summary on phones: full width, 8px each side, like every other popup there. */
 @media (max-width: 600px){ #filterPop{ width: calc(100vw - 16px); max-width: none; margin: 8px auto } }
+
+/* The structural readiness tile's info icon, top right, and its help under the tiles. */
+.hscore{ position: relative }
+.hscore > .hscore-hint{ position: absolute; top: 8px; right: 8px; color: var(--tb-text-subtle) }
+.hscore > .hscore-hint .tb-icon{ color: inherit }
+.hscore > .hscore-hint:hover, .hscore > .hscore-hint[aria-expanded="true"]{ color: var(--tb-text-emphasis) }
+.hstats + .hscore-note{ margin: -8px 0 16px; max-width: none }
