@@ -170,7 +170,15 @@ def _appearance_css() -> str:
         f"#appear .ap-colour:not(:has(input:checked)):has(~ label input:checked){plain}\n"
         ".appear-sw{flex:none;width:10px;height:10px;border-radius:3px;background:var(--tb-text-subtle)}\n"
         ".appear-sw--colour{background:linear-gradient(135deg,#C2427F 0 50%,#2F74C8 50%)}\n"
-        "#appear .appear-note{margin:10px 0 0;font-size:var(--tb-caption-size);line-height:1.4}\n"
+        "#appear .tb-labelrow{display:flex;align-items:center;justify-content:space-between}\n"
+        "#appear .appear-hint{position:relative;cursor:pointer}\n"
+        "#appear .appear-hint-in{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}\n"
+        "#appear .appear-hint:has(input:checked){background:var(--tb-surface-emphasis);color:var(--tb-text-emphasis)}\n"
+        "#appear .appear-hint:has(input:focus-visible):not(:has(input:checked)){outline:2px solid var(--tb-text-emphasis);outline-offset:1px}\n"
+        "#appear .appear-note{display:none;margin:10px 0 0}\n"
+        "#appear:has(.appear-hint-in:checked) .appear-note{display:block}\n"
+        "#appear .tb-popover__head{display:flex;align-items:center}\n"
+        "@media (max-width:600px){#appear{inset:48px 8px auto 8px;width:auto;max-width:none}}\n"
         f".ap-l-dark,.ap-l-mono{off}\n"
         f"{dark_wanted} .ap-l-light{off} {dark_wanted} .ap-l-dark{on}\n"
         f":root:has(#tbIconsMono:checked) .ap-l-colour{off} :root:has(#tbIconsMono:checked) .ap-l-mono{on}\n"
@@ -194,19 +202,21 @@ def _appearance() -> str:
 def _appearance_pop() -> str:
     return (
         '<div id="appear" class="tb-popover" popover aria-label="Appearance">'
-        '<div class="tb-popover__head"><span>Appearance</span><button class="tb-btn tb-btn--icon appear-x" type="button" '
+        '<div class="tb-popover__head"><span>Appearance</span><button class="tb-btn tb-btn--icon tb-popover__close appear-x" type="button" '
         f'popovertarget="appear" popovertargetaction="hide" aria-label="Close">{_icon("ui_close", 14)}</button></div>'
         '<fieldset><legend class="tb-label--s">Theme</legend><div class="tb-segment tb-segment--fill">'
         f'<label class="ap-light"><input type="radio" name="tb-theme" id="tbThemeLight">{_icon("ui_sun", 14)}Light</label>'
         f'<label class="ap-dark"><input type="radio" name="tb-theme" id="tbThemeDark">{_icon("ui_moon", 14)}Dark</label>'
         "</div></fieldset>"
-        '<fieldset><legend class="tb-label--s">Icons</legend><div class="tb-segment tb-segment--fill">'
+        '<fieldset aria-labelledby="appearIcons"><div class="tb-labelrow"><span class="tb-label--s" id="appearIcons">Icons</span>'
+        '<label class="tb-hint appear-hint" title="About Icons"><input type="checkbox" class="appear-hint-in" '
+        f'aria-label="About Icons">{_icon("ui_info", 14)}</label></div><div class="tb-segment tb-segment--fill">'
         '<label class="ap-colour"><input type="radio" name="tb-icons" id="tbIconsColour" checked>'
         '<span class="appear-sw appear-sw--colour" aria-hidden="true"></span>Colour</label>'
         '<label class="ap-mono"><input type="radio" name="tb-icons" id="tbIconsMono">'
         '<span class="appear-sw" aria-hidden="true"></span>Mono</label>'
         "</div></fieldset>"
-        '<p class="tb-hint appear-note">Mono turns entity icons grey and removes the colour stripe on cards.</p></div>'
+        '<p class="tb-hint__text appear-note">Mono turns entity icons grey and removes the colour stripe on cards.</p></div>'
     )
 
 

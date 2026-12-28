@@ -88,7 +88,7 @@ function openFilterPop() {
 }
 if (FILTER) {
   $("filterChip").hidden = false;
-  addKids($("filterChip"), [icon("filter", 13), h("span", null, filterChipText())]);
+  addKids($("filterChip"), [icon("ui_filefilter", 13), h("span", null, filterChipText())]);
   $("filterChip").title = "What the filter " + FILTER.file + " left out of the analysis";
   $("filterChip").setAttribute("aria-expanded", "false");
   $("filterTitle").textContent = FILTER.mode === "include" ? "Kept by the filter" : "Left out by the filter";
@@ -97,7 +97,7 @@ if (FILTER) {
   // icon with the number of rules (the design system's tb-appbar__filter). It only exists in a filtered build.
   var top = h("button", {"class": "tb-btn tb-btn--icon tb-appbar__filter", id: "filterTop", type: "button",
                          "aria-haspopup": "dialog", "aria-label": filterChipText(), title: filterChipText()},
-              [icon("filter", 17), h("span", {"class": "tb-appbar__filtercount", "aria-hidden": "true"}, String(FILTER.rules.length))]);
+              [icon("ui_filefilter", 17), h("span", {"class": "tb-appbar__filtercount", "aria-hidden": "true"}, String(FILTER.rules.length))]);
   $("qOpen").parentNode.insertBefore(top, $("qOpen"));
   top.addEventListener("click", openFilterPop);
   $("filterClose").addEventListener("click", function () { $("filterPop").close(); });
@@ -114,5 +114,5 @@ function filterReportNote(rkey, keptPages) {
   if (pages) parts.push(pages + " of " + (pages + keptPages) + " pages");
   if (visuals) parts.push(plural(visuals, "visual", "visuals"));
   if (!parts.length) return null;
-  return h("p", {"class": "rep-filter"}, [icon("filter", 13), parts.join(" and ") + " left out by the filter"]);
+  return h("p", {"class": "rep-filter"}, [icon("ui_filefilter", 13), parts.join(" and ") + " left out by the filter"]);
 }

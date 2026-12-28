@@ -180,7 +180,10 @@ def test_readiness_help_sits_behind_an_info_icon():
 
 def test_view_options_is_the_eye_alone_on_phones():
     css = (WEB / "shell.css").read_text(encoding="utf-8")
-    assert ":is(#viewBtn, #rpViewBtn, #mdViewBtn, #hvViewBtn) > :is(.vlabel, .chev){ display: none }" in css
+    assert (
+        ":is(#viewBtn, #rpViewBtn, #mdViewBtn, #hvViewBtn, #scopeBtn, #cleanBtn) > :is(.vlabel, .chev){ display: none }"
+        in css
+    )
     assert 'setAttribute("aria-label", "View options")' in _js("05-controls.js")
 
 
@@ -188,3 +191,18 @@ def test_descriptions_note_sits_behind_an_info_icon():
     js = _js("17-health.js")
     assert '"tb-sechead hcat-head"' in js and '"tb-hint__text hcat-note"' in js
     assert 'h("p", {"class": "muted pnote"}, catNotes[cat])' not in js
+
+
+def test_scope_and_cleanup_are_icons_on_phones_with_their_own_icons():
+    assert 'icon("ui_cleanup", 15), h("span", {"class": "vlabel"}, "Cleanup")' in _js("12-cleanup.js")
+    assert '$("scopeBtn").setAttribute("aria-label", "Scope: " + scopeShort())' in _js("19-workspace.js")
+    flt = _js("14-filter.js")
+    assert 'icon("filter"' not in flt and flt.count('icon("ui_filefilter"') == 3
+
+
+def test_appearance_close_sits_at_the_top_right_everywhere():
+    css = (WEB / "shell.css").read_text(encoding="utf-8")
+    assert ".rail-foot .tb-btn{" not in css
+    assert "tb-popover__close appear-x" in (WEB / "page.html").read_text(encoding="utf-8")
+    pages = (WEB.parent / "pages.py").read_text(encoding="utf-8")
+    assert "tb-popover__close appear-x" in pages and "appear-hint-in" in pages

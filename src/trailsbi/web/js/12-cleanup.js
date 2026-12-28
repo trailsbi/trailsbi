@@ -328,7 +328,8 @@ function setCleanup(on) {
 function syncCleanBtn(onReports) {
   var b = $("cleanBtn");
   b.hidden = !(onReports && cleanAvailable());
-  if (!b.firstChild) addKids(b, [icon("filter", 15), h("span", null, "Cleanup")]);
+  if (!b.firstChild) addKids(b, [icon("ui_cleanup", 15), h("span", {"class": "vlabel"}, "Cleanup")]);
+  b.setAttribute("aria-label", "Cleanup");
 }
 
 /* ---------- the List: reports > pages > visuals ---------- */

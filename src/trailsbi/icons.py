@@ -112,6 +112,8 @@ ICONS.update(
         "sev_warning": "<path d='M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/><path d='M12 9v4M12 17h.01'/>",
         "sev_info": "<circle cx='12' cy='12' r='9'/><path d='M12 11v5M12 8h.01'/>",
         "sev_pass": "<circle cx='12' cy='12' r='9'/><path d='M8 12.5l2.5 2.5L16 9.5'/>",
+        "ui_cleanup": "<path d='M20 3l-7.5 7.5'/><path d='M10.5 9.5l4 4-2.2 7.5H4.6l-1.1-3.2z'/><path d='M7.5 16.5l1 4.5M10.5 15.5l.8 5.5'/>",
+        "ui_filefilter": "<path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/><path d='M14 3v5h5'/><path d='M9 14h6'/>",
     }
 )
 

@@ -207,7 +207,8 @@ function buildScopePop() {
 function scopeJson() { return fileJson(true); }
 function syncScope() {
   if (!WORKSPACE) return;
-  fill($("scopeBtn"), [icon("ui_scope", 15), h("span", null, "Scope: " + scopeShort()), icon("ui_chev", 14, "chev")]);
+  fill($("scopeBtn"), [icon("ui_scope", 15), h("span", {"class": "vlabel"}, "Scope: " + scopeShort()), icon("ui_chev", 14, "chev")]);
+  $("scopeBtn").setAttribute("aria-label", "Scope: " + scopeShort());
   $("scopeBtn").title = "Showing " + scopeLabel();
   $("scopeBtn").classList.toggle("narrowed", !scopeIsAll());
   if (!$("scopePop").hidden) buildScopePop();

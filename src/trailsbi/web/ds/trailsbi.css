@@ -454,8 +454,9 @@
    Under 600px the words go and the counts show with muted icons (text-subtle, never the entity colour), each
    with a title. Model Details: tables, columns, measures. Model diagram: tables, relationships.
    A button whose word can go on phones: <button class="tb-btn tb-btn--phone-icon">icon<span class="tb-btn__label">Export</span>chevron</button>
-   Under 600px only the icon stays, with no chevron, and aria-label names the button. View options is one of these on
-   every view: the eye icon alone in a square button on phones. */
+   Under 600px only the icon stays, with no chevron, and aria-label names the button. View options, Scope and
+   Cleanup are among these on every view: on phones View options is the eye, Scope its sliders icon (its state, like
+   "Scope: all", in the aria-label and title) and Cleanup its own broom icon (ui_cleanup), never the filter funnel. */
 .tb-summary{ display: inline-flex; align-items: center; min-width: 0; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
 .tb-summary__icons{ display: none; gap: 10px }
 .tb-summary__icons > .tb-count{ font-size: var(--tb-ui-s-size) }
@@ -682,6 +683,10 @@
 .tb-sortmenu > .tb-menu__item[aria-checked="true"] > .tb-menu__dir{ visibility: visible }
 .tb-popover{ padding: 12px 14px 14px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-menu); color: var(--tb-text-emphasis) }
 .tb-popover__head{ display: flex; align-items: center; justify-content: space-between; font-size: var(--tb-ui-size); font-weight: 600 }
+/* The close button sits at the popover's top-right corner, whatever the popover's width (full width on phones). */
+.tb-popover__head{ width: 100% } .tb-popover__head > .tb-popover__close{ margin-left: auto; flex: none }
+/* Scan and Diff open the same Appearance popover as the tool from their own app bar button: Theme and Icons, the
+   Icons help behind its info icon, the close at the top right, full width on phones. */
 /* A popover never runs past the screen: on a phone it is at most the width of the screen less 12px each side. */
 .tb-popover{ box-sizing: border-box; max-width: calc(100vw - 24px) }
 /* Help behind an info icon: a label row with a tb-hint button at its right; the text shows under the row on tap
@@ -757,6 +762,9 @@
 .tb-appbar__brand svg{ height: 20px; width: auto; display: block }
 .tb-appbar__product{ padding-left: 10px; border-left: 1px solid var(--tb-border); font-size: var(--tb-ui-s-size); font-weight: 600; color: var(--tb-text-subtle) }
 .tb-appbar__project{ margin-left: 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis) }
+/* On phones the project or workspace name takes all the room the bar has left, so a name like "x-TwoProjects"
+   shows whole and ends in an ellipsis only when the bar is really full. */
+@media (max-width: 600px){ .tb-appbar > .tb-appbar__project{ flex: 1 1 auto; max-width: none } .tb-appbar > .tb-appbar__project ~ .tb-appbar__filter, .tb-appbar > .tb-appbar__project ~ .tb-appbar__searchbtn{ flex: none } }
 .tb-appbar__end{ margin-left: auto; display: flex; align-items: center; gap: 4px }
 .tb-appbar > .tb-search{ flex: 0 4 520px; min-width: 180px; margin: 0 auto }
 .tb-appbar > .tb-search ~ .tb-appbar__end{ margin-left: 0 }
@@ -779,8 +787,10 @@
    the search button: the filter icon with a small count of the filter's rules. A tap opens the same filter summary.
      <button class="tb-btn tb-btn--icon tb-appbar__filter" aria-label="Filter: leave out 1 rule" title="Filter: leave out 1 rule">
        filter icon<span class="tb-appbar__filtercount">1</span></button>
-   The toolbar chip carries .tb-filterchip, which hides under 600px. */
-.tb-appbar__filter{ display: none; position: relative; border-color: var(--tb-border) !important; background: var(--tb-surface) !important; color: var(--tb-text-emphasis) !important }
+   The toolbar chip carries .tb-filterchip, which hides under 600px. Both use ui_filefilter, a file with a minus sign
+   (a filter file leaves things out); the funnel is only for the toolbar type filter, and Cleanup has its broom. */
+/* No border or background of its own: the icon and its count sit on the bar like the search icon. */
+.tb-appbar__filter{ display: none; position: relative }
 .tb-appbar__filtercount{ position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: var(--tb-accent); color: var(--tb-surface); font-size: 10.5px; font-weight: 600; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px var(--tb-surface-ground, var(--tb-surface)) }
 @media (max-width: 600px){
   .tb-toolbar .tb-filterchip{ display: none }
