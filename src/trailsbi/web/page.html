@@ -57,6 +57,7 @@
     <span id="hits" class="tb-search__status" aria-live="polite"></span>
     <kbd class="tb-kbd">/</kbd>
   </div>
+  <button class="tb-btn tb-btn--icon tb-appbar__searchbtn" id="qOpen" type="button" aria-label="Search" aria-expanded="false" aria-controls="q" title="Search"><span class="appear-ic" data-icon="ui_search" data-size="17"></span></button>
   <div class="tb-appbar__end">
     <span class="tb-appbar__meta" id="metaGen"></span>
     <div class="appear">
@@ -118,15 +119,10 @@
       </div>
     </div>
     <div class="hfilter" id="filterBar" hidden></div>
-    <label class="sortby" id="mdSortBox" hidden>Sort by
-      <select id="mdSort" title="Which tables come first">
-        <option value="" selected>Model order</option>
-        <option value="steps">Most Power Query steps</option>
-        <option value="columns">Most columns</option>
-        <option value="calculated">Most calculated columns</option>
-        <option value="measures">Most measures</option>
-      </select>
-    </label>
+    <div class="menu sortby" id="mdSortBox" hidden><span class="sortby-l">Sort by</span>
+      <button class="tbtn" id="mdSortBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mdSortPop" title="Which tables come first"></button>
+      <div class="pop tb-sortmenu" id="mdSortPop" role="menu" aria-label="Sort by" hidden></div>
+    </div>
     <div class="menu" id="rpViewBox" hidden>
       <button class="tbtn" id="rpViewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="rpViewPop"></button>
       <div class="pop" id="rpViewPop" role="dialog" aria-label="Report view options" hidden>

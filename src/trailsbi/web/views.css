@@ -46,13 +46,13 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .mrow.sel{ background: var(--tb-surface); border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 1px var(--tb-text-emphasis) }
 #modelDoc .mmore, #modelDoc .mshow{ color: var(--tb-accent) }
 /* Sort by: a secondary button with its own chevron, sized to its words, as on the Model board. */
-.sortby{ position: relative; color: var(--tb-text-subtle); font-size: 13px }
-.sortby select{ width: auto; height: 36px; padding: 0 32px 0 12px; border: 1px solid var(--tb-border); border-radius: 8px;
-  appearance: none; -webkit-appearance: none; cursor: pointer; background: var(--tb-surface);
-  color: var(--tb-text-emphasis); font: inherit; font-size: 14px; font-weight: 500 }
-.sortby::after{ content: ""; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px; pointer-events: none;
-  border-right: 1.75px solid var(--tb-text-subtle); border-bottom: 1.75px solid var(--tb-text-subtle); transform: translateY(-70%) rotate(45deg) }
-.sortby select:hover{ background-color: var(--tb-surface-muted) }
+/* Sort by: its own menu like View options (the design system's tb-sortmenu), never the native picker. */
+.sortby{ position: relative; display: inline-flex; align-items: center; gap: 8px; color: var(--tb-text-subtle); font-size: 13px }
+.sortby[hidden]{ display: none }
+#mdSortBtn .ic{ stroke-width: var(--tb-icon-stroke); color: currentColor }
+#mdSortPop{ width: 240px; padding: 10px 8px 8px }
+#mdSortPop .tb-menu__item{ display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer }
+#mdSortPop .tb-menu__dir{ stroke-width: var(--tb-icon-stroke) }
 .mrow:not([data-g="table"]) .mn{ font-weight: 500 }
 
 /* ---------- Health and AI readiness ---------- */

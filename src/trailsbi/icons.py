@@ -92,7 +92,7 @@ ICONS = {
     "arrow_both": "<path d='M3 12h18'/><path d='M7.5 7l-4.5 5 4.5 5'/><path d='M16.5 7l4.5 5-4.5 5'/>",
 }
 
-# The options of segmented controls (Map, Graph, Compact, Detailed and so on): from the design system's
+# The options of segmented controls (Map, Graph, Compact, Detailed and so on) and Sort by's directions: from the design system's
 # src/icons.json, on the same 24x24 grid.
 ICONS.update(
     {
@@ -106,6 +106,8 @@ ICONS.update(
         "seg_byitem": "<path d='M12 3 4 7.5v9L12 21l8-4.5v-9z'/><path d='M4 7.5 12 12l8-4.5M12 12v9'/>",
         "seg_leaveout": "<rect x='4' y='4' width='16' height='16' rx='3'/><path d='M9 9l6 6M15 9l-6 6'/>",
         "seg_keeponly": "<rect x='4' y='4' width='16' height='16' rx='3'/><path d='M8 12.5l3 3 5-6'/>",
+        "sort_desc": "<path d='M4 6h9M4 12h6M4 18h3'/><path d='M18 5v14M15 16l3 3 3-3'/>",
+        "sort_asc": "<path d='M4 6h3M4 12h6M4 18h9'/><path d='M18 19V5M15 8l3-3 3 3'/>",
     }
 )
 

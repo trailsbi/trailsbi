@@ -489,6 +489,42 @@
 .tb-menu__item > input{ width: 16px; height: 16px; margin: 0 }
 .tb-menu__item--danger{ color: var(--tb-danger) }
 .tb-menu__sep{ height: 1px; margin: 6px 8px; background: var(--tb-border-subtle) }
+/* Type filter on phones. A type filter is <div class="tb-typefilter"> holding the segment of type chips and a
+   filter button with its list:
+     <div class="tb-typefilter"><div class="tb-segment">All + one icon chip per type</div>
+       <span class="tb-filterbtn-wrap"><button class="tb-filterbtn [tb-filterbtn--active]" aria-haspopup="menu"
+         aria-expanded="false" aria-label="Filter types: All" title="Filter types">filter icon</button>
+       <div class="tb-menu tb-filtermenu" role="menu"><button class="tb-menu__item" role="menuitemradio"
+         aria-checked="true">All</button> one item per type, icon then name</div></span></div>
+   Under 600px the chips go and the button shows instead. Its list is vertical, All checked by default, and picks
+   one type at a time like the chips. The button gets a dot whenever the filter is anything other than All. The
+   same pattern serves every type filter: Lineage, Workspace, Model. */
+.tb-typefilter{ display: inline-flex }
+.tb-filterbtn-wrap{ position: relative; display: none }
+.tb-filterbtn{ position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--tb-control-height); height: var(--tb-control-height);
+  border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-track, var(--tb-surface-subtle)); color: var(--tb-text-emphasis); cursor: pointer }
+.tb-filterbtn:hover, .tb-filterbtn[aria-expanded="true"]{ border-color: var(--tb-text-emphasis) }
+.tb-filterbtn--active::after{ content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--tb-accent); box-shadow: 0 0 0 2px var(--tb-surface) }
+.tb-filtermenu{ position: absolute; left: 0; top: calc(100% + 6px); z-index: 8; min-width: 200px; display: none }
+.tb-filterbtn[aria-expanded="true"] + .tb-filtermenu{ display: block }
+.tb-filtermenu > .tb-menu__item[aria-checked="true"]{ background: var(--tb-surface-subtle); font-weight: 600 }
+.tb-filtermenu > .tb-menu__item[aria-checked="true"]::after{ content: ""; margin-left: auto; width: 6px; height: 11px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg) }
+@media (max-width: 600px){
+  .tb-typefilter > .tb-segment{ display: none }
+  .tb-typefilter > .tb-filterbtn-wrap{ display: inline-flex }
+}
+/* Sort menu: a custom menu like View options, never the native select, so it looks the same on phones.
+     <button class="tb-btn" aria-haspopup="menu" aria-expanded="false">sort_desc|sort_asc icon<span>Columns</span>chevron</button>
+     <div class="tb-menu tb-sortmenu" role="menu" aria-label="Sort by"><p class="tb-menu__title">Sort by</p>
+       <button class="tb-menu__item" role="menuitemradio" aria-checked="true" data-dir="desc"
+         aria-label="Columns, most first"><svg class="tb-icon tb-menu__dir">sort_desc</svg>Columns</button> ...</div>
+   Options in the Model view: Model order, Applied M steps, Columns, Calculated columns, Measures. The picked
+   option shows its direction icon where a tick would be: sort_desc (most first) when picked; tapping it again
+   flips it to sort_asc (fewest first), and back. Other options keep an empty slot so names line up. */
+.tb-sortmenu{ min-width: 220px }
+.tb-sortmenu > .tb-menu__item > .tb-menu__dir{ flex: none; width: 16px; height: 16px; visibility: hidden }
+.tb-sortmenu > .tb-menu__item[aria-checked="true"]{ background: var(--tb-surface-subtle); font-weight: 600 }
+.tb-sortmenu > .tb-menu__item[aria-checked="true"] > .tb-menu__dir{ visibility: visible }
 .tb-popover{ padding: 12px 14px 14px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-menu); color: var(--tb-text-emphasis) }
 .tb-popover__head{ display: flex; align-items: center; justify-content: space-between; font-size: var(--tb-ui-size); font-weight: 600 }
 
@@ -532,6 +568,19 @@
 .tb-appbar > .tb-search{ flex: 0 4 520px; min-width: 180px; margin: 0 auto }
 .tb-appbar > .tb-search ~ .tb-appbar__end{ margin-left: 0 }
 .tb-appbar__meta{ margin-right: 8px; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
+/* Search on phones. Put a search button in the app bar after the search field:
+     <button class="tb-btn tb-btn--icon tb-appbar__searchbtn" aria-label="Search" aria-expanded="false">search icon</button>
+   Under 600px the field hides and the button sits at the right end of the bar. A tap sets .tb-appbar--search-open
+   on the header (and aria-expanded="true"): the field then fills the bar beside the logo, with focus in it, and the
+   button turns into a close (x) that folds it back; Escape does the same. */
+.tb-appbar__searchbtn{ display: none }
+@media (max-width: 600px){
+  .tb-appbar > .tb-search{ display: none }
+  .tb-appbar > .tb-appbar__searchbtn{ display: inline-flex; margin-left: auto }
+  .tb-appbar--search-open > .tb-search{ display: flex; flex: 1 1 auto; min-width: 0; margin: 0 }
+  .tb-appbar--search-open > .tb-appbar__project{ display: none }
+  .tb-appbar--search-open > .tb-appbar__searchbtn{ margin-left: 0 }
+}
 /* The Generated line goes under 1100px, the same width at which toolbar segments drop to icons. */
 @media (max-width: 1100px){ .tb-appbar__meta{ display: none } }
 

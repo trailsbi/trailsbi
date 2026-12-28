@@ -59,6 +59,7 @@ state.mdShowRel = false;
 state.mdShowRoles = false;
 state.mdHoverActions = true;
 state.mdSort = "";                                      // the model's own order
+state.mdSortDir = "desc";                               // most first; picking the same option again flips it
 function mHiddenKind(g) { return (g === "relationship" && !state.mdShowRel) || (g === "role" && !state.mdShowRoles); }
 
 /* Inside a table: partitions, columns, calculated columns, hierarchies, then measures.
@@ -127,15 +128,19 @@ function mTableSize(tbl, kids) {
 }
 /* The rows with the biggest tables first, each with what is in it. Tables of the same size, and
    everything that isn't a table, stay in the model's order. */
-function mSortTables(list, by) {
-  if (!by) return list;
+function mSortTables(list, by, dir) {
+  var up = dir === "asc";
+  if (!by && !up) return list;
   var blocks = [];
   list.forEach(function (it) {
     if (it.d === 0 || !blocks.length) blocks.push([it]); else blocks[blocks.length - 1].push(it);
   });
   var tables = blocks.filter(function (b) { return b[0].table; });
   var sorted = tables.map(function (b, i) { return {b: b, i: i}; })
-    .sort(function (x, y) { return y.b[0].size[by] - x.b[0].size[by] || x.i - y.i; });
+    .sort(function (x, y) {                               // most first, or fewest first; Model order, or its reverse
+      var d = by ? y.b[0].size[by] - x.b[0].size[by] : 0;
+      return (up ? -d : d) || (up && !by ? y.i - x.i : x.i - y.i);
+    });
   var words = MSORTS[by], at = 0, out = [];
   if (words) tables.forEach(function (b) { b[0].t += " · " + plural(b[0].size[by], words[0], words[1]); });
   blocks.forEach(function (b) { Array.prototype.push.apply(out, b[0].table ? sorted[at++].b : b); });
@@ -182,7 +187,7 @@ function issueButtons(it) {
           e.a ? meta("ai", e.a, plural(e.a, "AI readiness finding", "AI readiness findings"), "nav_ai") : null];
 }
 function modelBlock(m) {
-  var out = mSortTables(mArrange((m.outline || []).filter(mShown)), state.mdSort), cnt = {table: 0, column: 0, measure: 0};
+  var out = mSortTables(mArrange((m.outline || []).filter(mShown)), state.mdSort, state.mdSortDir), cnt = {table: 0, column: 0, measure: 0};
   out.forEach(function (it) { if (cnt[it.k] !== undefined) cnt[it.k]++; });
   var body = h("div", {"class": "mbody"});
   var sec = h("section", {"class": "rep mdl", id: "mod-" + m.key, "data-mkey": m.key}, [
@@ -357,7 +362,7 @@ function syncMdView() {
   $("mdShowAuto").checked = state.mdShowAuto;
   var listOnly = state.mdMode !== "diagram";
   $("mdSortBox").hidden = !listOnly || openTab() !== "model";
-  $("mdSort").value = state.mdSort;
+  syncSortMenu();
   $("mdViewPop").querySelectorAll("label.mdlist").forEach(function (l) { l.hidden = !listOnly; });
   $("mdShowRel").checked = state.mdShowRel;
   $("mdShowRoles").checked = state.mdShowRoles;
@@ -382,11 +387,42 @@ $("mdShowAuto").addEventListener("change", function (e) {
   state.mdShowAuto = e.target.checked; syncMdView(); buildModel(); buildDiagram();
 });
 /* Sorting rebuilds the list; what was open or collapsed stays so. */
-$("mdSort").addEventListener("change", function (e) {
+/* Sort by: a menu like View options. The picked option shows its direction where a tick would be: most first
+   when picked, and picking it again flips it to fewest first, and back. */
+var MSORT_OPTS = [["", "Model order"], ["steps", "Applied M steps"], ["columns", "Columns"],
+                  ["calculated", "Calculated columns"], ["measures", "Measures"]];
+function syncSortMenu() {
+  var dir = state.mdSortDir, cur = MSORT_OPTS.filter(function (o) { return o[0] === state.mdSort; })[0] || MSORT_OPTS[0];
+  fill($("mdSortBtn"), [icon("sort_" + dir, 16), h("span", null, cur[1]), icon("ui_chev", 14, "tb-chev")]);
+  $("mdSortBtn").setAttribute("aria-label", "Sort by " + cur[1] + ", " + (dir === "asc" ? "fewest first" : "most first"));
+  fill($("mdSortPop"), [h("h5", null, "Sort by")].concat(MSORT_OPTS.map(function (o) {
+    var on = o[0] === state.mdSort, d = on ? dir : "desc";
+    return h("button", {"class": "tb-menu__item", role: "menuitemradio", type: "button", "data-sort": o[0],
+                        "aria-checked": String(on), "data-dir": on ? dir : null,
+                        "aria-label": o[1] + (on ? ", " + (dir === "asc" ? "fewest first" : "most first") : "")},
+             [icon("sort_" + d, 16, "tb-menu__dir"), o[1]]);
+  })));
+}
+$("mdSortBtn").addEventListener("click", function (e) {
+  e.stopPropagation();
+  var open = $("mdSortPop").hidden;
+  closeMenus("mdSortPop");
+  $("mdSortPop").hidden = !open;
+  $("mdSortBtn").setAttribute("aria-expanded", String(open));
+});
+$("mdSortPop").addEventListener("click", function (e) {
+  e.stopPropagation();
+  var b = e.target.closest && e.target.closest("[data-sort]");
+  if (b) setModelSort(b.getAttribute("data-sort"));
+});
+/* Sorting rebuilds the list; what was open or collapsed stays so. */
+function setModelSort(by) {
   var doc = $("modelDoc"), key = function (r) { return r.closest("section.mdl").getAttribute("data-mkey") + "\u241f" + r.getAttribute("data-id"); };
   var open = new Set(Array.from(doc.querySelectorAll('.mrow[data-id][data-open="1"]')).map(key));
   var shut = new Set(Array.from(doc.querySelectorAll("section.mdl.collapsed")).map(function (s) { return s.getAttribute("data-mkey"); }));
-  state.mdSort = e.target.value;
+  if (by === state.mdSort) state.mdSortDir = state.mdSortDir === "desc" ? "asc" : "desc";
+  else { state.mdSort = by; state.mdSortDir = "desc"; }
+  syncSortMenu();
   buildModel();
   doc.querySelectorAll(".mrow[data-id][data-open]").forEach(function (r) { r.setAttribute("data-open", open.has(key(r)) ? "1" : "0"); });
   doc.querySelectorAll("section.mdl").forEach(function (s) {
@@ -396,7 +432,7 @@ $("mdSort").addEventListener("change", function (e) {
   });
   if (WORKSPACE) applyScopeToDocs();
   applyModelView();
-});
+}
 $("mdShowRel").addEventListener("change", function (e) { state.mdShowRel = e.target.checked; syncMdView(); syncMdTypes(); applyModelView(); });
 $("mdShowRoles").addEventListener("change", function (e) { state.mdShowRoles = e.target.checked; syncMdView(); syncMdTypes(); applyModelView(); });
 ["mdHoverActions", "hvHoverActions"].forEach(function (id) {

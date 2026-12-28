@@ -104,6 +104,21 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .tb-appbar > .tb-search{ min-width: 0 }
   .gsearch > .tb-kbd{ display: none }
 }
+/* Phones: the type chips fold into one filter button with a list, and search folds into a button at the bar's
+   right end that opens the field across the bar (21-phone.js, the design system's tb-filterbtn and
+   tb-appbar__searchbtn). */
+@media (max-width: 600px){
+  .toolbar .types{ display: none }
+  .toolbar .types-phone:not([hidden]){ display: inline-flex }
+  .tb-appbar:not(.tb-appbar--search-open) > .tb-search{ display: none }
+  .tb-appbar--search-open > .tb-search{ flex: 1 1 auto; min-width: 0; margin: 0 }
+}
+.types-phone .tb-filtermenu{ display: none }
+.types-phone .tb-filterbtn[aria-expanded="true"] + .tb-filtermenu{ display: block }
+.types-phone .tb-menu__item{ display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer }
+.types-phone .tf-ic{ display: flex; flex: none }
+.types-phone .tf-ic .ic{ stroke-width: var(--tb-icon-stroke) }
+.tb-appbar__searchbtn .ic{ stroke-width: var(--tb-icon-stroke) }
 @media (max-width: 560px){
   .tb-appbar__brand .logo{ display: none }
   .tb-appbar__brand .logo-mark{ display: block }
