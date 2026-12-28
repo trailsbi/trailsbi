@@ -441,3 +441,11 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 /* Workspace's missing-fields flag: the error icon and its number, in the severity red. */
 .wi .fic{ stroke: var(--tb-danger) }
 .wi .flag{ fill: var(--tb-danger); font-size: 12px; font-weight: 600 }
+
+/* List View: search full width, the Leave marked / Keep marked switch under it, chevrons to open and close. */
+#cleanPop .cp-top .pop-find{ flex: 1 }
+#cleanPop .cp-mode{ margin: 0 18px 6px; width: auto }
+#cleanPop .ct-tw.tb-tree__toggle{ width: 18px; height: 18px; border-radius: 4px }
+#cleanPop .ct-tw.tb-tree__toggle:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+#cleanPop .ct-tw.tb-tree__toggle .ic{ stroke-width: var(--tb-icon-stroke) }
+@media (max-width: 600px){ #cleanPop .cp-mode{ margin: 0 14px 6px } }

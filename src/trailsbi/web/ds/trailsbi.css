@@ -548,6 +548,32 @@
 .tb-cleanup{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--tb-text-emphasis); border-radius: var(--tb-radius-xl); background: var(--tb-surface) }
 .tb-cleanup__summary{ font-size: var(--tb-ui-s-size); color: var(--tb-text) }
 .tb-cleanup__actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto }
+/* Cleanup's List View: one dialog with every report, page and visual as a tree.
+     <div class="tb-listview" role="dialog" aria-label="Reports, pages and visuals">
+       <div class="tb-listview__head"><h2>Reports, pages and visuals</h2>close</div>
+       <label class="tb-search tb-listview__search">..Find a report, page or visual</label>
+       <div class="tb-segment tb-segment--fill tb-listview__mode">Leave marked | Keep marked</div>
+       <div class="tb-tree" role="tree"><div class="tb-tree__row" role="treeitem" aria-level="2" style="--depth: 1">
+         <button class="tb-tree__toggle" aria-expanded="true" aria-label="Collapse Overview">chevron</button>
+         mark box, entity icon, <span class="tb-tree__name">Overview</span><span class="tb-tree__meta">2 visuals</span></div>..</div></div>
+   The search has no count beside it: the Cleanup bar already says what is marked. The mode switch under the search is
+   the same control as the Cleanup bar's, and changing either changes both. Expand and collapse use the design
+   system's chevron (down when open, turned to point right when closed), never a triangle. A row the marks leave out
+   is hatched (tb-left-out). */
+.tb-listview{ box-sizing: border-box; width: 620px; max-width: calc(100vw - 24px); max-height: calc(100vh - 48px); display: flex; flex-direction: column; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-dialog, var(--tb-shadow-menu)); color: var(--tb-text-emphasis) }
+.tb-listview__head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 6px }
+.tb-listview__head > h2{ margin: 0; font-size: var(--tb-heading-card-size, 16px); font-weight: 600 }
+.tb-listview__search{ margin: 6px 18px 0; width: auto }
+.tb-listview__mode{ margin: 8px 18px 0 }
+.tb-tree{ flex: 1 1 auto; min-height: 0; overflow: auto; padding: 10px 12px 16px }
+.tb-tree__row{ display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 6px 2px calc(6px + var(--depth, 0) * 22px); border-radius: var(--tb-radius-sm); font-size: var(--tb-ui-s-size) }
+.tb-tree__toggle{ flex: none; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: 0; background: transparent; color: var(--tb-text-subtle); cursor: pointer }
+.tb-tree__toggle > .tb-icon{ width: 14px; height: 14px; transition: transform var(--tb-duration-fast, .12s) }
+.tb-tree__toggle[aria-expanded="false"] > .tb-icon{ transform: rotate(-90deg) }
+.tb-tree__spacer{ flex: none; width: 16px }
+.tb-tree__name{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tb-tree__meta{ margin-left: auto; padding-left: 8px; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
+@media (max-width: 600px){ .tb-listview__head{ padding: 14px 14px 4px } .tb-listview__search, .tb-listview__mode{ margin-left: 14px; margin-right: 14px } .tb-tree{ padding: 8px 8px 12px } .tb-tree__row{ padding-left: calc(4px + var(--depth, 0) * 18px) } }
 .tb-report__mark{ margin-left: auto; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis) }
 .tb-report__body{ display: grid; grid-template-columns: 230px minmax(0, 1fr) 230px; gap: 16px; align-items: start }
 @media (max-width: 600px){

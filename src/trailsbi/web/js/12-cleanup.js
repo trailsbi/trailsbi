@@ -7,7 +7,7 @@
    names, page display names and visual labels.
    The page loads this file before 14-filter.js, so FILTER is read only inside
    functions, never at load. */
-var CLEAN = {on: false, mode: "exclude", marks: new Set(), loaded: false, open: new Set(), find: ""};
+var CLEAN = {on: false, mode: "exclude", marks: new Set(), loaded: false, open: new Set(), shut: new Set(), find: ""};
 var CSEP = "␟";
 var CLEAN_IDX = {inR: new Set(), inP: new Set()};
 var CLEAN_CAT = null;
@@ -266,6 +266,9 @@ function cleanPaint() {
   doc.classList.toggle("c-in", CLEAN.mode === "include");
   $("cleanBar").classList.toggle("c-in", CLEAN.mode === "include");
   $("cleanPop").classList.toggle("c-in", CLEAN.mode === "include");   // List View's boxes follow the mode too
+  $("cleanPopEx").setAttribute("aria-pressed", String(CLEAN.mode === "exclude"));
+  $("cleanPopIn").setAttribute("aria-pressed", String(CLEAN.mode === "include"));
+  if ($("cleanPop").open) cleanTree();                                // a switch inverts the marks it shows
   if (!CLEAN.on) return;
   cleanIndex();
   $("cleanModeEx").setAttribute("aria-pressed", String(CLEAN.mode === "exclude"));
@@ -354,15 +357,15 @@ function cleanTree() {
       var vis = p.visuals.filter(function (v) { return pHit || hit(v.label); });
       if (!pHit && !vis.length) return;
       var pk = r.key + CSEP + p.name, open = !!q || CLEAN.open.has(pk);
-      var tw = p.visuals.length ? h("button", {"class": "ct-tw", type: "button", "data-open": pk,
-        "aria-expanded": String(open), "aria-label": (open ? "Hide" : "Show") + " the visuals of " + p.name}, open ? "▾" : "▸")
-        : null;
+      var tw = p.visuals.length ? treeToggle("data-open", pk, open, p.name) : null;
       list.push(row(1, "p", r.key, p.name, null, p.name, plural(p.visuals.length, "visual", "visuals"), tw));
       if (open) vis.forEach(function (v) { list.push(row(2, "v", r.key, p.name, v.label, v.label, null)); });
     });
     if (!rHit && !list.length) return [];
     shown++;
-    return [row(0, "r", r.key, null, null, r.name, plural(r.pages.length, "page", "pages"))].concat(list);
+    var rOpen = !!q || !CLEAN.shut.has(r.key);               // reports start open, pages start closed
+    return [row(0, "r", r.key, null, null, r.name, plural(r.pages.length, "page", "pages"),
+                r.pages.length ? treeToggle("data-shut", r.key, rOpen, r.name) : null)].concat(rOpen ? list : []);
   }
   var cat = cleanCatalog();
   if (WORKSPACE) {                              // grouped under their semantic models, as Scope does
@@ -380,8 +383,13 @@ function cleanTree() {
     });
   } else cat.forEach(function (r) { rows = rows.concat(reportRows(r)); });
   fill($("cleanTree"), rows.length ? rows : h("p", {"class": "pop-none"}, "Nothing matches “" + CLEAN.find + "”."));
-  $("cleanPopCount").textContent = q ? plural(shown, "report matches", "reports match")
-    : plural(CLEAN.marks.size, "mark", "marks");
+}
+/* Expand and collapse use the design system's chevron (tb-tree__toggle), turned by its aria-expanded. */
+function treeToggle(attr, key, open, name) {
+  var a = {"class": "ct-tw tb-tree__toggle", type: "button", "aria-expanded": String(open),
+           "aria-label": (open ? "Collapse " : "Expand ") + name, title: open ? "Collapse" : "Expand"};
+  a[attr] = key;
+  return h("button", a, icon("ui_chev", 14, "tb-icon"));
 }
 function openCleanList() {
   CLEAN.find = "";
@@ -444,11 +452,15 @@ $("cleanList").addEventListener("click", openCleanList);
 $("cleanPopClose").addEventListener("click", function () { $("cleanPop").close(); });
 $("cleanPop").addEventListener("click", function (e) {
   if (e.target === this) { this.close(); return; }
-  var tw = e.target.closest && e.target.closest("[data-open]");
+  if (e.target.closest && e.target.closest("#cleanPopEx")) { cleanInvertTo("exclude"); return; }
+  if (e.target.closest && e.target.closest("#cleanPopIn")) { cleanInvertTo("include"); return; }
+  var tw = e.target.closest && e.target.closest("[data-open], [data-shut]");
   if (!tw) return;
-  var k = tw.getAttribute("data-open");
-  if (CLEAN.open.has(k)) CLEAN.open.delete(k); else CLEAN.open.add(k);
+  var set = tw.hasAttribute("data-shut") ? CLEAN.shut : CLEAN.open, k = tw.getAttribute(tw.hasAttribute("data-shut") ? "data-shut" : "data-open");
+  if (set.has(k)) set.delete(k); else set.add(k);
   cleanTree();
+  var attr = set === CLEAN.shut ? "data-shut" : "data-open";      // keep the keyboard on the toggle that was pressed
+  if (!e.detail) Array.prototype.forEach.call($("cleanTree").querySelectorAll("[" + attr + "]"), function (b) { if (b.getAttribute(attr) === k) b.focus(); });
 });
 $("cleanPop").addEventListener("change", function (e) {
   var k = e.target.getAttribute && e.target.getAttribute("data-mk");

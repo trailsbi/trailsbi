@@ -42,9 +42,13 @@
   <div class="fp-head"><h2 id="cleanPopTitle">Reports, pages and visuals</h2><button class="tb-btn tb-btn--icon ab-x" id="cleanPopClose" aria-label="Close"><span class="appear-ic" data-icon="ui_close" data-size="14"></span></button></div>
   <div class="cp-top">
     <div class="pop-find"><span id="cleanFindIc"></span><input id="cleanFind" type="text" placeholder="Find a report, page or visual" aria-label="Find a report, page or visual" autocomplete="off" spellcheck="false"></div>
-    <span class="muted" id="cleanPopCount"></span>
   </div>
-  <div class="ctree" id="cleanTree"></div>
+  <!-- The same switch as the Cleanup bar's: changing either changes both (the design system's tb-listview__mode). -->
+  <div class="seg tb-segment tb-segment--fill tb-listview__mode cp-mode" role="group" aria-label="What a mark does">
+    <button id="cleanPopEx" type="button" aria-pressed="true" title="Leave marked: the marked items are left out"><span class="seg-ic" data-icon="seg_leaveout" data-size="16"></span><span class="tb-segment__label">Leave marked</span></button>
+    <button id="cleanPopIn" type="button" aria-pressed="false" title="Keep marked: only the marked items are kept"><span class="seg-ic" data-icon="seg_keeponly" data-size="16"></span><span class="tb-segment__label">Keep marked</span></button>
+  </div>
+  <div class="ctree tb-tree" id="cleanTree" role="tree" aria-label="Reports, pages and visuals"></div>
 </dialog>
 
 <div class="tb-shell" id="app">

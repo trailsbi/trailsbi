@@ -107,3 +107,16 @@ def test_icons_help_is_behind_an_info_icon_and_display_options_is_a_map_menu():
     assert "function appearHint" in _js("01-header.js")
     css = (WEB / "lineage.css").read_text(encoding="utf-8")
     assert "#gwrap .gset.tb-mapmenu{ left: 8px; right: 8px; width: auto; max-width: none }" in css
+
+
+def test_list_view_has_the_mode_switch_and_chevrons_and_no_count():
+    page = (WEB / "page.html").read_text(encoding="utf-8")
+    assert 'id="cleanPopCount"' not in page
+    assert page.index('id="cleanFind"') < page.index('id="cleanPopEx"') < page.index('id="cleanTree"')
+    js = _js("12-cleanup.js")
+    assert "function treeToggle" in js and '"ct-tw tb-tree__toggle"' in js
+    assert "▾" not in js and "▸" not in js
+    assert (
+        '$("cleanPopIn").setAttribute("aria-pressed"' in js
+        and 'closest("#cleanPopIn")) { cleanInvertTo("include")' in js
+    )
