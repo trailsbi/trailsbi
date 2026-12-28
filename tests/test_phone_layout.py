@@ -131,3 +131,9 @@ def test_phones_drop_the_passed_tile_and_keep_rule_rows_on_one_line():
         in css
     )
     assert '"class": "hname-w"' in _js("17-health.js")
+
+
+def test_a_collapsed_report_folds_on_phones_too():
+    css = (WEB / "shell.css").read_text(encoding="utf-8")
+    flex = css.index("#reportDoc .row1, #reportDoc .rep.fcollapsed .row1{ display: flex;")
+    assert css.index("#reportDoc .rep.collapsed .row1{ display: none }") > flex
