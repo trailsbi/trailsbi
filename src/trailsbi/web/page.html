@@ -119,8 +119,8 @@
       </div>
     </div>
     <div class="hfilter" id="filterBar" hidden></div>
-    <div class="menu sortby" id="mdSortBox" hidden><span class="sortby-l">Sort by</span>
-      <button class="tbtn" id="mdSortBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mdSortPop" title="Which tables come first"></button>
+    <div class="menu sortby tb-sort" id="mdSortBox" hidden><span class="sortby-l tb-sort__label">Sort by</span>
+      <button class="tbtn tb-sort__btn" id="mdSortBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mdSortPop" title="Which tables come first"></button>
       <div class="pop tb-sortmenu" id="mdSortPop" role="menu" aria-label="Sort by" hidden></div>
     </div>
     <div class="menu" id="rpViewBox" hidden>
@@ -235,8 +235,8 @@
 <section class="tab" id="tab-report"><div class="doc">
   <div class="cbar" id="cleanBar" role="region" aria-label="Cleanup" hidden>
     <div class="seg" role="group" aria-label="What a mark does">
-      <button id="cleanModeEx" aria-pressed="true" title="Leave out marked"><span class="seg-ic" data-icon="seg_leaveout" data-size="16"></span><span class="tb-segment__label">Leave out marked</span></button>
-      <button id="cleanModeIn" aria-pressed="false" title="Keep only marked"><span class="seg-ic" data-icon="seg_keeponly" data-size="16"></span><span class="tb-segment__label">Keep only marked</span></button>
+      <button id="cleanModeEx" aria-pressed="true" title="Leave marked: the marked items are left out"><span class="seg-ic" data-icon="seg_leaveout" data-size="16"></span><span class="tb-segment__label">Leave marked</span></button>
+      <button id="cleanModeIn" aria-pressed="false" title="Keep marked: only the marked items are kept"><span class="seg-ic" data-icon="seg_keeponly" data-size="16"></span><span class="tb-segment__label">Keep marked</span></button>
     </div>
     <span class="cb-count" id="cleanCount" aria-live="polite"></span>
     <span class="spacer"></span>

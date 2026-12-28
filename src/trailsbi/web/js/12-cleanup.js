@@ -276,7 +276,7 @@ function cleanPaint() {
     b.classList.toggle("inherited", inh);
     b.disabled = inh;
     var l = b.querySelector(".cm-l");
-    if (l) l.textContent = CLEAN.mode === "include" ? "Keep this report" : "Leave out this report";
+    if (l) l.textContent = CLEAN.mode === "include" ? "Keep" : "Leave";   // the design system's report mark
     b.title = inh ? "Marked with its " + (k.charAt(0) === "p" ? "report" : "report or page") : cleanMarkText(on);
   });
   doc.querySelectorAll("section.rep[data-rkey]").forEach(function (sec) {

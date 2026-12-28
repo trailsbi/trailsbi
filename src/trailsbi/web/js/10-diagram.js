@@ -923,8 +923,8 @@ function buildDiagram() {
     out.push(h("section", {"class": "dsec", "data-mkey": m.key}, [
       h("h3", {"class": "dtitle"}, [
         icon("ws_model", 18, "k-model"), m.name,
-        h("span", {"class": "muted"}, plural(V.tables.length, "table", "tables") + " · " +
-                                      plural(V.rels.length, "relationship", "relationships")),
+        summaryCounts([[V.tables.length, "table", "tables", "table"],
+                       [V.rels.length, "relationship", "relationships", "relationship"]]),
         dExportMenu()
       ]),
       // The card keeps the pane's width; a diagram wider than that scrolls inside it, header in view.

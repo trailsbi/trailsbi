@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0
+"""On phones the lineage page uses the design system's phone forms: a Sort by icon with a dot, header
+counts with muted icons, an icon-only Export, Cleanup that reads Leave marked and Keep marked, and a
+Visuals search that folds into an icon."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+WEB = Path(__file__).resolve().parents[1] / "src" / "trailsbi" / "web"
+
+
+def _js(name: str) -> str:
+    return (WEB / "js" / name).read_text(encoding="utf-8")
+
+
+def test_cleanup_reads_leave_marked_and_keep_marked():
+    page = (WEB / "page.html").read_text(encoding="utf-8")
+    assert ">Leave marked</span>" in page and ">Keep marked</span>" in page
+    assert "Leave out marked</span>" not in page and "Keep only marked</span>" not in page
+    assert '"Keep" : "Leave"' in _js("12-cleanup.js")
+
+
+def test_sort_by_gets_a_dot_when_not_model_order():
+    page = (WEB / "page.html").read_text(encoding="utf-8")
+    assert "tb-sort__btn" in page and "tb-sort__label" in page
+    js = _js("09-model.js")
+    assert 'classList.toggle("tb-sort__btn--active", !!state.mdSort || dir === "asc")' in js
+    assert '"tb-sort__value"' in js
+
+
+def test_headers_have_a_phone_summary_and_an_icon_export():
+    assert "function summaryCounts" in _js("09-model.js")
+    assert "summaryCounts([[V.tables.length" in _js("10-diagram.js")
+    exp = _js("11-diagram-export.js")
+    assert "tb-btn--phone-icon" in exp and '"aria-label": "Export"' in exp and '"tb-btn__label"' in exp
+
+
+def test_visuals_search_folds_into_an_icon_and_wells_stack():
+    rep = _js("08-reports.js")
+    assert "tb-sectionhead__searchbtn" in rep and "tb-wells__label" in rep and "tb-wells__fields" in rep
+    assert "tb-sectionhead--search-open" in _js("21-phone.js")
+    css = (WEB / "shell.css").read_text(encoding="utf-8")
+    assert ".vfields .roleline{ grid-template-columns: minmax(0, 1fr)" in css
+    assert ".cbar{ position: static }" in css

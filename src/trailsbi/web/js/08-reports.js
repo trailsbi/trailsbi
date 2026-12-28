@@ -80,6 +80,8 @@ function sizeReportRows(root) {
     // On a narrower screen Filters sit under the pages: keep room for a few pages above them.
     var fl = sec.querySelector(".rfilters");
     if (fl && window.matchMedia && window.matchMedia("(max-width: 1180px)").matches) h = Math.max(h, fl.offsetHeight + 16 + 214);
+    // On a phone the pages, the layout and Filters stack in one column, each as tall as it needs.
+    if (window.matchMedia && window.matchMedia("(max-width: 600px)").matches) { row.style.height = ""; return; }
     row.style.height = h + "px";
   });
 }
@@ -184,7 +186,8 @@ function visualRow(vid, rkey, pname) {
     ]),
     h("div", {"class": "vtype"}, vtype),
     h("div", {"class": "vfields"}, Object.keys(byRole).map(function (r) {
-      return h("div", {"class": "roleline"}, [h("span", {"class": "role"}, r), h("div", {"class": "fchips"}, byRole[r].map(fieldChip))]);
+      return h("div", {"class": "roleline"}, [h("span", {"class": "role tb-wells__label"}, r),
+        h("div", {"class": "fchips tb-wells__fields"}, byRole[r].map(fieldChip))]);
     }))
   ]);
 }
@@ -258,10 +261,13 @@ function reportBlock(r, pages) {
   var row2 = h("div", {"class": "row2"}, pages.map(function (p, i) {
     var goneVis = p.gone ? p.goneVisuals : (gone.visuals[p.name] || []);
     return h("div", {"class": "vrows", "data-p": p.id, "data-cpn": p.name, hidden: i > 0}, [
-      h("div", {"class": "tbar"}, [
+      h("div", {"class": "tbar tb-sectionhead"}, [
         h("h5", {"class": "phead"}, ["Visuals on this page ", h("span", {"class": "cnt"}, p.visuals.length)]),
-        h("span", {"class": "tsearch"}, [icon("ui_search", 14),
-          h("input", {type: "search", "class": "rowq", placeholder: "Search visuals and fields", "aria-label": "Search visuals and fields"})])
+        h("span", {"class": "tsearch tb-sectionhead__search"}, [icon("ui_search", 14),
+          h("input", {type: "search", "class": "rowq", placeholder: "Search visuals and fields", "aria-label": "Search visuals and fields"})]),
+        // On phones the search folds into this button, like the app bar's.
+        h("button", {"class": "tbtn tb-btn tb-btn--icon tb-sectionhead__searchbtn", type: "button", "aria-label": "Search visuals",
+                     "aria-expanded": "false", title: "Search visuals"}, icon("ui_search", 16))
       ]),
       p.visuals.length ? p.visuals.map(function (vid) { return visualRow(vid, rk, p.name); })
         : p.gone ? null : h("p", {"class": "muted"}, "No visual on this page uses data."),

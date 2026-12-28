@@ -69,3 +69,25 @@ function phoneTypeFilter(box) {
     if (e.key === "Escape" && !$("q").value && bar.classList.contains("tb-appbar--search-open")) { open(false); btn.focus(); }
   });
 })();
+
+/* A section's own search on phones (the design system's tb-sectionhead): the field folds into an icon at the
+   right end, and a tap gives it a full-width row under the title, with the cursor in it. */
+function sectionSearch(bar, yes) {
+  var btn = bar.querySelector(".tb-sectionhead__searchbtn"), q = bar.querySelector("input");
+  bar.classList.toggle("tb-sectionhead--search-open", yes);
+  btn.setAttribute("aria-expanded", String(yes));
+  btn.setAttribute("aria-label", yes ? "Close search" : "Search visuals");
+  btn.title = yes ? "Close search" : "Search visuals";
+  fill(btn, icon(yes ? "ui_close" : "ui_search", 16));
+  if (yes && q) { q.focus(); q.select(); }
+}
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest(".tb-sectionhead__searchbtn");
+  if (!btn) return;
+  var bar = btn.closest(".tb-sectionhead");
+  sectionSearch(bar, !bar.classList.contains("tb-sectionhead--search-open"));
+});
+document.addEventListener("keydown", function (e) {
+  var bar = e.key === "Escape" && e.target.closest && e.target.closest(".tb-sectionhead--search-open");
+  if (bar && !e.target.value) { sectionSearch(bar, false); bar.querySelector(".tb-sectionhead__searchbtn").focus(); }
+});

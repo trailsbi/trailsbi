@@ -7,8 +7,9 @@ var DX_FONT = '"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-
 var TRAILS_LOGO_W = 509.0, TRAILS_LOGO_H = 125.0;            // the logo's viewBox; its shapes are ICONS._logo
 function dExportMenu() {
   return h("div", {"class": "menu dexport"}, [
-    h("button", {"class": "tbtn dexp-btn", "aria-haspopup": "true", "aria-expanded": "false", title: "Save this diagram as a picture"},
-      [icon("ui_download", 14), h("span", null, "Export"), icon("ui_chev", 12, "chev")]),
+    h("button", {"class": "tbtn dexp-btn tb-btn--phone-icon", "aria-haspopup": "true", "aria-expanded": "false",
+                 "aria-label": "Export", title: "Save this diagram as a picture"},
+      [icon("ui_download", 14), h("span", {"class": "tb-btn__label"}, "Export"), icon("ui_chev", 12, "chev tb-chev")]),
     h("div", {"class": "pop dexp-pop", role: "dialog", "aria-label": "Export diagram", hidden: true}, [
       h("h5", null, "Export diagram"),
       h("label", null, [h("input", {type: "checkbox", "class": "dexp-mask"}), " Hide table and column names"]),

@@ -268,7 +268,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .macts .ic, .rowact .ic{ color: currentColor }   /* action icons in the text colour (UI icons stay neutral) */
 
 /* ---------- Cleanup (Cleanup board) ---------- */
-.cbar{ top: -24px; margin: -8px 0 16px; padding: 10px 12px; border: 1.5px solid var(--tb-text-emphasis); border-radius: 12px;
+.cbar{ top: 0; margin: 0 0 16px;   /* under the toolbar, never cut off at the top */ padding: 10px 12px; border: 1.5px solid var(--tb-text-emphasis); border-radius: 12px;
   background: var(--tb-surface); box-shadow: var(--tb-shadow-float) }
 .cbar .seg{ background: var(--tb-track, var(--tb-surface-subtle)) }
 .cbar .seg button[aria-pressed="true"]{ background: var(--tb-surface); color: var(--tb-text-emphasis); font-weight: 500;

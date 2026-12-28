@@ -116,6 +116,16 @@ function mArrange(list) {
 /* A row's kind is the first part of its line ("calculated table · Import · ..."), never the counts after it: Sort
    by adds "· 1 calculated column" to a table's line. */
 function mType(it) { return String(it.t || "").split(" · ")[0]; }
+/* A card header's summary, with the design system's phone form (tb-summary): the words, and under 600px the
+   counts with muted icons instead. parts: [count, one, many, icon]. */
+function summaryCounts(parts) {
+  return h("span", {"class": "muted tb-summary"}, [
+    h("span", {"class": "tb-summary__text"}, parts.map(function (p) { return plural(p[0], p[1], p[2]); }).join(" · ")),
+    h("span", {"class": "tb-summary__icons", "aria-hidden": "true"}, parts.map(function (p) {
+      return h("span", {"class": "tb-count", title: plural(p[0], p[1], p[2])}, [icon(p[3], 14), String(p[0])]);
+    }))
+  ]);
+}
 /* What Sort by goes by. The label is for the counts a table's row doesn't have already. */
 var MSORTS = {steps: ["Power Query step", "Power Query steps"], columns: null,
               calculated: ["calculated column", "calculated columns"], measures: null};
@@ -193,9 +203,9 @@ function modelBlock(m) {
   var sec = h("section", {"class": "rep mdl", id: "mod-" + m.key, "data-mkey": m.key}, [
     h("button", {"class": "rep-h", "aria-expanded": "true", title: "Click to collapse this semantic model"}, [
       icon("ws_model", 20, "k-model"), m.name,
-      h("span", {"class": "muted"}, m.live ? m.live.typeLabel
-        : [plural(cnt.table, "table", "tables"), plural(cnt.column, "column", "columns"),
-           plural(cnt.measure, "measure", "measures")].join(" · ")),
+      m.live ? h("span", {"class": "muted"}, m.live.typeLabel)
+        : summaryCounts([[cnt.table, "table", "tables", "table"], [cnt.column, "column", "columns", "column"],
+                         [cnt.measure, "measure", "measures", "measure"]]),
       h("span", {"class": "rep-chev"})
     ]),
     body
@@ -393,7 +403,8 @@ var MSORT_OPTS = [["", "Model order"], ["steps", "Applied M steps"], ["columns",
                   ["calculated", "Calculated columns"], ["measures", "Measures"]];
 function syncSortMenu() {
   var dir = state.mdSortDir, cur = MSORT_OPTS.filter(function (o) { return o[0] === state.mdSort; })[0] || MSORT_OPTS[0];
-  fill($("mdSortBtn"), [icon("sort_" + dir, 16), h("span", null, cur[1]), icon("ui_chev", 14, "tb-chev")]);
+  fill($("mdSortBtn"), [icon("sort_" + dir, 16), h("span", {"class": "tb-sort__value"}, cur[1]), icon("ui_chev", 14, "tb-chev")]);
+  $("mdSortBtn").classList.toggle("tb-sort__btn--active", !!state.mdSort || dir === "asc");   // a dot on phones: not Model order
   $("mdSortBtn").setAttribute("aria-label", "Sort by " + cur[1] + ", " + (dir === "asc" ? "fewest first" : "most first"));
   fill($("mdSortPop"), [h("h5", null, "Sort by")].concat(MSORT_OPTS.map(function (o) {
     var on = o[0] === state.mdSort, d = on ? dir : "desc";

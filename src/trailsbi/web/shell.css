@@ -113,6 +113,37 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .tb-appbar:not(.tb-appbar--search-open) > .tb-search{ display: none }
   .tb-appbar--search-open > .tb-search{ flex: 1 1 auto; min-width: 0; margin: 0 }
 }
+/* Phones: Sort by is a square icon button with a dot when not Model order, Export is its icon alone, and a
+   report card is one column: Pages, then the layout, then Filters (the design system's tb-sort,
+   tb-btn--phone-icon, tb-summary and tb-report__body). */
+@media (max-width: 600px){
+  .toolbar .tb-sort__btn{ justify-content: center; width: var(--tb-control-height, 36px); padding: 0 }
+  .dexport .tb-btn--phone-icon{ justify-content: center; width: var(--tb-control-height, 36px); padding: 0 }
+  .dexport .tb-btn--phone-icon > .tb-btn__label, .dexport .tb-btn--phone-icon > .tb-chev{ display: none }
+  .row1, .rep.fcollapsed .row1{ display: flex; flex-direction: column; gap: 14px; height: auto }
+  .row1 > .rside{ max-height: none; overflow: visible }
+  .row1 > .rcanvas{ min-height: 220px }
+  .row1 > .rfilters, .rep.fcollapsed .row1 > .rfilters{ display: block; padding: 12px }
+  .rep.fcollapsed .rfilters .fsec{ display: block }
+  #reportDoc .rep-h{ flex-wrap: wrap; row-gap: 2px; padding-right: 88px }
+  #reportDoc .rep-h > .muted{ flex-basis: 100%; padding-left: 52px }
+  .cbar{ position: static }   /* in the page flow on phones, so it never covers the report */
+  /* Visuals on this page: the search folds into an icon, and each field well's label sits above its fields. */
+  .tbar.tb-sectionhead{ flex-wrap: wrap }
+  .tbar > .tsearch.tb-sectionhead__search{ display: none }
+  .tbar > .tb-sectionhead__searchbtn{ display: inline-flex; margin-left: auto }
+  .tbar.tb-sectionhead--search-open > .tsearch{ display: flex; order: 3; flex: 1 0 100%; margin-left: 0 }
+  .tbar.tb-sectionhead--search-open > .tsearch input{ width: 100% }
+  .vrow, .vrow.gone{ grid-template-columns: minmax(0, 1fr); gap: 6px }
+  .vrow .vfields{ grid-column: 1 }
+  .vfields .roleline{ grid-template-columns: minmax(0, 1fr); gap: 4px; margin-bottom: 8px }
+  .vfields .role{ padding-top: 0 }
+  .fchips .fchip{ min-width: 0; max-width: 100% }
+  .fchips .fchip > :is(.fname, small){ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+}
+.tb-sectionhead__searchbtn{ display: none }
+.tb-summary__icons .tb-count{ display: inline-flex; align-items: center; gap: 4px }
+.tb-summary__icons .ic{ stroke-width: var(--tb-icon-stroke); color: var(--tb-text-subtle) }
 .types-phone .tb-filtermenu{ display: none }
 .types-phone .tb-filterbtn[aria-expanded="true"] + .tb-filtermenu{ display: block }
 .types-phone .tb-menu__item{ display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer }

@@ -442,6 +442,23 @@
 .tb-badge--kind   { background: color-mix(in srgb, var(--k) 14%, transparent); color: var(--k) }
 .tb-badge--severity{ min-width: 58px; justify-content: center }
 .tb-count{ display: inline-flex; align-items: center; gap: 3px; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); font-variant-numeric: tabular-nums }
+/* A card header's summary ("3 tables · 9 columns · 4 measures"), with a phone form:
+     <span class="tb-summary"><span class="tb-summary__text">3 tables · 9 columns · 4 measures</span>
+       <span class="tb-summary__icons" aria-hidden="true"><span class="tb-count">table icon 3</span>...</span></span>
+   Under 600px the words go and the counts show with muted icons (text-subtle, never the entity colour), each
+   with a title. Model Details: tables, columns, measures. Model diagram: tables, relationships.
+   A button whose word can go on phones: <button class="tb-btn tb-btn--phone-icon">icon<span class="tb-btn__label">Export</span>chevron</button>
+   Under 600px only the icon stays, and aria-label names the button. */
+.tb-summary{ display: inline-flex; align-items: center; min-width: 0; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-summary__icons{ display: none; gap: 10px }
+.tb-summary__icons > .tb-count{ font-size: var(--tb-ui-s-size) }
+.tb-summary__icons .tb-icon{ color: var(--tb-text-subtle) }
+@media (max-width: 600px){
+  .tb-summary__text{ display: none }
+  .tb-summary__icons{ display: inline-flex }
+  .tb-btn--phone-icon > .tb-btn__label, .tb-btn--phone-icon > .tb-chev{ display: none }
+  .tb-btn--phone-icon{ width: var(--tb-control-height); padding: 0 }
+}
 .tb-dot{ display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--tb-accent) }
 .tb-kbd{ display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xs); font: 500 11px var(--tb-font-sans); color: var(--tb-text-subtle) }
 
@@ -502,9 +519,10 @@
 .tb-typefilter{ display: inline-flex }
 .tb-filterbtn-wrap{ position: relative; display: none }
 .tb-filterbtn{ position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--tb-control-height); height: var(--tb-control-height);
-  border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-track, var(--tb-surface-subtle)); color: var(--tb-text-emphasis); cursor: pointer }
+  border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md); background: var(--tb-surface); color: var(--tb-text-emphasis); cursor: pointer }
+/* The filter button is a button like View options: same surface, border and corners, in both themes. */
 .tb-filterbtn:hover, .tb-filterbtn[aria-expanded="true"]{ border-color: var(--tb-text-emphasis) }
-.tb-filterbtn--active::after{ content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--tb-accent); box-shadow: 0 0 0 2px var(--tb-surface) }
+.tb-filterbtn--active::after, .tb-sort__btn--active::after{ content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--tb-accent); box-shadow: 0 0 0 2px var(--tb-surface) }
 .tb-filtermenu{ position: absolute; left: 0; top: calc(100% + 6px); z-index: 8; min-width: 200px; display: none }
 .tb-filterbtn[aria-expanded="true"] + .tb-filtermenu{ display: block }
 .tb-filtermenu > .tb-menu__item[aria-checked="true"]{ background: var(--tb-surface-subtle); font-weight: 600 }
@@ -513,6 +531,51 @@
   .tb-typefilter > .tb-segment{ display: none }
   .tb-typefilter > .tb-filterbtn-wrap{ display: inline-flex }
 }
+/* Reports Cleanup. The Cleanup bar sits in the page flow under the toolbar (never over it, so nothing cuts it):
+     <div class="tb-cleanup" role="region" aria-label="Cleanup"><div class="tb-segment tb-segment--fill">
+       Leave marked | Keep marked</div><span class="tb-cleanup__summary">2 visuals marked · 2 left out</span>
+       <div class="tb-cleanup__actions">List View, Clear Marks, Save Filters, Close Cleanup View</div></div>
+   The two modes read "Leave marked" and "Keep marked". A report's own mark is a checkbox labelled just "Leave"
+   (or "Keep" in Keep marked) at the right end of its header, with the subtitle on its own line under the name.
+   A report card's body is .tb-report__body with .tb-report__pages, .tb-report__layout and .tb-report__filters:
+   three columns on wide pages; on phones one column in that order, Pages, then the layout, then Filters. */
+.tb-cleanup{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--tb-text-emphasis); border-radius: var(--tb-radius-xl); background: var(--tb-surface) }
+.tb-cleanup__summary{ font-size: var(--tb-ui-s-size); color: var(--tb-text) }
+.tb-cleanup__actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto }
+.tb-report__mark{ margin-left: auto; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis) }
+.tb-report__body{ display: grid; grid-template-columns: 230px minmax(0, 1fr) 230px; gap: 16px; align-items: start }
+@media (max-width: 600px){
+  .tb-cleanup{ flex-direction: column; align-items: stretch }
+  .tb-cleanup > .tb-segment{ display: flex } .tb-cleanup > .tb-segment > button{ flex: 1 }
+  .tb-cleanup__actions{ margin-left: 0 }
+  .tb-report__body{ grid-template-columns: minmax(0, 1fr); gap: 18px }
+  .tb-report__pages{ order: 1 } .tb-report__layout{ order: 2 } .tb-report__filters{ order: 3 }
+}
+
+/* A section's own search, such as "Visuals on this page": on phones it folds into an icon like the app bar's.
+     <div class="tb-sectionhead"><h3>Visuals on this page <span>2</span></h3>
+       <label class="tb-search tb-sectionhead__search">..</label>
+       <button class="tb-btn tb-btn--icon tb-sectionhead__searchbtn" aria-label="Search visuals" aria-expanded="false">search icon</button></div>
+   Under 600px the field hides and the button sits at the right end. A tap sets .tb-sectionhead--search-open:
+   the field takes its own full-width row under the title, with the cursor in it, and the button becomes a close. */
+.tb-sectionhead{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+.tb-sectionhead > .tb-sectionhead__search{ margin-left: auto; width: 300px; max-width: 100% }
+.tb-sectionhead__searchbtn{ display: none }
+/* Field wells in a visual: label beside its fields on wide pages, the label above its fields on phones. Chips wrap
+   and never run past the card; a long name ends with an ellipsis, and the title gives it whole.
+     <div class="tb-wells"><div class="tb-wells__label">Sort</div><div class="tb-wells__fields">chips</div>...</div> */
+.tb-wells{ display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 10px; align-items: center }
+.tb-wells__label{ font-size: var(--tb-caption-size); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--tb-text-subtle) }
+.tb-wells__fields{ display: flex; flex-wrap: wrap; gap: 6px; min-width: 0 }
+.tb-wells__fields > *{ max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 600px){
+  .tb-sectionhead > .tb-sectionhead__search{ display: none }
+  .tb-sectionhead > .tb-sectionhead__searchbtn{ display: inline-flex; margin-left: auto }
+  .tb-sectionhead--search-open > .tb-sectionhead__search{ display: flex; order: 3; width: 100%; margin-left: 0 }
+  .tb-wells{ grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .tb-wells__fields{ margin-bottom: 6px }
+}
+
 /* Sort menu: a custom menu like View options, never the native select, so it looks the same on phones.
      <button class="tb-btn" aria-haspopup="menu" aria-expanded="false">sort_desc|sort_asc icon<span>Columns</span>chevron</button>
      <div class="tb-menu tb-sortmenu" role="menu" aria-label="Sort by"><p class="tb-menu__title">Sort by</p>
@@ -522,6 +585,19 @@
    option shows its direction icon where a tick would be: sort_desc (most first) when picked; tapping it again
    flips it to sort_asc (fewest first), and back. Other options keep an empty slot so names line up. */
 .tb-sortmenu{ min-width: 220px }
+/* The Sort by control: <div class="tb-sort"><span class="tb-sort__label">Sort by</span>
+     <button class="tb-btn tb-sort__btn [tb-sort__btn--active]" aria-haspopup="menu" aria-label="Sort by: Columns, most first">
+       direction icon<span class="tb-sort__value">Columns</span>chevron</button> + the tb-sortmenu</div>
+   Under 600px the label, value and chevron go: the button is a square icon button like the filter button,
+   showing the direction icon. It gets a dot (tb-sort__btn--active) whenever the sort is not the default,
+   Model order in its own order. */
+.tb-sort{ position: relative; display: inline-flex; align-items: center; gap: 8px }
+.tb-sort__label{ font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-sort__btn{ position: relative }
+@media (max-width: 600px){
+  .tb-sort__label, .tb-sort__btn > .tb-sort__value, .tb-sort__btn > .tb-chev{ display: none }
+  .tb-sort__btn{ width: var(--tb-control-height); padding: 0 }
+}
 .tb-sortmenu > .tb-menu__item > .tb-menu__dir{ flex: none; width: 16px; height: 16px; visibility: hidden }
 .tb-sortmenu > .tb-menu__item[aria-checked="true"]{ background: var(--tb-surface-subtle); font-weight: 600 }
 .tb-sortmenu > .tb-menu__item[aria-checked="true"] > .tb-menu__dir{ visibility: visible }
