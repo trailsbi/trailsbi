@@ -120,11 +120,22 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .toolbar .tb-sort__btn{ justify-content: center; width: var(--tb-control-height, 36px); padding: 0 }
   .dexport .tb-btn--phone-icon{ justify-content: center; width: var(--tb-control-height, 36px); padding: 0 }
   .dexport .tb-btn--phone-icon > .tb-btn__label, .dexport .tb-btn--phone-icon > .tb-chev{ display: none }
-  .row1, .rep.fcollapsed .row1{ display: flex; flex-direction: column; gap: 14px; height: auto }
-  .row1 > .rside{ max-height: none; overflow: visible }
-  .row1 > .rcanvas{ min-height: 220px }
-  .row1 > .rfilters, .rep.fcollapsed .row1 > .rfilters{ display: block; padding: 12px }
-  .rep.fcollapsed .rfilters .fsec{ display: block }
+  /* The pages, the layout and Filters stack in the page flow (nothing slides under anything), and Pages and
+     Filters are tb-collapse panels: collapsed, each is just its header row. */
+  #reportDoc .row1, #reportDoc .rep.fcollapsed .row1{ display: flex; flex-direction: column; gap: 14px; height: auto }
+  #reportDoc .row1 > *{ flex: none; position: relative; min-width: 0 }
+  #reportDoc .row1 > .rside{ max-height: none; overflow: visible }
+  #reportDoc .row1 > .rcanvas{ min-height: 220px }
+  #reportDoc .pgroup, #reportDoc .row1 > .rfilters, #reportDoc .rep.fcollapsed .row1 > .rfilters{ display: block; padding: 0 12px 12px;
+    border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); overflow: hidden }
+  #reportDoc .pgroup > h5.phead, #reportDoc .rfilters > .fhead{ display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 -12px 10px;
+    padding: 0 12px; border-bottom: 1px solid var(--tb-border-subtle); font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: 0 }
+  #reportDoc .pbtn, #reportDoc .rfilters .fbtn{ display: inline-flex; margin-left: auto; width: 32px; height: 32px; align-items: center; justify-content: center }
+  #reportDoc .pbtn .ic, #reportDoc .fbtn .ic{ transition: transform .12s }
+  #reportDoc .rep.pcollapsed .pbtn .ic, #reportDoc .rep.fcollapsed .rfilters .fbtn .ic{ transform: rotate(-90deg) }
+  #reportDoc .rep.pcollapsed .pgroup, #reportDoc .rep.fcollapsed .row1 > .rfilters{ padding-bottom: 0 }
+  #reportDoc .rep.pcollapsed .pgroup > :not(h5), #reportDoc .rep.fcollapsed .rfilters > :not(.fhead){ display: none }
+  #reportDoc .rep.pcollapsed .pgroup > h5.phead, #reportDoc .rep.fcollapsed .rfilters > .fhead{ margin-bottom: 0; border-bottom: 0 }
   #reportDoc .rep-h{ flex-wrap: wrap; row-gap: 2px; padding-right: 88px }
   #reportDoc .rep-h > .muted{ flex-basis: 100%; padding-left: 52px }
   .cbar{ position: static }   /* in the page flow on phones, so it never covers the report */
@@ -142,6 +153,7 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .fchips .fchip > :is(.fname, small){ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 }
 .tb-sectionhead__searchbtn{ display: none }
+.pbtn{ display: none; border: 0; background: transparent; color: var(--tb-text-subtle); border-radius: 6px; cursor: pointer }
 .tb-summary__icons .tb-count{ display: inline-flex; align-items: center; gap: 4px }
 .tb-summary__icons .ic{ stroke-width: var(--tb-icon-stroke); color: var(--tb-text-subtle) }
 .types-phone .tb-filtermenu{ display: none }

@@ -551,6 +551,21 @@
   .tb-report__body{ grid-template-columns: minmax(0, 1fr); gap: 18px }
   .tb-report__pages{ order: 1 } .tb-report__layout{ order: 2 } .tb-report__filters{ order: 3 }
 }
+/* Collapsible panel, used on phones for a report's Pages and Filters (Filters keeps its side collapse on wide pages):
+     <section class="tb-collapse"><button class="tb-collapse__head" aria-expanded="true" aria-controls="..">
+       <span class="tb-collapse__title">Pages</span><span class="tb-collapse__count">2</span>chevron</button>
+       <div class="tb-collapse__body" id="..">..</div></section>
+   Collapsed (aria-expanded="false") it is just the header row: the body is hidden whole, with no line under the
+   header and no part of the first group left showing. Every part of a report's body stays in the page flow, so
+   the layout preview never slides under the Pages list. */
+.tb-collapse{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); overflow: hidden }
+.tb-collapse__head{ display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; background: transparent; font: inherit; font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis); text-align: left; cursor: pointer }
+.tb-collapse__count{ font-weight: 400; color: var(--tb-text-subtle) }
+.tb-collapse__head > .tb-chev{ margin-left: auto; color: var(--tb-text-subtle); transition: transform var(--tb-duration-fast, .12s) }
+.tb-collapse__head[aria-expanded="false"] > .tb-chev{ transform: rotate(-90deg) }
+.tb-collapse__body{ padding: 0 12px 12px; border-top: 1px solid var(--tb-border-subtle); padding-top: 10px }
+.tb-collapse__head[aria-expanded="false"] + .tb-collapse__body{ display: none }
+.tb-report__body > *{ position: relative; min-width: 0 }
 
 /* A section's own search, such as "Visuals on this page": on phones it folds into an icon like the app bar's.
      <div class="tb-sectionhead"><h3>Visuals on this page <span>2</span></h3>

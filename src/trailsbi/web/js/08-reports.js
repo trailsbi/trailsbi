@@ -222,7 +222,10 @@ function reportBlock(r, pages) {
   var row1 = h("div", {"class": "row1"}, [
     h("div", {"class": "rside"}, [
       h("div", {"class": "pgroup"}, [
-        h("h5", {"class": "phead"}, ["Pages ", h("span", {"class": "cnt"}, kept.length)]),
+        h("h5", {"class": "phead"}, ["Pages ", h("span", {"class": "cnt"}, kept.length),
+          // On phones Pages fold like Filters (the design system's tb-collapse).
+          h("button", {"class": "pbtn", type: "button", "aria-label": "Hide pages", title: "Hide pages", "aria-expanded": "true"},
+            icon("ui_chev", 16))]),
         pages.map(function (p, i) { return pageWrap(p, i === 0, rk); })
       ]),
       h("div", {"class": "fgroup narrow-only"})
@@ -440,8 +443,26 @@ function applyFilterPane(collapsed) {
   try { saved = localStorage.getItem(FILTERS_KEY) || "expanded"; } catch (e) {}
   applyFilterPane(saved === "collapsed");
 })();
+var PAGES_KEY = "trailsbi.pagesPane";
+function applyPagesPane(collapsed) {
+  $("reportDoc").querySelectorAll("section.rep").forEach(function (sec) {
+    sec.classList.toggle("pcollapsed", collapsed);
+    var btn = sec.querySelector(".pbtn");
+    if (!btn) return;
+    btn.title = collapsed ? "Show pages" : "Hide pages";
+    btn.setAttribute("aria-label", btn.title);
+    btn.setAttribute("aria-expanded", String(!collapsed));
+  });
+  try { localStorage.setItem(PAGES_KEY, collapsed ? "collapsed" : "expanded"); } catch (e) {}
+}
+(function () {
+  var saved = "expanded";
+  try { saved = localStorage.getItem(PAGES_KEY) || "expanded"; } catch (e) {}
+  applyPagesPane(saved === "collapsed");
+})();
 $("reportDoc").addEventListener("click", function (e) {
   var t = e.target;
+  if (t.closest && t.closest(".pbtn")) { applyPagesPane(!t.closest("section.rep").classList.contains("pcollapsed")); return; }
   if (t.closest && t.closest(".fbtn")) { applyFilterPane(!t.closest("section.rep").classList.contains("fcollapsed")); return; }
   if (t.closest && t.closest(".frail")) { applyFilterPane(false); return; }
   var head = t.closest && t.closest(".rep-h");

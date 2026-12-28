@@ -49,3 +49,12 @@ def test_menus_stay_inside_a_pane_that_clips_them():
     js = _js("05-controls.js")
     assert "function popBounds" in js and "overflowX" in js
     assert "room = popBounds(pop)" in js
+
+
+def test_pages_and_filters_fold_on_phones():
+    rep = _js("08-reports.js")
+    assert '"class": "pbtn"' in rep and "function applyPagesPane" in rep and '"pcollapsed"' in rep
+    css = (WEB / "shell.css").read_text(encoding="utf-8")
+    assert "#reportDoc .rep.pcollapsed .pgroup > :not(h5)" in css
+    assert "#reportDoc .rep.fcollapsed .rfilters > :not(.fhead){ display: none }" in css
+    assert ".rep.fcollapsed .rfilters .fsec{ display: block }" not in css
