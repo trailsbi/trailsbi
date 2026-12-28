@@ -137,3 +137,18 @@ def test_a_collapsed_report_folds_on_phones_too():
     css = (WEB / "shell.css").read_text(encoding="utf-8")
     flex = css.index("#reportDoc .row1, #reportDoc .rep.fcollapsed .row1{ display: flex;")
     assert css.index("#reportDoc .rep.collapsed .row1{ display: none }") > flex
+
+
+def test_phone_popups_open_full_width_and_tiles_keep_one_row():
+    js = _js("05-controls.js")
+    assert "function phonePop" in js and "if (phonePop(pop)) return;" in js
+    assert 'set("width", Math.round(c.width - 16) + "px")' in js
+    assert "fitPop(menu)" in _js("21-phone.js")
+    views = (WEB / "views.css").read_text(encoding="utf-8")
+    assert "#modelDoc .rep.mdl{ border: 0;" in views
+    assert (
+        "#healthDoc .hstat:not(.hscore) .tb-kpi__label, #aiDoc .hstat:not(.hscore) .tb-kpi__label{ order: -1 }"
+        in views
+    )
+    shell = (WEB / "shell.css").read_text(encoding="utf-8")
+    assert "#reportDoc .rep.fcollapsed .row1{ min-height: 0; padding-bottom: 0;" in shell

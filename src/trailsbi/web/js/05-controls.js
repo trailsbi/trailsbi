@@ -141,9 +141,45 @@ function popBounds(pop) {
   }
   return {left: left + 8, right: right - 8};
 }
+/* The design rule for phones: every popup and menu opens full width, like the Scope picker, from the content
+   column's left edge to its right edge with 8px inside each, under the control that opened it (Appearance sits
+   above the rail's foot). Fixed to the screen, so no wrapper or pane around it can narrow or clip it. */
+var PHONE_POP = ["left", "right", "top", "bottom", "width", "max-height", "position"];
+function phonePop(pop) {
+  PHONE_POP.forEach(function (k) { pop.style.removeProperty(k); });
+  if (pop.hidden || !(window.matchMedia && window.matchMedia("(max-width: 600px)").matches)) return false;
+  if (pop.classList.contains("tb-filtermenu") && pop.getClientRects().length === 0) return false;   // closed
+  var col = document.querySelector(".tb-main");
+  if (!col) return false;
+  var c = col.getBoundingClientRect(), vh = window.innerHeight;
+  var opener = pop.id && document.querySelector('[aria-controls="' + pop.id + '"]');
+  if (!opener && pop.previousElementSibling && pop.previousElementSibling.matches("button")) opener = pop.previousElementSibling;
+  if (!opener) opener = pop.parentElement && pop.parentElement.querySelector("button");
+  var o = opener ? opener.getBoundingClientRect() : c;
+  // Set with priority, so they hold over the design system's own phone rule for these classes.
+  function set(k, v) { pop.style.setProperty(k, v, "important"); }
+  set("position", "fixed");
+  set("left", Math.round(c.left + 8) + "px");
+  set("right", "auto");
+  set("width", Math.round(c.width - 16) + "px");
+  var foot = pop.closest(".rail-foot");
+  if (foot) {                                              // Appearance: above the rail's foot
+    var ft = foot.getBoundingClientRect().top;
+    set("top", "auto");
+    set("bottom", Math.max(8, Math.round(vh - ft + 6)) + "px");
+    set("max-height", Math.max(160, Math.round(ft - 14)) + "px");
+  } else {
+    var top = Math.round(o.bottom + 6);
+    set("top", top + "px");
+    set("bottom", "auto");
+    set("max-height", Math.max(160, vh - top - 8) + "px");
+  }
+  return true;
+}
 function fitPop(pop) {
   pop.style.translate = "";
   pop.style.maxWidth = "";
+  if (phonePop(pop)) return;
   if (pop.hidden) return;
   var dx = 0, room = popBounds(pop);
   if (pop.getBoundingClientRect().width > room.right - room.left) pop.style.maxWidth = Math.max(160, room.right - room.left) + "px";
@@ -161,14 +197,14 @@ function watchPops(root) {
   var seen = new MutationObserver(function (list) {
     list.forEach(function (m) {
       var el = m.target;
-      if (el.nodeType === 1 && el.matches && el.matches(".pop, .tb-popover")) {
+      if (el.nodeType === 1 && el.matches && el.matches(".pop, .tb-popover, .gset")) {
         fitPop(el);
         requestAnimationFrame(function () { fitPop(el); });   // again once its rows are filled in
       }
     });
   });
   seen.observe(root, {attributes: true, attributeFilter: ["hidden"], subtree: true});
-  window.addEventListener("resize", function () { root.querySelectorAll(".pop:not([hidden]), .tb-popover:not([hidden])").forEach(fitPop); });
+  window.addEventListener("resize", function () { root.querySelectorAll(".pop:not([hidden]), .tb-popover:not([hidden]), .gset:not([hidden]), .tb-filtermenu").forEach(fitPop); });
 }
 watchPops(document.body);
 

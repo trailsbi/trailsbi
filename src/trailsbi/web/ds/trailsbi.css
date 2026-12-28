@@ -598,6 +598,37 @@
 .tb-collapse__body{ padding: 0 12px 12px; border-top: 1px solid var(--tb-border-subtle); padding-top: 10px }
 .tb-collapse__head[aria-expanded="false"] + .tb-collapse__body{ display: none }
 .tb-report__body > *{ position: relative; min-width: 0 }
+/* On phones a collapsed Pages or Filters panel is only its header: no height of its own is kept for it (no min-height,
+   no fixed height, nothing sticky), and the report body ends at the bottom of its last panel, so no empty footer is
+   left under Filters. The next section starts one gap below. */
+@media (max-width: 600px){
+  .tb-report__pages, .tb-report__filters{ position: static; height: auto; min-height: 0; max-height: none; margin: 0 }
+  .tb-report__body{ padding-bottom: 0; margin-bottom: 0 }
+  .tb-report__body > :last-child{ margin-bottom: 0 }
+}
+
+/* Model view list: a semantic model is one card, like a table card (tb-row with the model's stripe, chevron, icon,
+   name and counts). Its tables follow it as cards of their own, indented one step, and a table's columns follow it
+   the same way. Nothing wraps a model's contents in an outer card.
+     <div class="tb-modellist"><div class="tb-row tb-modellist__model" style="--k: var(--tb-entity-model)">..</div>
+       <div class="tb-modellist__kids"><div class="tb-row" style="--k: var(--tb-entity-table)">..</div>
+         <div class="tb-modellist__kids">columns..</div></div></div> */
+.tb-modellist{ display: flex; flex-direction: column; gap: 6px }
+.tb-modellist__model{ min-height: 44px; font-size: var(--tb-ui-size) }
+.tb-modellist__model > .tb-row__name{ font-weight: 600 }
+.tb-modellist__kids{ display: flex; flex-direction: column; gap: 6px; padding-left: 18px }
+.tb-modellist__kids:empty{ display: none }
+.tb-modellist__model + .tb-modellist__model, .tb-modellist__kids + .tb-modellist__model{ margin-top: 6px }
+
+/* The phone rule for every popover and menu (Appearance, Scope, View options, Sort by, the type filter, Export,
+   and any other): under 600px it opens full width like the Scope picker, from the content column's left edge to its
+   right edge with 8px inside each, under the control that opened it (Appearance above the rail footer). The main
+   column is the box it measures from, so the control's own wrapper does not narrow it. */
+@media (max-width: 600px){
+  .tb-main{ position: relative }
+  .tb-main :is(.tb-filterbtn-wrap, .tb-sort, .tb-menu-anchor){ position: static }
+  :is(.tb-popover, .tb-menu, .tb-filtermenu, .tb-sortmenu, .tb-scopemenu){ box-sizing: border-box; left: 8px !important; right: 8px !important; width: auto !important; min-width: 0; max-width: none }
+}
 
 /* A section's own search, such as "Visuals on this page": on phones it folds into an icon like the app bar's.
      <div class="tb-sectionhead"><h3>Visuals on this page <span>2</span></h3>
@@ -936,6 +967,10 @@
   .tb-badge--severity{ min-width: 0; width: 22px; height: 22px; padding: 0; background: transparent }
   .tb-badge--severity > .tb-icon{ width: 16px; height: 16px }
   .tb-kpi__label .tb-icon{ width: 18px; height: 18px }
+  /* A severity tile on a phone is one row: the icon, then the count, centred, so the tiles stay short. */
+  .tb-kpis > .tb-kpi:not(.tb-kpi--success):has(> .tb-kpi__label > .tb-icon){ display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 8px }
+  .tb-kpis > .tb-kpi:has(> .tb-kpi__label > .tb-icon) > .tb-kpi__label{ order: -1; margin: 0 }
+  .tb-kpis > .tb-kpi:has(> .tb-kpi__label > .tb-icon) > .tb-kpi__value{ font-size: 22px; line-height: 1 }
 }
 .tb-kpi__note{ margin: 2px 0 0; font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
 .tb-kpi__note--warning{ color: var(--tb-warning) } .tb-kpi__note--danger{ color: var(--tb-danger) }

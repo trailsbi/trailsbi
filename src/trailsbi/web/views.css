@@ -435,6 +435,10 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
      the width; AI readiness keeps its score on its own row above them. */
   #healthDoc .hstats, #aiDoc .hstats, #healthDoc .hstats:has(.hscore), #aiDoc .hstats:has(.hscore){ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px }
   #healthDoc .hstat[data-k="pass"], #aiDoc .hstat[data-k="pass"]{ display: none }
+  /* Each error, warning and info tile puts its icon before the number, on one row, centred in the tile. */
+  #healthDoc .hstat:not(.hscore), #aiDoc .hstat:not(.hscore){ flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 0; padding: 14px 8px }
+  #healthDoc .hstat:not(.hscore) .tb-kpi__label, #aiDoc .hstat:not(.hscore) .tb-kpi__label{ order: -1 }
+  #healthDoc .hstat:not(.hscore) b, #aiDoc .hstat:not(.hscore) b{ font-size: 24px }
   #aiDoc .hscore{ grid-column: 1 / -1; min-height: 0; padding: 10px 14px }
   .hscore .hring{ width: 40px; height: 40px }
   .hscore b{ font-size: 22px }
@@ -457,3 +461,13 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 #cleanPop .ct-tw.tb-tree__toggle:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
 #cleanPop .ct-tw.tb-tree__toggle .ic{ stroke-width: var(--tb-icon-stroke) }
 @media (max-width: 600px){ #cleanPop .cp-mode{ margin: 0 14px 6px } }
+
+/* Model list: each semantic model is one card, like a table card, with its tables as their own cards under it,
+   indented one step; nothing wraps a model's contents in an outer card (the design system's tb-modellist). */
+#modelDoc .rep.mdl{ border: 0; border-radius: 0; background: transparent; overflow: visible; margin: 0 0 12px }
+#modelDoc .mdl > .rep-h{ min-height: 44px; padding: 0 12px; border: 1px solid var(--tb-border); border-radius: 10px;
+  background: var(--tb-surface); box-shadow: inset 3px 0 0 var(--tb-entity-model); font-size: 15px }
+#modelDoc .mdl > .rep-h:hover{ border-color: var(--tb-border-control) }
+[data-icons="mono"] #modelDoc .mdl > .rep-h{ box-shadow: none }
+#modelDoc .mdl .mbody{ padding: 6px 0 0 18px }
+#modelDoc .mdl.collapsed > .rep-h{ padding-bottom: 0 }

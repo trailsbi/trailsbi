@@ -42,7 +42,7 @@ function phoneTypeFilter(box) {
     btn.setAttribute("aria-label", "Filter types: " + (on.length ? on.map(name).join(", ") : "All"));
     if (btn.getAttribute("aria-expanded") === "true") build();
   }
-  function open(yes) { btn.setAttribute("aria-expanded", String(yes)); if (yes) build(); }
+  function open(yes) { btn.setAttribute("aria-expanded", String(yes)); if (yes) { build(); fitPop(menu); } }
   btn.addEventListener("click", function (e) { e.stopPropagation(); closeMenus(); open(btn.getAttribute("aria-expanded") !== "true"); });
   document.addEventListener("click", function () { open(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { open(false); btn.focus(); } });
