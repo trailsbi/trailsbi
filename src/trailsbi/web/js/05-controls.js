@@ -129,14 +129,28 @@ $("zFit").addEventListener("click", function () { if (graphOn()) { GV.autoFit = 
 
 /* Every menu stays on screen: when one opens (its hidden attribute goes), it moves sideways by as much as it
    would run past either edge of the window, 8px in. On a phone the View options menu ran off the left edge. */
+/* The part of the screen a menu can show in: the window, cut down to any box around it that clips,
+   like a scrolling pane, so a menu inside the Model diagram stays inside its pane too. */
+function popBounds(pop) {
+  var left = 0, right = document.documentElement.clientWidth;
+  for (var el = pop.parentElement; el && el !== document.body; el = el.parentElement) {
+    var o = getComputedStyle(el).overflowX;
+    if (o === "visible") continue;
+    var b = el.getBoundingClientRect();
+    left = Math.max(left, b.left); right = Math.min(right, b.right);
+  }
+  return {left: left + 8, right: right - 8};
+}
 function fitPop(pop) {
   pop.style.translate = "";
+  pop.style.maxWidth = "";
   if (pop.hidden) return;
-  var dx = 0;
+  var dx = 0, room = popBounds(pop);
+  if (pop.getBoundingClientRect().width > room.right - room.left) pop.style.maxWidth = Math.max(160, room.right - room.left) + "px";
   for (var pass = 0; pass < 3; pass++) {                  // its width can change once it moves, so look again
-    var r = pop.getBoundingClientRect(), w = document.documentElement.clientWidth, step = 0;
-    if (r.right > w - 8) step = w - 8 - r.right;
-    if (r.left + step < 8) step = 8 - r.left;
+    var r = pop.getBoundingClientRect(), step = 0;
+    if (r.right > room.right) step = room.right - r.right;
+    if (r.left + step < room.left) step = room.left - r.left;
     if (Math.abs(step) < 1) break;
     dx += step;
     pop.style.translate = Math.round(dx) + "px 0";

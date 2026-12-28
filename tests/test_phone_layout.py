@@ -43,3 +43,9 @@ def test_visuals_search_folds_into_an_icon_and_wells_stack():
     css = (WEB / "shell.css").read_text(encoding="utf-8")
     assert ".vfields .roleline{ grid-template-columns: minmax(0, 1fr)" in css
     assert ".cbar{ position: static }" in css
+
+
+def test_menus_stay_inside_a_pane_that_clips_them():
+    js = _js("05-controls.js")
+    assert "function popBounds" in js and "overflowX" in js
+    assert "room = popBounds(pop)" in js
