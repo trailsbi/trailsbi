@@ -477,3 +477,6 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 [data-icons="mono"] #modelDoc .mdl > .rep-h{ box-shadow: none }
 #modelDoc .mdl .mbody{ padding: 6px 0 0 18px }
 #modelDoc .mdl.collapsed > .rep-h{ padding-bottom: 0 }
+
+/* The filter summary on phones: full width, 8px each side, like every other popup there. */
+@media (max-width: 600px){ #filterPop{ width: calc(100vw - 16px); max-width: none; margin: 8px auto } }

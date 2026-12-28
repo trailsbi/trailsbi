@@ -93,6 +93,13 @@ if (FILTER) {
   $("filterChip").setAttribute("aria-expanded", "false");
   $("filterTitle").textContent = FILTER.mode === "include" ? "Kept by the filter" : "Left out by the filter";
   $("filterChip").addEventListener("click", openFilterPop);
+  // On phones the chip leaves the toolbar and this compact button sits in the app bar, before search: the filter
+  // icon with the number of rules (the design system's tb-appbar__filter). It only exists in a filtered build.
+  var top = h("button", {"class": "tb-btn tb-btn--icon tb-appbar__filter", id: "filterTop", type: "button",
+                         "aria-haspopup": "dialog", "aria-label": filterChipText(), title: filterChipText()},
+              [icon("filter", 17), h("span", {"class": "tb-appbar__filtercount", "aria-hidden": "true"}, String(FILTER.rules.length))]);
+  $("qOpen").parentNode.insertBefore(top, $("qOpen"));
+  top.addEventListener("click", openFilterPop);
   $("filterClose").addEventListener("click", function () { $("filterPop").close(); });
   $("filterPop").addEventListener("click", function (e) { if (e.target === this) this.close(); });
   $("filterPop").addEventListener("close", function () { $("filterChip").setAttribute("aria-expanded", "false"); });

@@ -160,3 +160,13 @@ def test_by_item_rows_fit_on_phones():
     css = (WEB / "views.css").read_text(encoding="utf-8")
     assert ".hrule.htable > summary .hmeta{ display: none }" in css
     assert ".hrule.htable > summary{ flex-wrap: wrap; row-gap: 8px }" in css
+
+
+def test_filtered_builds_get_a_compact_app_bar_button_on_phones():
+    page = (WEB / "page.html").read_text(encoding="utf-8")
+    assert 'class="filter-chip tb-filterchip"' in page
+    js = _js("14-filter.js")
+    assert '"tb-btn tb-btn--icon tb-appbar__filter"' in js and '"tb-appbar__filtercount"' in js
+    assert 'insertBefore(top, $("qOpen"))' in js
+    ds = (WEB / "ds" / "trailsbi.css").read_text(encoding="utf-8")
+    assert ".tb-toolbar .tb-filterchip{ display: none }" in ds

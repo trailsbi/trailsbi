@@ -762,6 +762,20 @@
   .tb-appbar--search-open > .tb-appbar__project{ display: none }
   .tb-appbar--search-open > .tb-appbar__searchbtn{ margin-left: 0 }
 }
+/* A build made with a filter file (--filter): wide pages show the Filter chip in the toolbar ("Filter: leave out
+   1 rule"). On phones the chip leaves the toolbar and a compact button takes its place in the app bar, right before
+   the search button: the filter icon with a small count of the filter's rules. A tap opens the same filter summary.
+     <button class="tb-btn tb-btn--icon tb-appbar__filter" aria-label="Filter: leave out 1 rule" title="Filter: leave out 1 rule">
+       filter icon<span class="tb-appbar__filtercount">1</span></button>
+   The toolbar chip carries .tb-filterchip, which hides under 600px. */
+.tb-appbar__filter{ display: none; position: relative; border-color: var(--tb-border) !important; background: var(--tb-surface) !important; color: var(--tb-text-emphasis) !important }
+.tb-appbar__filtercount{ position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: var(--tb-accent); color: var(--tb-surface); font-size: 10.5px; font-weight: 600; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px var(--tb-surface-ground, var(--tb-surface)) }
+@media (max-width: 600px){
+  .tb-toolbar .tb-filterchip{ display: none }
+  .tb-appbar > .tb-appbar__filter{ display: inline-flex; margin-left: auto }
+  .tb-appbar > .tb-appbar__filter ~ .tb-appbar__searchbtn{ margin-left: 0 }
+  .tb-appbar--search-open > .tb-appbar__filter{ display: none }
+}
 /* The Generated line goes under 1100px, the same width at which toolbar segments drop to icons. */
 @media (max-width: 1100px){ .tb-appbar__meta{ display: none } }
 
