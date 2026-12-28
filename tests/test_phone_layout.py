@@ -82,3 +82,18 @@ def test_one_severity_palette_and_no_colour_blocks():
     assert "background: transparent !important }   /* the icon alone" in css
     ds = (WEB / "ds" / "trailsbi.css").read_text(encoding="utf-8")
     assert "--tb-danger: #B91C1C" in ds and "--tb-warning: #C2410C" in ds and "--tb-info: #1D4ED8" in ds
+
+
+def test_workspace_cards_are_lineage_cards():
+    ws = _js("19-workspace.js")
+    assert (
+        "var WS_W = 200, WS_HEAD = 54, WS_FOOT = 28, WS_H = 82, WS_GAP = 14, WS_COL = 60, WS_TOP = 50, WS_PAD = 24"
+        in ws
+    )
+    assert "WS_HEAD = compact ? 34 : 54;" in ws
+    lin = _js("02-graph-state.js")
+    assert (
+        "NODE_W = 200, NODE_TOP = 54, NODE_FOOT = 28" in lin and "COL_GAP = 60" in lin and "PAD = 24" in lin
+    )
+    assert '"class": "colhead", x: colX(ci), y: WS_TOP - 13' in ws and "ws-colhead" not in ws
+    assert 'iconG("sev_error", {"class": "fic"' in ws and "it.counts || []" in ws

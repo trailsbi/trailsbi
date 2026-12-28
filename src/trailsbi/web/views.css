@@ -342,8 +342,6 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 .wi:focus-visible:not(.focus) .box{ stroke: var(--tb-text-emphasis); stroke-width: 2; stroke-dasharray: none }
 .wi.match .box{ fill: color-mix(in srgb, var(--tb-warning-subtle, #FEF3C7) 60%, var(--tb-surface)); stroke: var(--tb-text-emphasis); stroke-width: 1 }
 [data-icons="mono"] .wi rect.bar{ display: none }
-.ws-colhead{ font-size: 14px; font-weight: 600; fill: var(--tb-text-emphasis) }
-.ws-colhead .cnt{ fill: var(--tb-text-subtle); font-weight: 500 }
 /* The Details pane: the board's Legend heading, and a dashed box for a model from another workspace. */
 #wsPanel .legend{ margin-top: 10px }
 .lg-dash{ display: inline-block; width: 16px; height: 12px; box-sizing: border-box; margin: 0 1px;
@@ -439,3 +437,7 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
   .hscore b{ font-size: 20px }
   .hscore small{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0) }
 }
+
+/* Workspace's missing-fields flag: the error icon and its number, in the severity red. */
+.wi .fic{ stroke: var(--tb-danger) }
+.wi .flag{ fill: var(--tb-danger); font-size: 12px; font-weight: 600 }

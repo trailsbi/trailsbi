@@ -308,15 +308,16 @@ $("scopePop").addEventListener("keydown", function (e) {
 });
 
 /* ----- overview map ----- */
-/* Sizes from the Workspace board: 264px cards, 84px tall when Detailed (a 30px footer),
-   16px between cards and 120px between columns. */
-var WS_W = 264, WS_HEAD = 54, WS_FOOT = 30, WS_H = 84, WS_GAP = 16, WS_COL = 120, WS_TOP = 96, WS_PAD = 40, WS_R = 10;
+/* The Lineage card is the standard card on every map (the design system's map cards): 200px wide, 82px tall
+   when Detailed (a 28px footer) and 34px when Compact, 24px in from the frame, 60px between columns and
+   14px between cards, the same as Lineage's NODE_W, NODE_H, PAD, COL_GAP and GAP. */
+var WS_W = 200, WS_HEAD = 54, WS_FOOT = 28, WS_H = 82, WS_GAP = 14, WS_COL = 60, WS_TOP = 50, WS_PAD = 24, WS_R = 10;
 function applyWsDensity() {
   var compact = state.dense === "compact";
-  WS_HEAD = compact ? 36 : 54;
-  WS_FOOT = compact ? 0 : 30;
+  WS_HEAD = compact ? 34 : 54;
+  WS_FOOT = compact ? 0 : 28;
   WS_H = WS_HEAD + WS_FOOT;
-  WS_GAP = compact ? 10 : 16;
+  WS_GAP = compact ? 10 : 14;
 }
 var WSV = {focus: null, pos: new Map(), els: new Map(), edges: [], hits: [], hitIdx: -1, zoom: 1, w: 0, h: 0};
 /* Zoom, as on the Lineage map: the buttons scale the drawing, Fit shows all of it, 100% resets. */
@@ -386,8 +387,8 @@ function itemLine(it) {
 }
 function wsPair(ic, num, cls, x, tip) {
   return sg("g", {"class": "cnt " + cls}, [
-    iconG(ic, {"class": "cnt-ic", transform: "translate(" + x + "," + (WS_HEAD + 8.5) + ") scale(" + (13 / 24) + ")"}),
-    sg("text", {"class": "cnt-n", x: x + 16, y: WS_HEAD + 19.5}, num),
+    iconG(ic, {"class": "cnt-ic", transform: "translate(" + x + "," + (WS_HEAD + 7.5) + ") scale(" + (13 / 24) + ")"}),
+    sg("text", {"class": "cnt-n", x: x + 16, y: WS_HEAD + 18}, num),
     sg("title", null, tip)
   ]);
 }
@@ -400,8 +401,11 @@ function wsNear(ids, kind, one, many) {
 }
 function wsCountRow(it) {
   var x = 13, out = [];
-  if (it.kind === "report") {
-    out.push(sg("text", {"class": "cnt-n line", x: x, y: WS_HEAD + 19.5}, it.line || ""));
+  if (it.kind === "report") {                             // pages, visuals using data, report measures: icon counts
+    (it.counts || []).forEach(function (c) {
+      out.push(wsPair(c[0], String(c[2]), c[2] ? "" : "zero", x, c[3]));
+      x += 26 + String(c[2]).length * 7;
+    });
     return out;
   }
   var up = wsNear(IIN.get(it.id), "source", "data source", "data sources");
@@ -473,14 +477,16 @@ function wsCard(it, p) {
     var ca = wsActs(it, (WS_H - 24) / 2);
     kids.push(iconG(it.icon || "db", {"class": "ico", transform: "translate(13," + ((WS_H - 16) / 2) + ") scale(" + (16 / 24) + ")"}),
               cardText("t1", 37, WS_H / 2 + 4.5, Math.max(40, ca.left - 37 - (it.missing ? 20 : 0)), name));
-    if (it.missing) kids.push(iconG("missing", {"class": "fic", transform: "translate(" + (ca.left - 16) + "," + ((WS_H - 14) / 2) + ") scale(" + (14 / 24) + ")"}));
+    if (it.missing) kids.push(iconG("sev_error", {"class": "fic", transform: "translate(" + (ca.left - 16) + "," + ((WS_H - 14) / 2) + ") scale(" + (14 / 24) + ")"}));
     kids.push(ca.els);
   } else {
-    if (it.missing) {
-      var txt = it.missing + " missing";
-      flagW = 22 + txt.length * 6.4;
-      flag = [iconG("missing", {"class": "fic", transform: "translate(" + (WS_W - flagW) + ",11) scale(.55)"}),
-              sg("text", {"class": "flag", x: WS_W - flagW + 16, y: 22}, txt)];
+    if (it.missing) {                                     // an error icon with the number of missing fields
+      var txt = String(it.missing);
+      flagW = 26 + txt.length * 7;
+      flag = [sg("g", {"class": "wflag"}, [
+        iconG("sev_error", {"class": "fic", transform: "translate(" + (WS_W - flagW) + ",11) scale(" + (14 / 24) + ")"}),
+        sg("text", {"class": "flag", x: WS_W - flagW + 17, y: 22}, txt),
+        sg("title", null, plural(it.missing, "field", "fields") + " missing from its semantic model")])];
     } else if (it.kind === "model" && !(it.reports || []).length) {
       flagW = 70;
       flag = [sg("text", {"class": "flag soft", x: WS_W - 64, y: 22}, "No reports")];
@@ -532,7 +538,7 @@ function wsRender() {
     });
   });
   var heads = cols.map(function (col, ci) {
-    return sg("text", {"class": "colhead ws-colhead", x: colX(ci), y: WS_TOP - 31}, [col.title + " ", sg("tspan", {"class": "cnt"}, String(col.list.length))]);
+    return sg("text", {"class": "colhead", x: colX(ci), y: WS_TOP - 13}, [col.title + " ", sg("tspan", {"class": "cnt"}, String(col.list.length))]);
   });
   var edges = [], edgeEls = [];
   (D.itemEdges || []).forEach(function (e) {
@@ -688,7 +694,7 @@ function wsEmptyPanel() {
   var legend = [];
   [["db", "k-source", "Data source (the icon shows the connector)"], ["ws_model", "k-model", "Semantic model"],
    [null, "k-model", "Semantic model from another workspace"], ["nav_report", "k-report", "Report"],
-   ["missing", "is-bad", "Report uses fields missing from its model"]]
+   ["sev_error", "is-bad", "Report uses fields missing from its model, with how many"]]
     .forEach(function (x) {
       legend.push(x[0] ? icon(x[0], 18, x[1]) : h("span", {"class": "lg-dash", "aria-hidden": "true"}), h("span", null, x[2]));
     });
