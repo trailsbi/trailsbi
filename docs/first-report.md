@@ -31,7 +31,8 @@ trailsbi lineage "D:\Reports\Sales" -o "D:\Lineage"  the usual name, in this fol
 | [Model](https://trailsbi.com/lineage/model/) | Every table, column, measure and relationship, with its code |
 | [Reports](https://trailsbi.com/lineage/reports/) | What each page and visual uses |
 | [Health](https://trailsbi.com/lineage/health/) | What to fix: Best Practice Analyzer rules, unused and missing fields |
-| [AI Readiness](https://trailsbi.com/lineage/ai-readiness/) | Whether the model is set up the way Copilot needs |
+| [AI readiness](https://trailsbi.com/lineage/ai-readiness/) | Whether the model is set up the way Copilot needs |
+| Summary | How big the analysis is: models, tables, columns, measures, reports, pages and visuals |
 
 A folder with several reports gets a [Workspace](workspaces.md) view as well.
 

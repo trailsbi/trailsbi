@@ -4,7 +4,19 @@ All notable changes to TrailsBI.
 
 ## 2.0.0 - 2026-12-27
 
-- **New look** New design system
+- **New look** Lineage, Scan and Diff pages are built on the new TrailsBI design system: the Inter font inside the page, one set of colors for light and dark, and the same buttons, cards, tables and menus in every view. The page still loads nothing.
+
+- **App bar and sidebar** Search, Appearance and About are in the app bar at the top of every view, and `/` still opens search. The views are in a sidebar on the left. When the sidebar narrows to icons, Appearance and About move to its foot.
+
+- **Appearance** Light or Dark, and Color or Mono icons. The theme follows your system's setting until you pick one, and both choices are remembered.
+
+- **Health and AI readiness** One severity palette: errors red, warnings orange, info blue, each with its icon. How to fix is a wrench among a rule's hover actions.
+
+- **Workspace** The map uses Lineage's cards and can zoom. A report's missing fields show as an error count.
+
+- **Cleanup** Marks are checkboxes: a red cross under **Leave marked**, a green tick under **Keep marked**. Switching between the two inverts the marks, so the same reports, pages and visuals stay left out.
+
+- **Phones and tablets** Every view fits a narrow screen: menus and popups open full width, toolbar buttons become icons and panels fold.
 
 ## 1.9.5 - 2026-12-26
 
