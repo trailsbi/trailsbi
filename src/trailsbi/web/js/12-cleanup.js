@@ -2,7 +2,7 @@
    Cleanup turns the Reports view into a place to mark what is real and what is
    test work. "Leave out marked" leaves the marked items out; "Keep only marked"
    keeps them and leaves out everything else. The marks only live in the page:
-   Save Filters downloads them, and the next `trailsbi ... --filter FILE` run
+   Save filters downloads them, and the next `trailsbi ... --filter FILE` run
    analyses what is left. Items are named the way the file names them: report
    names, page display names and visual labels.
    The page loads this file before 14-filter.js, so FILTER is read only inside
@@ -265,7 +265,7 @@ function cleanPaint() {
   doc.classList.toggle("cleaning", CLEAN.on);
   doc.classList.toggle("c-in", CLEAN.mode === "include");
   $("cleanBar").classList.toggle("c-in", CLEAN.mode === "include");
-  $("cleanPop").classList.toggle("c-in", CLEAN.mode === "include");   // List View's boxes follow the mode too
+  $("cleanPop").classList.toggle("c-in", CLEAN.mode === "include");   // List view's boxes follow the mode too
   $("cleanPopEx").setAttribute("aria-pressed", String(CLEAN.mode === "exclude"));
   $("cleanPopIn").setAttribute("aria-pressed", String(CLEAN.mode === "include"));
   if ($("cleanPop").open) cleanTree();                                // a switch inverts the marks it shows

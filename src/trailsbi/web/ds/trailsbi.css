@@ -542,7 +542,7 @@
 /* Reports Cleanup. The Cleanup bar sits in the page flow under the toolbar (never over it, so nothing cuts it):
      <div class="tb-cleanup" role="region" aria-label="Cleanup"><div class="tb-segment tb-segment--fill">
        Leave marked | Keep marked</div><span class="tb-cleanup__summary">2 visuals marked · 2 left out</span>
-       <div class="tb-cleanup__actions">List View, Clear Marks, Save Filters, Close Cleanup View</div></div>
+       <div class="tb-cleanup__actions">List view, Clear marks, Save filters, Close cleanup view (sentence case, like every other button)</div></div>
    The two modes read "Leave marked" and "Keep marked". A report's own mark is a checkbox labelled just "Leave"
    (or "Keep" in Keep marked) at the right end of its header, with the subtitle on its own line under the name.
    A report card's body is .tb-report__body with .tb-report__pages, .tb-report__layout and .tb-report__filters:
@@ -564,7 +564,7 @@
    is hatched (tb-left-out). */
 .tb-listview{ box-sizing: border-box; width: 620px; max-width: calc(100vw - 24px); max-height: calc(100vh - 48px); display: flex; flex-direction: column; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-dialog, var(--tb-shadow-menu)); color: var(--tb-text-emphasis) }
 .tb-listview__head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 6px }
-.tb-listview__head > h2{ margin: 0; font-size: var(--tb-heading-card-size, 16px); font-weight: 600 }
+.tb-listview__head > h2{ margin: 0; font-size: var(--tb-heading-section-size, 17px); font-weight: 600 }
 .tb-listview__search{ margin: 6px 18px 0; width: auto }
 .tb-listview__mode{ margin: 8px 18px 0 }
 .tb-tree{ flex: 1 1 auto; min-height: 0; overflow: auto; padding: 10px 12px 16px }
@@ -629,6 +629,7 @@
 @media (max-width: 600px){
   .tb-main{ position: relative }
   .tb-main :is(.tb-filterbtn-wrap, .tb-sort, .tb-menu-anchor){ position: static }
+  /* 8px from both edges of the main area, the same on the left and the right: nothing in .tb-main adds its own right margin. */
   :is(.tb-popover, .tb-menu, .tb-filtermenu, .tb-sortmenu, .tb-scopemenu){ box-sizing: border-box; left: 8px !important; right: 8px !important; width: auto !important; min-width: 0; max-width: none }
 }
 
@@ -701,6 +702,12 @@
        aria-label="About structural readiness">info icon</button></div> .. <p class="tb-hint__text" id="r1" hidden>..</p> */
 .tb-kpi{ position: relative }
 .tb-kpi > .tb-kpi__hint{ position: absolute; top: 8px; right: 8px }
+/* A tile with a hint keeps room for it, so the icon never sits over the value or label, and a long label
+   ("structural readiness") wraps to a second line rather than being cut. */
+.tb-kpi:has(> .tb-kpi__hint){ padding-right: calc(var(--tb-act-size) + 12px) }
+.tb-kpi .tb-kpi__label{ white-space: normal; overflow-wrap: anywhere }
+.tb-kpis > .tb-kpi--readiness{ grid-column: span 2 }
+@media (max-width: 600px){ .tb-kpis > .tb-kpi--readiness{ grid-column: 1 / -1 } }
 .tb-kpis + .tb-hint__text{ margin-top: 8px }
 /* A section's own help works the same way: a tb-hint beside the section heading (AI readiness's Descriptions:
    "Not in the score..."), with its tb-hint__text under the heading on tap, never a standing paragraph. */
@@ -791,7 +798,7 @@
    (a filter file leaves things out); the funnel is only for the toolbar type filter, and Cleanup has its broom. */
 /* No border or background of its own: the icon and its count sit on the bar like the search icon. */
 .tb-appbar__filter{ display: none; position: relative }
-.tb-appbar__filtercount{ position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: var(--tb-accent); color: var(--tb-surface); font-size: 10.5px; font-weight: 600; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px var(--tb-surface-ground, var(--tb-surface)) }
+.tb-appbar__filtercount{ position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: var(--tb-accent); color: var(--tb-surface); font-size: var(--tb-overline-size, 11px); font-weight: 600; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px var(--tb-surface-ground, var(--tb-surface)) }
 @media (max-width: 600px){
   .tb-toolbar .tb-filterchip{ display: none }
   .tb-appbar > .tb-appbar__filter{ display: inline-flex; margin-left: auto }
@@ -933,7 +940,7 @@
 .tb-row__meta{ margin-left: auto; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
 .tb-row--two{ min-height: 42px; padding: 4px 10px }
 .tb-row__lines{ display: flex; flex-direction: column; min-width: 0; flex: 1 }
-.tb-row__line2{ font-size: 11.5px; color: var(--tb-text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tb-row__line2{ font-size: var(--tb-caption-size); color: var(--tb-text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .tb-row--filtering{ background-color: color-mix(in srgb, var(--tb-accent) 6%, var(--tb-surface)) }
 .tb-row--filtering .tb-row__name{ font-weight: 600 }
 
@@ -971,7 +978,7 @@
 .tb-zoom__level:hover{ background: var(--tb-surface-emphasis) }
 .tb-pill{ display: inline-flex; padding: 6px 12px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-full); background: var(--tb-surface); box-shadow: var(--tb-shadow-float); font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
 .tb-empty{ display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px; border: 1px dashed var(--tb-border); border-radius: var(--tb-radius-xl); text-align: center; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
-.tb-empty h3{ margin: 0; font-size: 16px; font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-empty h3{ margin: 0; font-size: var(--tb-heading-section-size, 17px); font-weight: 600; color: var(--tb-text-emphasis) }
 .tb-empty p{ margin: 0; max-width: 340px }
 
 /* ---------- KPI tiles, tables, rule rows ---------- */
@@ -1218,3 +1225,35 @@
 .tb-entity--report{ --k: var(--tb-entity-report) }
 
 @media (prefers-reduced-motion: reduce){ .tb-root *, .tb-enter{ transition: none !important; animation: none !important } }
+
+/* Design check, 29 Dec. */
+
+/* A table of counts on a phone: <table class="tb-table tb-table--stack">, each cell with data-label="Tables".
+   Under 600px the header row hides and each row becomes a card of label and value lines, so nothing runs past the
+   screen's edge. Wider, it is an ordinary table. */
+@media (max-width: 600px){
+  .tb-table--stack thead{ display: none }
+  .tb-table--stack, .tb-table--stack tbody, .tb-table--stack tr{ display: block; width: 100% }
+  .tb-table--stack tr{ padding: 6px 0; border-bottom: 1px solid var(--tb-border) }
+  .tb-table--stack tr:last-child{ border-bottom: 0 }
+  .tb-table--stack td{ display: flex; justify-content: space-between; gap: 12px; padding: 4px 10px; border: 0; text-align: right }
+  .tb-table--stack td::before{ content: attr(data-label); color: var(--tb-text-subtle); text-align: left }
+  .tb-table--stack td:first-child{ font-weight: 600; color: var(--tb-text-emphasis) }
+  .tb-table--stack td:first-child::before{ content: none }
+}
+
+/* Small action buttons keep their 22px look, but on a touch screen each one answers a tap 32px across. */
+@media (hover: none), (max-width: 600px){
+  :is(.tb-act, .tb-node__open, .tb-hint, .tb-kpi__hint, .tb-rule__passed a, .tb-tree__toggle){ position: relative }
+  :is(.tb-act, .tb-node__open, .tb-hint, .tb-kpi__hint, .tb-tree__toggle)::after{ content: ""; position: absolute; inset: calc((var(--tb-act-size) - 32px) / 2); border-radius: var(--tb-radius-md) }
+  .tb-rule__passed a{ display: inline-block; padding: 8px 0 }
+}
+
+/* A toggle button that is on (Cleanup): wash background, accent border and icon, the label in the emphasis
+   text color, so it reads at 4.5 to 1 or better in both themes. */
+.tb-btn:is([aria-pressed="true"], .is-on){ border-color: var(--tb-accent); background: color-mix(in srgb, var(--tb-accent) 10%, var(--tb-surface)); color: var(--tb-text-emphasis) }
+.tb-btn:is([aria-pressed="true"], .is-on) > .tb-icon{ color: var(--tb-accent) }
+
+/* Canvas views on a phone (Lineage, Workspace, Model diagram) open with the Details pane closed to its side tab,
+   so the map and the zoom control show first. The pane opens over the map when an item is picked. */
+@media (max-width: 600px){ .tb-zoom{ max-width: calc(100% - 16px) } }

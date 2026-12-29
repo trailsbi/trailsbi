@@ -38,7 +38,7 @@ h1.tb-appbar__project{margin:0 0 0 10px;line-height:1.3}
 #about dd{margin:0 0 8px;font-size:13px;line-height:1.45;color:var(--tb-text-emphasis)}
 #about .ab-foot{margin-top:6px;padding-top:10px;border-top:1px solid var(--tb-border-subtle);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--tb-text-subtle)}
 #about .ab-foot a{color:var(--tb-accent);text-decoration:none} #about .ab-foot a:hover{text-decoration:underline}
-h2{font-size:16px;margin:28px 0 8px}
+h2{font-size:var(--tb-heading-section-size);margin:28px 0 8px}
 h3{font-size:14px;margin:14px 0 4px;font-weight:600}
 .sub,.about{color:var(--tb-text-subtle);margin:0} .sub{margin:0 0 10px;font-size:13px} .about{margin:-6px 0 10px}
 .where{display:inline-flex;align-items:center;gap:6px} .where .ic{flex:none}

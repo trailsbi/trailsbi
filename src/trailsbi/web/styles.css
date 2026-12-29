@@ -138,8 +138,8 @@ svg text{font-family:var(--font)}
 .n{cursor:pointer}
 .n .box{fill:var(--card);stroke:var(--card-line);stroke-width:1;filter:drop-shadow(0 1px 2px rgba(var(--shadow),.09))}
 .n .t1{font-size:13px;font-weight:600;fill:var(--ink)}
-.n .t2{font-size:11.5px;fill:var(--muted)}
-.n .t1x{font-size:11.5px;fill:var(--muted)}
+.n .t2{font-size:var(--tb-caption-size);fill:var(--muted)}
+.n .t1x{font-size:var(--tb-caption-size);fill:var(--muted)}
 .n .t3{font-size:11px;fill:var(--muted)}
 .n .divider{stroke:var(--line);stroke-width:1}
 .n .sortlink{stroke:var(--column);stroke-width:1.6;fill:none;opacity:.55;stroke-dasharray:3 3}
@@ -263,7 +263,7 @@ border-bottom:1px solid var(--rule);font-size:13px;font-weight:600;color:var(--i
 .row1{display:grid;grid-template-columns:250px minmax(0,1fr) 280px;grid-template-rows:minmax(0,1fr);
 height:480px;min-height:380px}
 .rside{border-right:1px solid var(--rule);padding:12px 10px;overflow:auto;min-height:0}
-.rep h5{margin:2px 4px 8px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px}
+.rep h5{margin:2px 4px 8px;font-size:var(--tb-caption-size);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px}
 .rep h5.phead{margin:-12px -10px 12px;padding:10px 10px 8px;border-bottom:1px solid var(--rule);font-size:13px;font-weight:600;
 color:var(--ink);text-transform:none;letter-spacing:0}
 .tbar h5.phead{margin:0;padding:0;border-bottom:0}
@@ -278,7 +278,7 @@ padding:8px 10px 8px 14px;color:var(--ink);text-decoration:none;margin-bottom:8p
 .pcard.match{background:var(--sel);border-color:var(--sel-line)}
 .pcard .ct{display:flex;flex-direction:column;min-width:0;flex:1}
 .pcard .ct b{font-size:13px}
-.pcard .ct small{color:var(--muted);font-size:11.5px}
+.pcard .ct small{color:var(--muted);font-size:var(--tb-caption-size)}
 .pcard .ct b.hid{font-style:italic;color:var(--muted)}
 .fcard{padding:6px 10px 6px 14px}
 a.fcard[data-go],a.fcard[data-go]:hover{text-decoration:none}
@@ -288,7 +288,7 @@ a.fcard[data-go],a.fcard[data-go]:hover{text-decoration:none}
 .fcard .fname.hid{font-style:italic;color:var(--muted)}
 .fcard .fnote{color:var(--muted);font-style:italic;margin-left:auto}
 .fcard .fnote + small{margin-left:8px}
-.pfields .prole{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 2px 6px}
+.pfields .prole{font-size:var(--tb-caption-size);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 2px 6px}
 .pfields .prole:first-child{margin-top:2px}
 .fcard .fname{flex:1;min-width:0;color:var(--ink);font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fcard.is-bad .fname{color:var(--bad)}
@@ -440,7 +440,7 @@ box-shadow:0 2px 6px rgba(var(--shadow),.12);overflow:hidden;cursor:pointer}
 .fcard:hover .facts,.fcard:focus-within .facts{opacity:1}
 .fact-btn{border:0;background:none;color:var(--muted);border-radius:4px;padding:3px;display:flex;cursor:pointer}
 .fact-btn:hover{background:var(--hover);color:var(--ink)}
-.dnote{position:absolute;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.dnote{position:absolute;font-size:var(--tb-caption-size);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 #mdSide .pane h2{display:flex;align-items:center;gap:8px}
 .relform{margin-top:14px}
 .relform .rf{margin-bottom:12px;min-width:0}
@@ -467,7 +467,7 @@ border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transfo
 .mrow .mt{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mrow .mk{display:inline-flex;color:var(--muted)}
 .mrow .mk .ic{color:var(--muted)}
-.mrow .mcount{font-size:11.5px;color:var(--muted);background:var(--sunk);border-radius:9px;padding:0 7px}
+.mrow .mcount{font-size:var(--tb-caption-size);color:var(--muted);background:var(--sunk);border-radius:9px;padding:0 7px}
 .mrow .mhealth{display:flex;align-items:center;gap:4px;border:0;background:none;border-radius:4px;padding:2px 6px;
 color:var(--c);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .mrow .mhealth:hover{background:var(--hover)}
@@ -496,7 +496,7 @@ mark.hit{background:var(--hit);color:inherit;border-radius:2px;padding:0 1px;box
 .vfields .roleline{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:start;gap:8px;margin-bottom:6px}
 .vfields .roleline:last-child{margin-bottom:0}
 .vfields .role{padding-top:6px;min-width:0}
-.fcard small{color:var(--muted);font-size:11.5px;white-space:nowrap;margin-left:auto;padding-left:8px}
+.fcard small{color:var(--muted);font-size:var(--tb-caption-size);white-space:nowrap;margin-left:auto;padding-left:8px}
 .fempty{margin:2px 4px 10px;font-size:12.5px;color:var(--muted)}
 .rcanvas{background:var(--sunk);display:flex;padding:18px;overflow:hidden;min-width:0;min-height:300px}
 .pv-slot{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
@@ -645,7 +645,7 @@ pre .fn:hover{color:#c8ecff;text-decoration-color:currentColor}
 .scope-pop label{display:flex;align-items:center;gap:7px;padding:4px 2px;font-size:13px;cursor:pointer;border-radius:4px;color:var(--ink);white-space:normal}
 .scope-pop label:hover{background:var(--hover)}
 .scope-pop label > span:not(.muted){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.scope-pop label .muted{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
+.scope-pop label .muted{font-size:var(--tb-caption-size);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
 .scope-pop label.sc-r{padding-left:24px}
 .scope-pop label.sc-x{padding-left:2px}
 .scope-pop label.sc-s{font-weight:600;margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
@@ -653,7 +653,7 @@ pre .fn:hover{color:#c8ecff;text-decoration-color:currentColor}
 #scopeList.by-space label.sc-m{padding-left:20px}
 #scopeList.by-space label.sc-r{padding-left:42px}
 #scopeList.by-space label.sc-x{padding-left:2px}
-.scope-pop .sc-note{margin:2px 0 4px 20px;font-size:11.5px;color:var(--muted)}
+.scope-pop .sc-note{margin:2px 0 4px 20px;font-size:var(--tb-caption-size);color:var(--muted)}
 #wsCanvas{flex:1;overflow:auto;position:relative}
 #wsSvg{display:block}
 #wsSvg .ws-none{font-size:14px;fill:var(--muted)}
@@ -663,14 +663,14 @@ pre .fn:hover{color:#c8ecff;text-decoration-color:currentColor}
 .wi.k-external .box{stroke:var(--c);stroke-dasharray:5 3}
 .wi .ico{fill:none;stroke:var(--c);color:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .wi .t1{font-size:13px;font-weight:600;fill:var(--ink)}
-.wi .t2{font-size:11.5px;fill:var(--muted)}
+.wi .t2{font-size:var(--tb-caption-size);fill:var(--muted)}
 .wi .flag{font-size:11px;font-weight:600;fill:var(--bad)}
 .wi .flag.soft{fill:var(--muted);font-weight:500}
 .wi .fic{fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .wi .divider{stroke:var(--line);stroke-width:1}
 .wi .vdiv{stroke:var(--card-line);stroke-width:1}
 .wi .cnt-ic{fill:none;stroke:var(--c);color:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.wi .cnt-n{font-size:11.5px;fill:var(--ink);font-variant-numeric:tabular-nums}
+.wi .cnt-n{font-size:var(--tb-caption-size);fill:var(--ink);font-variant-numeric:tabular-nums}
 .wi .cnt.tot .cnt-ic{stroke:var(--muted);color:var(--muted)}
 .wi .cnt.tot .cnt-n{fill:var(--muted);font-weight:600}
 .wi .cnt.zero{opacity:.45}
@@ -732,7 +732,7 @@ a.fcard[data-item],a.fcard[data-item]:hover{text-decoration:none}
 .tbtn.primary:hover{filter:brightness(1.05)}
 .tbtn:disabled{opacity:.5;cursor:not-allowed}
 .rep{position:relative}
-.cmark{display:none;flex:none;font:600 11.5px var(--font);border:1px solid var(--card-line);background:var(--card);color:var(--muted);border-radius:999px;padding:2px 9px;cursor:pointer;white-space:nowrap}
+.cmark{display:none;flex:none;font:600 var(--tb-overline-size) var(--font);border:1px solid var(--card-line);background:var(--card);color:var(--muted);border-radius:999px;padding:2px 9px;cursor:pointer;white-space:nowrap}
 #reportDoc.cleaning .cmark{display:inline-block}
 .cmark:hover{border-color:var(--muted);color:var(--ink)}
 .cmark[aria-pressed="true"]{background:var(--sunk);border-color:var(--bad);color:var(--bad)}

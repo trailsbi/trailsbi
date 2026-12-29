@@ -151,7 +151,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .dsec{ margin: 0 0 16px; border: 1px solid var(--tb-border);
   border-radius: 12px; background: var(--tb-surface) }
 .dtitle{ margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--tb-border-subtle);
-  font-size: 15px; font-weight: 600; color: var(--tb-text-emphasis) }
+  font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis) }
 .dtitle .muted{ font-size: 13px; color: var(--tb-text-subtle) }
 .dtitle .ic{ color: var(--tb-entity-model) }
 .dexport{ margin-left: auto }
@@ -246,7 +246,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .fbtn:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
 /* Visuals on the page: under a line, with the visuals' icon in the heading. */
 .row2{ border-top: 1px solid var(--tb-border-subtle); margin: 0 18px; padding: 16px 0 18px }
-.tbar h5.phead{ text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 600 }
+.tbar h5.phead{ text-transform: none; letter-spacing: 0; font-size: var(--tb-heading-section-size); font-weight: 600 }
 .tbar h5.phead .cnt{ font-size: 14px; font-weight: 400; color: var(--tb-text-subtle) }
 .tsearch input{ width: 300px; height: 36px; padding: 0 12px 0 34px; border: 1px solid var(--tb-border); border-radius: 8px;
   background: var(--tb-surface); color: var(--tb-text-emphasis); font: inherit; font-size: 14px }
@@ -353,9 +353,9 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 /* Workspace zoom: the Lineage map's floating control, at the canvas's bottom right. */
 .zoom #wsZLevel, .zoom #mdZLevel{ min-width: 0; padding: 0 8px; border: 0; color: var(--tb-text-emphasis); font-size: var(--tb-ui-s-size); font-variant-numeric: tabular-nums }
 
-/* ---------- Filter (a page built with --filter) and Cleanup's List View, in the 2.0 parts ----------
+/* ---------- Filter (a page built with --filter) and Cleanup's List view, in the 2.0 parts ----------
    The chip is a toolbar button like Cleanup; the banner is a quiet strip in the report card; the
-   summary and List View are dialogs like the design system's popovers: 12px corners, the float shadow. */
+   summary and List view are dialogs like the design system's popovers: 12px corners, the float shadow. */
 .filter-chip{ height: 36px; gap: 8px; padding: 0 12px; border: 1px solid var(--tb-border); border-radius: 8px; background: var(--tb-surface);
   color: var(--tb-text-emphasis); font: 500 14px var(--tb-font-sans, inherit) }
 .filter-chip:hover{ border-color: var(--tb-border-control); background: var(--tb-surface-emphasis) }
@@ -368,7 +368,7 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
   box-shadow: var(--tb-shadow-menu) }
 #filterPop::backdrop, #cleanPop::backdrop{ background: rgba(0, 0, 0, .28) }
 #filterPop .fp-head, #cleanPop .fp-head{ padding: 16px 18px 6px }
-#filterPop h2, #cleanPop h2{ font-size: 16px; font-weight: 600; color: var(--tb-text-emphasis) }
+#filterPop h2, #cleanPop h2{ font-size: var(--tb-heading-section-size); font-weight: 600; color: var(--tb-text-emphasis) }
 #filterPop .ab-x, #cleanPop .ab-x{ width: 28px; height: 28px; margin: -4px -6px -4px 0; padding: 0; font-size: 0; color: var(--tb-text-subtle) }
 #filterBody{ gap: 14px; padding: 4px 18px 18px; font-size: 13px }
 #filterBody .fp-src{ color: var(--tb-text-subtle) }
@@ -384,7 +384,7 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 .fp-out summary{ font-weight: 600; color: var(--tb-text-emphasis) }
 .fp-out ul{ color: var(--tb-text-subtle) }
 .fp-note{ padding: 10px 12px; border: 0; border-radius: 8px; background: var(--tb-surface-muted); color: var(--tb-text-subtle) }
-/* List View: the search box and rows in the 2.0 parts, and the same checkboxes as on the page:
+/* List view: the search box and rows in the 2.0 parts, and the same checkboxes as on the page:
    a red cross under Leave out marked, a green tick under Keep only marked. */
 .cp-top{ padding: 6px 18px 10px }
 .cp-top .pop-find{ height: 36px; padding: 0 10px; border: 1px solid var(--tb-border); border-radius: 8px; background: var(--tb-surface) }
@@ -442,8 +442,8 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
   /* Each error, warning and info tile puts its icon before the number, on one row, centred in the tile. */
   #healthDoc .hstat:not(.hscore), #aiDoc .hstat:not(.hscore){ flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 0; padding: 14px 8px }
   #healthDoc .hstat:not(.hscore) .tb-kpi__label, #aiDoc .hstat:not(.hscore) .tb-kpi__label{ order: -1 }
-  #healthDoc .hstat:not(.hscore) b, #aiDoc .hstat:not(.hscore) b{ font-size: 24px }
-  #aiDoc .hscore{ grid-column: 1 / -1; min-height: 0; padding: 10px 14px }
+  #healthDoc .hstat:not(.hscore) b, #aiDoc .hstat:not(.hscore) b{ font-size: 22px }
+  #aiDoc .hscore{ grid-column: 1 / -1; min-height: 0; padding: 10px calc(var(--tb-act-size) + 12px) 10px 14px }
   .hscore .hring{ width: 40px; height: 40px }
   .hscore b{ font-size: 22px }
   /* Rule rows: one line of controls, centred on the name, with 10px above and below a wrapped name. */
@@ -464,7 +464,7 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 .wi .fic{ stroke: var(--tb-danger) }
 .wi .flag{ fill: var(--tb-danger); font-size: 12px; font-weight: 600 }
 
-/* List View: search full width, the Leave marked / Keep marked switch under it, chevrons to open and close. */
+/* List view: search full width, the Leave marked / Keep marked switch under it, chevrons to open and close. */
 #cleanPop .cp-top .pop-find{ flex: 1 }
 #cleanPop .cp-mode{ margin: 0 18px 6px; width: auto }
 #cleanPop .ct-tw.tb-tree__toggle{ width: 18px; height: 18px; border-radius: 4px }
@@ -476,7 +476,7 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
    indented one step; nothing wraps a model's contents in an outer card (the design system's tb-modellist). */
 #modelDoc .rep.mdl{ border: 0; border-radius: 0; background: transparent; overflow: visible; margin: 0 0 12px }
 #modelDoc .mdl > .rep-h{ min-height: 44px; padding: 0 12px; border: 1px solid var(--tb-border); border-radius: 10px;
-  background: var(--tb-surface); box-shadow: inset 3px 0 0 var(--tb-entity-model); font-size: 15px }
+  background: var(--tb-surface); box-shadow: inset 3px 0 0 var(--tb-entity-model); font-size: var(--tb-ui-size) }
 #modelDoc .mdl > .rep-h:hover{ border-color: var(--tb-border-control) }
 [data-icons="mono"] #modelDoc .mdl > .rep-h{ box-shadow: none }
 #modelDoc .mdl .mbody{ padding: 6px 0 0 18px }
@@ -491,3 +491,29 @@ svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle);
 .hscore > .hscore-hint .tb-icon{ color: inherit }
 .hscore > .hscore-hint:hover, .hscore > .hscore-hint[aria-expanded="true"]{ color: var(--tb-text-emphasis) }
 .hstats + .hscore-note{ margin: -8px 0 16px; max-width: none }
+
+/* Design check (29 Dec): Summary's count tables stack on phones as label and value lines. */
+@media (max-width: 600px){
+  .sum-tbl.tb-table--stack td{ padding: 4px 0; border: 0; text-align: right }
+  .sum-tbl.tb-table--stack tr{ padding: 8px 0 }
+  .sum-tbl.tb-table--stack td::before{ font-weight: 400 }
+}
+
+/* Design check (29 Dec): the readiness tile keeps room for its info icon, so the icon never sits over the % or
+   the label, and "structural readiness" wraps rather than being cut. On tablets it spans two columns. */
+.hscore:has(> .hscore-hint){ padding-right: calc(var(--tb-act-size) + 12px) }
+.hscore small{ white-space: normal; overflow-wrap: anywhere }
+@media (min-width: 601px) and (max-width: 1100px){
+  #aiDoc .hstats:has(.hscore){ grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
+  #aiDoc .hstats:has(.hscore) > .hscore{ grid-column: span 2 }
+}
+
+/* Design check (29 Dec): on a touch screen the small row actions (code, lineage, how to fix), the info icons and
+   the passed-rule links answer a 32px tap, with no change to how they look. */
+@media (hover: none), (max-width: 600px){
+  .macts :is(button, a), .rowact, .hscore-hint, .hcat-hint{ position: relative }
+  .macts :is(button, a)::after, .rowact::after, .hscore-hint::after, .hcat-hint::after{ content: ""; position: absolute;
+    top: calc(50% - 16px); bottom: calc(50% - 16px); left: min(0px, calc(50% - 16px)); right: min(0px, calc(50% - 16px)) }
+  .hpass li a{ display: inline-block; padding: 8px 0; margin: -8px 0 }
+  .hpass > summary{ padding: 8px 0; margin: -8px 0 }
+}

@@ -55,7 +55,12 @@
    Scope control, Lineage and Model need about 1250px on one row). */
 .toolbar.tb-toolbar{ flex-wrap: wrap }
 .toolbar .tbtn:hover{ border-color: var(--tb-border-control) }
-.toolbar .tbtn[aria-expanded="true"], .toolbar .tbtn.on{ border-color: var(--tb-text-emphasis) }
+.toolbar .tbtn[aria-expanded="true"]{ border-color: var(--tb-text-emphasis) }
+/* A toggle that is on (Cleanup): wash background, accent border and icon, the label in the emphasis text color,
+   so it reads at 4.5 to 1 or better in both themes (design check, 29 Dec). */
+.toolbar .tbtn.on{ border-color: var(--tb-accent); background: color-mix(in srgb, var(--tb-accent) 10%, var(--tb-surface));
+  color: var(--tb-text-emphasis); font-weight: 600 }
+.toolbar .tbtn.on .ic{ color: var(--tb-accent) }
 .tbtn .chev{ color: var(--tb-text-subtle) }
 .vcount{ background: var(--tb-text-emphasis); color: var(--tb-surface) }
 .toolbar label{ gap: 8px; color: var(--tb-text-emphasis); font-size: var(--tb-ui-size) }
@@ -135,7 +140,7 @@ svg.focusing .n:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle); 
   height: auto; padding: 2px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg);
   background: var(--tb-surface); box-shadow: var(--tb-shadow-float); overflow: visible;
 }
-.zoom button{ height: 32px; min-width: 32px; border-radius: var(--tb-radius-md); color: var(--tb-text-subtle); font-size: 16px }
+.zoom button{ height: 32px; min-width: 32px; border-radius: var(--tb-radius-md); color: var(--tb-text-subtle); font-size: var(--tb-heading-section-size) }
 .zoom button:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
 .zoom .zfit{ border-right: 0; color: var(--tb-text-subtle) }
 .zoom #zLevel{ min-width: 0; padding: 0 8px; border: 0; color: var(--tb-text-emphasis); font-size: var(--tb-ui-s-size); font-variant-numeric: tabular-nums }

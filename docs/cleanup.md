@@ -8,8 +8,8 @@ Tables, columns and measures that only the left-out items used then show in Heal
 
 1. Open the page, go to **Reports** and click **Cleanup**.
 2. Choose **Leave out marked**, or **Keep only marked** when four pages are live and everything else is a test.
-3. Mark reports, pages and visuals with their checkboxes, by clicking visuals on the page layout, or in **List View**, which has all of them with a search box. A marked box shows a red cross under **Leave out marked** and a green tick under **Keep only marked**. Switching between the two inverts the marks, so the same items stay left out.
-4. Click **Save Filters**. Your browser saves a [filter file](filter-file.md), such as `Sales filter.json`.
+3. Mark reports, pages and visuals with their checkboxes, by clicking visuals on the page layout, or in **List view**, which has all of them with a search box. A marked box shows a red cross under **Leave out marked** and a green tick under **Keep only marked**. Switching between the two inverts the marks, so the same items stay left out.
+4. Click **Save filters**. Your browser saves a [filter file](filter-file.md), such as `Sales filter.json`.
 
 Then build again with it:
 

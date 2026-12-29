@@ -20,7 +20,9 @@ function setRailItem(text) { $("railItem").textContent = text ? "· " + trunc(te
 (function () {
   var saved = null;
   try { saved = localStorage.getItem(SIDE_KEY); } catch (e) {}
-  if (saved === "collapsed") setSide(true, false);
+  // On a phone every canvas view (Lineage, Workspace, Model diagram) opens with Details closed to its side tab, so
+  // the map and its zoom show first; the side tab opens it.
+  if (saved === "collapsed" || (window.matchMedia && matchMedia("(max-width: 600px)").matches)) setSide(true, false);
   else if (saved === null) {            // first visit: the lineage map gets the full width
     var ls = $("side");
     ls.classList.add("collapsed");
@@ -161,9 +163,13 @@ function phonePop(pop) {
   // Set with priority, so they hold over the design system's own phone rule for these classes.
   function set(k, v) { pop.style.setProperty(k, v, "important"); }
   set("position", "fixed");
-  set("left", Math.round(c.left + 8) + "px");
+  // 8px from both edges: the content column's left, and the screen's right (the column's own right gutter
+  // would otherwise make that side 16px).
+  var left = Math.round(c.left + 8), right = Math.round(Math.min(c.right, document.documentElement.clientWidth) - 8);
+  if (document.documentElement.clientWidth - c.right < 12) right = document.documentElement.clientWidth - 8;
+  set("left", left + "px");
   set("right", "auto");
-  set("width", Math.round(c.width - 16) + "px");
+  set("width", (right - left) + "px");
   var foot = pop.closest(".rail-foot");
   if (foot) {                                              // Appearance: above the rail's foot
     var ft = foot.getBoundingClientRect().top;

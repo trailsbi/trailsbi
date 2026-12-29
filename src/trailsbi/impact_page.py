@@ -33,7 +33,7 @@ _STYLES = """
 .numbers li{margin:0}
 section.part{margin-top:22px}
 .part > .tb-panel{padding:14px 16px}
-.part h2{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--tb-text-emphasis)}
+.part h2{margin:0 0 10px;font-size:var(--tb-heading-section-size);font-weight:600;color:var(--tb-text-emphasis)}
 .part h2 > span{font-weight:400;color:var(--tb-text-subtle)}
 .part h3{margin:12px 0 6px;font-size:13px;font-weight:500;color:var(--tb-text)} .part h2 + h3{margin-top:0}
 .part ul{display:flex;flex-direction:column;gap:5px;margin:0;padding-left:18px;font-size:13px;line-height:1.5;color:var(--tb-text)}

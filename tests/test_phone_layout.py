@@ -142,7 +142,7 @@ def test_a_collapsed_report_folds_on_phones_too():
 def test_phone_popups_open_full_width_and_tiles_keep_one_row():
     js = _js("05-controls.js")
     assert "function phonePop" in js and "if (phonePop(pop)) return;" in js
-    assert 'set("width", Math.round(c.width - 16) + "px")' in js
+    assert 'set("width", (right - left) + "px")' in js
     assert "fitPop(menu)" in _js("21-phone.js")
     views = (WEB / "views.css").read_text(encoding="utf-8")
     assert "#modelDoc .rep.mdl{ border: 0;" in views
@@ -207,3 +207,21 @@ def test_appearance_close_sits_at_the_top_right_everywhere():
     assert "tb-popover__close appear-x" in (WEB / "page.html").read_text(encoding="utf-8")
     pages = (WEB.parent / "pages.py").read_text(encoding="utf-8")
     assert "tb-popover__close appear-x" in pages and "appear-hint-in" in pages
+
+
+def test_design_check_fixes():
+    page = (WEB / "page.html").read_text(encoding="utf-8")
+    for label in ("List view", "Clear marks", "Save filters", "Close cleanup view"):
+        assert f">{label}</button>" in page
+    assert '"sum-tbl tb-table--stack"' in _js("18-summary.js") and '"data-label": head[i - 1]' in _js(
+        "18-summary.js"
+    )
+    assert 'matchMedia("(max-width: 600px)").matches)) setSide(true, false)' in _js("05-controls.js")
+    views = (WEB / "views.css").read_text(encoding="utf-8")
+    assert ".hscore:has(> .hscore-hint){ padding-right: calc(var(--tb-act-size) + 12px) }" in views
+    assert "#aiDoc .hstat:not(.hscore) b{ font-size: 22px }" in views
+    assert ".macts :is(button, a)::after" in views
+    assert ".toolbar .tbtn.on .ic{ color: var(--tb-accent) }" in (WEB / "lineage.css").read_text(
+        encoding="utf-8"
+    )
+    assert "font-size:11.5px" not in (WEB / "styles.css").read_text(encoding="utf-8")

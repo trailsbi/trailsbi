@@ -142,7 +142,7 @@ def markdown(doc: dict) -> str:
 _STYLES = """
 /* The Scan board (26 Dec 2026): the count on top, three tiles, then one table for each kind of finding with
    its name and count in the first header cell. */
-.scan-status{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:600;color:var(--tb-text-emphasis)}
+.scan-status{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--tb-heading-section-size);font-weight:600;color:var(--tb-text-emphasis)}
 .scan-status.bad{color:var(--tb-danger)} .scan-status.ok{color:var(--tb-success)}
 .scan-status .ic{color:currentColor}
 .tb-kpis.scan-tiles{margin-top:14px;display:flex;gap:12px}

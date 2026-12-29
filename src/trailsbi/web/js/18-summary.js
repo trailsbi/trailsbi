@@ -139,8 +139,11 @@ function summaryNow() {
 function buildSummary() {
   var S = summaryNow(), depth = sumDepth(S);
   var table = function (title, head, rows) {               // the title is the first heading
-    return h("table", {"class": "sum-tbl"}, [h("tr", null, [title].concat(head).map(function (x) { return h("th", {scope: "col"}, x); }))]
-      .concat(rows.map(function (r) { return h("tr", null, r.map(function (x) { return h("td", null, typeof x === "number" ? x.toLocaleString("en-US") : x); })); })));
+    // tb-table--stack: on phones each row becomes label and value lines (the design system's stacked table).
+    return h("table", {"class": "sum-tbl tb-table--stack"}, [
+      h("thead", null, h("tr", null, [title].concat(head).map(function (x) { return h("th", {scope: "col"}, x); }))),
+      h("tbody", null, rows.map(function (r) { return h("tr", null, r.map(function (x, i) {
+        return h("td", i ? {"data-label": head[i - 1]} : null, typeof x === "number" ? x.toLocaleString("en-US") : x); })); }))]);
   };
   var section = function (body) { return h("section", {"class": "rep sum-body"}, body); };
   var button = function (label, title, act, primary) {
