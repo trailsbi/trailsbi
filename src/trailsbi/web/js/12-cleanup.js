@@ -408,9 +408,20 @@ $("cleanDone").addEventListener("click", function () { setCleanup(false); });
 /* Switching between Leave out marked and Keep only marked inverts the marks, so the same reports,
    pages and visuals stay left out: what was left out is now what isn't kept, and the other way
    round. Each is marked at the highest level that says it: a whole report, else a whole page,
-   else its visuals. With nothing marked there is nothing to invert. */
+   else its visuals. With nothing marked there is nothing to invert. Switching straight back, with no
+   mark changed in between, gives the marks as they were: when everything was left out, Keep only marked
+   has nothing to mark, and the marks must not be lost on the way back. */
 function cleanInvertTo(mode) {
   if (mode === CLEAN.mode) return;
+  function marksKey(set) { return Array.from(set).sort().join("\n"); }
+  var back = CLEAN.flip;
+  CLEAN.flip = null;
+  if (back && back.mode === mode && back.after === marksKey(CLEAN.marks)) {
+    CLEAN.mode = mode;
+    CLEAN.marks = new Set(back.marks);
+    cleanPaint();
+    return;
+  }
   if (!CLEAN.marks.size) { CLEAN.mode = mode; cleanPaint(); return; }
   cleanIndex();
   var next = new Set();
@@ -437,6 +448,7 @@ function cleanInvertTo(mode) {
       });
     }
   });
+  CLEAN.flip = {mode: CLEAN.mode, marks: Array.from(CLEAN.marks), after: marksKey(next)};
   CLEAN.mode = mode;
   CLEAN.marks = next;
   cleanPaint();

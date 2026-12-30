@@ -62,7 +62,7 @@ def flip(tmp_path, mode, marks, to):
         "      p.visuals.forEach(function (v) { if (cleanLeftOut('v', r.key, p.name, v.label)) o.push(r.key + '/' + p.name + '/' + v.label); });\n"
         "    }); }); return o; }\n"
         "var before = out();\n"
-        f"cleanInvertTo({json.dumps(to)});\n"
+        f"{json.dumps(to if isinstance(to, list) else [to])}.forEach(cleanInvertTo);\n"
         "var after = out();\n"
         "console.log(JSON.stringify([before, after, Array.from(CLEAN.marks).map(function (k) { return k.split(CSEP); }).sort(), CLEAN.mode]));\n",
         encoding="utf-8",
@@ -72,7 +72,7 @@ def flip(tmp_path, mode, marks, to):
     )
     assert done.returncode == 0, done.stderr
     before, after, marks_after, now = json.loads(done.stdout)
-    assert now == to
+    assert now == (to[-1] if isinstance(to, list) else to)
     return before, after, marks_after
 
 
@@ -111,6 +111,23 @@ def test_switching_back_gives_the_marks_again(tmp_path):
     first = [["v", "R1", "Overview", "Chart"], ["p", "R1", "Detail"]]
     _, _, inverted = flip(tmp_path, "exclude", first, "include")
     _, _, again = flip(tmp_path, "include", inverted, "exclude")
+    assert again == sorted(first)
+
+
+def test_everything_left_out_survives_switching_there_and_back(tmp_path):
+    """With every report left out, Keep only marked has nothing to mark; switching back restores the marks."""
+    every = [["r", "R1"], ["r", "R2"], ["r", "R3"]]
+    _, _, kept = flip(tmp_path, "exclude", every, "include")
+    assert kept == []
+    before, after, again = flip(tmp_path, "exclude", every, ["include", "exclude"])
+    assert again == sorted(every)
+    assert after == before
+
+
+def test_switching_there_and_back_keeps_the_marks_as_made(tmp_path):
+    """A visual marked on its own stays a visual mark after switching there and back."""
+    first = [["v", "R2", "Only", "Map"], ["v", "R1", "Overview", "Chart"]]
+    _, _, again = flip(tmp_path, "exclude", first, ["include", "exclude"])
     assert again == sorted(first)
 
 
