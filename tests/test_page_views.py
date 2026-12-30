@@ -246,9 +246,16 @@ def test_the_views_have_their_switches(fixtures, build):
     assert bar.index('id="hvViewBox"') < bar.index('id="ruleModeSeg"')  # the switch is at the right end
     assert bar.index('id="mdViewBox"') < bar.index('id="mdModeSeg"')
     assert 'id="sumDoc"' in page
-    end = page[page.index('class="rail-end"') : page.index("</nav>", page.index('class="rail-end"'))]
-    order = [end.index(x) for x in ('data-tab="sum"', 'id="themeBtn"', 'id="aboutBtn"')]
-    assert order == sorted(order)  # Summary is a round button at the end, above the theme and About
+    # 2.0 (the tool boards, 26 Dec 2026): Summary at the foot of the sidebar, after the views; Appearance and
+    # About at the right of the app bar.
+    body = page[page.index("<body") :]  # the design system's comments in <style> show the markup too
+    side = body[body.index('<aside class="tb-sidebar') : body.index("</aside>")]
+    order = [
+        side.index(x) for x in ('data-tab="graph"', 'data-tab="ai"', "tb-sidebar__spacer", 'data-tab="sum"')
+    ]
+    assert order == sorted(order)
+    bar = body[body.index('<header class="tb-appbar"') : body.index("</header>")]
+    assert bar.index('id="metaGen"') < bar.index('id="themeBtn"') < bar.index('id="aboutBtn"')
 
 
 def test_each_script_file_has_its_own_number():

@@ -1,0 +1,519 @@
+/* TrailsBI 2.0: the Model, Reports, Health, AI readiness and Summary views, restyled to the tool boards
+   (Model, Model code, Diagram, Reports, Cleanup, Health, AI readiness, Summary), on the views' existing markup.
+   Loaded after lineage.css. The rules from the first review of step 3 hold here too
+   (trailsbi-design-system README): action icons are the sidebar's, hover controls keep their room, left-out
+   items are hatched only, and Mono greys every entity colour and turns stripes into the border colour. */
+
+/* ---------- Shared: the row (Model rows, page cards, visual rows, findings, filters) ---------- */
+.card{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md, 8px); box-shadow: none;
+  background: var(--tb-surface); color: var(--tb-text-emphasis); overflow: hidden; padding: 6px 10px 6px 13px; gap: 8px }
+.card .bar{ width: 3px; background: var(--c) }
+.card:hover{ border-color: var(--tb-border-control) }
+.card.on{ border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 1px var(--tb-text-emphasis) }
+[data-icons="mono"] .card .bar{ display: none }
+
+/* The panel the views sit in: one width, centred, on the muted ground (Model, Health, AI readiness, Summary). */
+#modelDoc, #healthDoc, #aiDoc, #sumDoc{ max-width: none; margin: 0 }   /* no outer card: edge to edge with the toolbar */
+
+/* A section's heading: chevron first, then the 17px title and its counts (Model, Reports, Health boards). */
+.rep{ border: 1px solid var(--tb-border); border-radius: 12px; background: var(--tb-surface); margin: 0 0 16px }
+.rep-h{ gap: 10px; padding: 16px 18px 12px; border-bottom: 0; font-size: 17px; font-weight: 600; color: var(--tb-text-emphasis) }
+.rep-h:hover{ background: transparent }
+.rep-h .muted{ font-size: 13px; color: var(--tb-text-subtle) }
+.rep-chev{ order: -1; margin: 0 2px 0 0; width: 7px; height: 7px; border-width: 0 1.75px 1.75px 0; border-color: var(--tb-text-subtle);
+  transform: rotate(45deg) translateY(-2px) }
+.rep.collapsed .rep-chev{ transform: rotate(-45deg) translateY(0) }
+.rep.collapsed .rep-h{ padding-bottom: 16px }
+
+/* ---------- Model ---------- */
+.mdl .mbody{ padding: 0 18px 16px }
+.mrow{ min-height: 38px; margin-bottom: 6px; padding: 0 10px 0 13px }
+.mrow > .ic{ color: var(--c) }
+.mrow .mn{ font-weight: 600; color: var(--tb-text-emphasis) }
+.mrow .mn.hid{ color: var(--tb-text-emphasis) }
+.mrow .mt, .mrow .mk, .mrow .mk .ic{ color: var(--tb-text-subtle) }
+.mrow .mtw::before{ border-color: var(--tb-text-subtle); border-width: 0 1.75px 1.75px 0; border-style: solid }
+.macts{ gap: 6px; align-items: center }
+.macts button{ color: var(--tb-text-subtle); border-radius: 6px }
+.macts .mcodebtn{ min-width: var(--tb-act-size, 22px); height: var(--tb-act-size, 22px); padding: 0 4px; border: 1px solid var(--tb-border); font-size: 11px; font-weight: 600 }
+.macts .mcodebtn:hover, .macts .mcodebtn.on{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.macts .mlin{ display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size, 22px); height: var(--tb-act-size, 22px); padding: 0 }
+.macts .mlin:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.mrow .mhealth{ height: var(--tb-act-size, 22px); box-sizing: border-box; padding: 0 7px; border-radius: 6px; background: var(--tb-warning-subtle); color: var(--tb-warning); font-size: 12px; font-weight: 500 }
+.mrow .mhealth:hover{ background: color-mix(in srgb, var(--tb-warning) 18%, var(--tb-surface)) }
+.mrow .mcount{ background: var(--tb-surface-subtle); color: var(--tb-text); border-radius: 6px }
+pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); color: var(--tb-code-text); padding: 12px 14px; margin: 0 0 8px; font-size: 13px }
+.mrow.sel{ background: var(--tb-surface); border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 1px var(--tb-text-emphasis) }
+#modelDoc .mmore, #modelDoc .mshow{ color: var(--tb-accent) }
+/* Sort by: a secondary button with its own chevron, sized to its words, as on the Model board. */
+/* Sort by: its own menu like View options (the design system's tb-sortmenu), never the native picker. */
+.sortby{ position: relative; display: inline-flex; align-items: center; gap: 8px; color: var(--tb-text-subtle); font-size: 13px }
+.sortby[hidden]{ display: none }
+#mdSortBtn .ic{ stroke-width: var(--tb-icon-stroke); color: currentColor }
+#mdSortPop{ width: 240px; padding: 10px 8px 8px }
+#mdSortPop .tb-menu__item{ display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer }
+#mdSortPop .tb-menu__dir{ stroke-width: var(--tb-icon-stroke) }
+.mrow:not([data-g="table"]) .mn{ font-weight: 500 }
+
+/* ---------- Health and AI readiness ---------- */
+/* The numbers: tiles with the number on top in its severity's colour and the label under it. */
+.hstats{ gap: 12px; margin-bottom: 20px }
+.hstat{ flex-direction: column; align-items: flex-start; gap: 2px; min-height: 80px; padding: 14px 16px; border-radius: 12px }
+.hstat .bar{ display: none }
+.hstat b{ font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; color: var(--tb-text-emphasis) }
+.hstat small{ font-size: 13px; color: var(--tb-text-subtle) }
+.hstat[data-k="error"] b{ color: var(--tb-danger) }
+.hstat[data-k="warning"] b{ color: var(--tb-warning) }
+.hstat[data-k="info"] b{ color: var(--tb-info) }
+.hstat[data-k="pass"] b{ color: var(--tb-success) }
+.hstat.zero b{ color: var(--tb-text-emphasis) }   /* "0 errors" stays black, as on the AI readiness board */
+.hstat.on{ border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 1px var(--tb-text-emphasis) }
+.hscore{ flex-direction: row; align-items: center; gap: 14px }
+.hscore .hstat-t{ display: flex; flex-direction: column; gap: 2px }
+.hscore b{ color: var(--tb-text-emphasis) }
+.hring{ flex: none }
+.hring-track{ fill: none; stroke: var(--tb-border); stroke-width: 5 }
+.hring-fill{ fill: none; stroke: var(--tb-accent); stroke-width: 5; stroke-linecap: round }
+#aiDoc .pnote, #healthDoc .pnote{ margin: -6px 0 18px; font-size: 13px; color: var(--tb-text-subtle) }
+
+/* A category: a heading on the ground, its rules as rows under it (no card around it). */
+.hcat{ background: transparent; border: 0; border-radius: 0; margin: 0 0 6px; overflow: visible }
+.hcat > .rep-h, .hcat > .hcat-head > .rep-h{ padding: 10px 0 10px 4px }
+.hcat-head{ gap: 2px }
+.hcat-head > .rep-h{ flex: 0 1 auto; width: auto }
+.hcat-hint{ color: var(--tb-text-subtle) } .hcat-hint .tb-icon{ color: inherit }
+.hcat .hcat-note{ margin: 0 0 10px; max-width: none }
+.hcat .hbodywrap{ padding: 0 0 8px }
+.hrule{ margin-bottom: 8px }
+.hrule > summary{ min-height: 44px; padding: 0 14px 0 12px; border-radius: 10px; gap: 12px }
+.hrule > summary .bar{ display: none }
+.hrule[open] > summary, .hrule > summary.hit{ border-color: var(--tb-border-control); box-shadow: none }
+.hrule[open]{ border: 1px solid var(--tb-border); border-radius: 10px; background: var(--tb-surface) }
+.hrule[open] > summary{ border: 0; border-radius: 10px 10px 0 0 }
+.hrule > summary::before{ content: ""; flex: none; width: 6px; height: 6px; margin: 0 4px 0 2px;
+  border-right: 1.75px solid var(--tb-text-subtle); border-bottom: 1.75px solid var(--tb-text-subtle); transform: rotate(-45deg) }
+.hrule[open] > summary::before{ transform: rotate(45deg) translate(-2px, -1px) }
+.hbadge{ display: inline-flex; align-items: center; justify-content: center; min-width: 58px; height: 22px; padding: 0 8px;
+  border-radius: 6px; font-size: 12px; font-weight: 500 }
+.sev-error .hbadge, .hfind.sev-error .hbadge{ background: var(--tb-danger-subtle); color: var(--tb-danger) }
+.sev-warning .hbadge, .hfind.sev-warning .hbadge{ background: var(--tb-warning-subtle); color: var(--tb-warning) }
+.sev-info .hbadge, .hfind.sev-info .hbadge{ background: var(--tb-info-subtle); color: var(--tb-info) }
+.hname{ font-size: 14px; font-weight: 500; color: var(--tb-text-emphasis) }
+.hsrc{ border-color: var(--tb-border); color: var(--tb-text-subtle); border-radius: 6px; padding: 0 6px }
+/* The rule's count shows with the row's actions: on hover, or all the time when View options' Actions on hover
+   is off. Its room is kept, and it is in the subtle text colour. */
+.hcnt{ background: none; padding: 0; font-size: 13px; font-weight: 600; color: var(--tb-text-subtle); opacity: 0 }
+.hrule > summary:hover .hcnt, .hrule > summary:focus-within .hcnt, body.show-actions .hrule > summary .hcnt{ opacity: 1 }
+@media (hover: none){ .hrule > summary .hcnt{ opacity: 1 } }
+/* How to fix: a wrench beside the count, a hover control like the row's other actions (its room is kept,
+   and View options' "Actions on hover" switched off shows it all the time). UI icons stay in the text colour. */
+.macts .mfix{ width: var(--tb-act-size, 22px); height: var(--tb-act-size, 22px); padding: 0; justify-content: center; border-radius: 6px; color: var(--tb-text-subtle) }
+.macts .mfix:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.hbody{ padding: 0 14px 14px 40px }
+.hbody > p, .hbody > p.muted{ margin: 0 0 10px; font-size: 13px; color: var(--tb-text) }
+.hbody .pcards .fcard{ min-height: 32px; padding-top: 4px; padding-bottom: 4px; margin-bottom: 6px }
+.hbody .pcards .fcard .fname{ font-weight: 500 }
+.hrow .htbl::before{ content: none }
+.hrow .htbl{ color: var(--tb-text-subtle) }
+.hrow .hchip{ border-color: var(--tb-border); border-radius: 6px; color: var(--tb-text-subtle) }
+.hbody .hmore, .hbody .mmore{ color: var(--tb-accent) }
+.hpass{ margin: 4px 0 6px 4px; font-size: 13px; color: var(--tb-text-subtle) }
+.hpass .hok{ color: var(--tb-success) }
+.hpass a{ color: var(--tb-text) }
+
+/* ---------- Summary ---------- */
+#sumDoc .hstats{ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px }
+#sumDoc .hstat{ position: relative; min-height: 70px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto;
+  grid-template-areas: "n ic" "l l"; align-items: start; row-gap: 2px }
+#sumDoc .hstat .ic{ grid-area: ic; color: var(--c); margin-top: 2px }
+#sumDoc .hstat b{ grid-area: n; font-size: 22px; color: var(--tb-text-emphasis) }
+#sumDoc .hstat small{ grid-area: l; font-size: 12px; white-space: normal }
+#sumDoc .rep{ border-radius: 12px; overflow: hidden }
+#sumDoc table{ font-size: 13px }
+#sumDoc th{ font-size: 12px; font-weight: 600; color: var(--tb-text-emphasis) }
+/* The score tile is wider than the counts beside it, as on the AI readiness board. */
+.hstats:has(.hscore){ grid-template-columns: minmax(0, 1.25fr) repeat(4, minmax(0, 1fr)) !important }
+.hstats:has(.hscore) .hstat:last-child:nth-child(4){ grid-column: auto }
+.hscore small{ white-space: nowrap }
+.sum-top{ margin-bottom: 16px }
+.sum-top .tbtn-primary{ background: var(--tb-brand); color: var(--tb-brand-text); border-color: transparent }
+.sum-top .tbtn-primary:hover{ background: color-mix(in srgb, var(--tb-brand) 86%, var(--tb-surface)); color: var(--tb-brand-text) }
+.sum-body{ padding: 4px 16px 4px }
+.sum-tbl th, .sum-tbl td{ padding: 6px 0 6px 10px; border-bottom-color: var(--tb-border-subtle); color: var(--tb-text-emphasis) }
+.sum-tbl th{ font-size: 12px; font-weight: 600 }
+.sum-tbl th:first-child{ font-size: 14px }
+.sum-tbl th:first-child, .sum-tbl td:first-child{ padding-left: 0 }
+.sum-body p{ padding: 10px 0; border-top-color: var(--tb-border-subtle); color: var(--tb-text-subtle) }
+
+/* ---------- Model diagram (Diagram board) ---------- */
+/* Each model is its own outer card, as tables are in Details and reports are in Reports.
+   Its header holds the name, the counts and, at the right, that model's Export. */
+.dsec{ margin: 0 0 16px; border: 1px solid var(--tb-border);
+  border-radius: 12px; background: var(--tb-surface) }
+.dtitle{ margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--tb-border-subtle);
+  font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis) }
+.dtitle .muted{ font-size: 13px; color: var(--tb-text-subtle) }
+.dtitle .ic{ color: var(--tb-entity-model) }
+.dexport{ margin-left: auto }
+.dexport .pop{ left: auto; right: 0; border-radius: 10px }
+.dexport .tbtn{ height: 32px; gap: 6px; padding: 0 10px; font-size: 13px; font-weight: 500 }
+.dexport .tbtn > span{ margin: 0 }
+.dbody{ overflow-x: auto; border-radius: 0 0 12px 12px }
+.dwrap{ border: 0; border-radius: 0; background: transparent }
+.dsec > p{ margin: 0; padding: 14px 18px }
+.dcanvas{ background: transparent }
+/* A table: a white card with its kind's 3px stripe along the top, rounded 10px. */
+.dcard{ border: 1px solid var(--tb-border); border-top: 3px solid var(--c); border-left-width: 1px; border-radius: 10px;
+  background: var(--tb-surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .04) }
+.dcard:hover{ border-color: var(--tb-border-control); border-top-color: var(--c) }
+.dcard.sel{ box-shadow: 0 0 0 1px var(--tb-text-emphasis) }
+.dcard.sel::after{ border: 0 }
+.dcard.sel, .dcard.sel:hover{ border-color: var(--tb-text-emphasis); border-top-color: var(--c) }
+.dcard.lit{ border-color: var(--tb-border-control); border-top-color: var(--c); box-shadow: var(--tb-shadow-card, 0 1px 2px rgba(0,0,0,.06)) }
+[data-icons="mono"] .dcard{ border-top-width: 1px; border-top-color: var(--tb-border) }
+[data-icons="mono"] .dcard:hover, [data-icons="mono"] .dcard.lit{ border-top-color: var(--tb-border-control) }
+[data-icons="mono"] .dcard.sel, [data-icons="mono"] .dcard.sel:hover{ border-top-color: var(--tb-text-emphasis) }
+.dhead{ background: var(--tb-surface); border-bottom-color: var(--tb-border-subtle); font-weight: 600 }
+.dhead b{ font-weight: 600; color: var(--tb-text-emphasis) }
+.dcard.hid .dhead b{ color: var(--tb-text-emphasis) }
+.dfield{ color: var(--tb-text-emphasis) }
+.dfield.hid span{ color: var(--tb-text) }
+.dfield.keyhl{ background: var(--tb-surface-emphasis); box-shadow: none }   /* no side stripe on columns */
+/* Relationships: quiet grey lines; the one in focus, and the path being traced, in the emphasis colour. */
+.dlines .line{ stroke: var(--tb-text-muted); stroke-width: 1.25 }
+.dlines .drel:hover .line, .dlines .drel.sel .line, .dlines .drel.lit .line, .dlines .drel.run .line{ stroke: var(--tb-text-emphasis); stroke-width: 1.75 }
+.dlines .darrow rect, .dlines .dmark rect{ fill: var(--tb-surface); stroke: var(--tb-border) }
+.dlines .darrow path{ fill: var(--tb-text-subtle) }
+.dlines .dmark text{ fill: var(--tb-text-subtle); font-weight: 600 }
+.dlines .drel.sel .darrow rect, .dlines .drel:hover .darrow rect, .dlines .drel.lit .darrow rect, .dlines .drel.run .darrow rect,
+.dlines .drel.sel .dmark rect, .dlines .drel:hover .dmark rect, .dlines .drel.lit .dmark rect, .dlines .drel.run .dmark rect,
+.dlines .dbar.run rect, .dlines .dbar.lit rect{ stroke: var(--tb-text-emphasis); fill: var(--tb-surface) }
+.dlines .drel.sel .darrow path, .dlines .drel:hover .darrow path, .dlines .drel.lit .darrow path, .dlines .drel.run .darrow path{ fill: var(--tb-text-emphasis) }
+.dlines .drel.sel .dmark text, .dlines .drel:hover .dmark text, .dlines .drel.lit .dmark text, .dlines .drel.run .dmark text,
+.dlines .dbar.run text, .dlines .dbar.lit text{ fill: var(--tb-text-emphasis) }
+.dnote{ color: var(--tb-text-subtle); font-size: 11px; font-weight: 600 }
+#mdSide .pane h2 .tag{ border-radius: 6px; border-color: var(--tb-border); color: var(--tb-text-subtle) }
+#mdSide .pane h2 .tag.bad{ color: var(--tb-danger); border-color: transparent; background: var(--tb-danger-subtle) }
+
+/* ---------- Reports (Reports board) ---------- */
+#reportDoc .rep{ overflow: visible }
+#reportDoc .rep-h{ padding: 18px 18px 10px }
+#reportDoc .rep.collapsed .rep-h{ padding-bottom: 18px }   /* collapsed: the same room above and below */
+/* Pages, the page's layout and its filters sit side by side in the card, as three panels with gaps between. */
+.row1{ grid-template-columns: 230px minmax(0, 1fr) 230px; gap: 16px; padding: 0 18px 18px; height: 400px }
+.rep.fcollapsed .row1{ grid-template-columns: 230px minmax(0, 1fr) 38px }
+/* Narrower screens: Filters go under the pages, so the layout takes both rows and the full width. */
+@media (max-width: 1180px){
+  .row1, .rep.fcollapsed .row1{ grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: minmax(120px, 1fr) auto }
+  .rside{ border-right: 0 }
+  .rfilters, .rep.fcollapsed .rfilters{ border: 1px solid var(--tb-border); border-radius: 12px; overflow: auto }
+  .rep.fcollapsed .rfilters{ padding: 8px 12px }
+}
+.rside{ border-right: 0; padding: 0; overflow: auto }
+.rep h5, .rep h5.phead{ margin: 0 0 8px; padding: 0; border-bottom: 0; font-size: 11px; font-weight: 600; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--tb-text-emphasis); justify-content: flex-start; gap: 6px }
+.rep h5.phead .cnt{ color: var(--tb-text-emphasis); font-weight: 600 }
+/* A page: a 10px card, its stripe in the page colour, the open page with the dark ring. */
+.pcard{ padding: 10px 12px 10px 15px; border-radius: 10px; align-items: flex-start; margin-bottom: 10px }
+.pcard > .ic{ margin-top: 2px }
+.pcard .ct b{ font-size: 14px; font-weight: 600; color: var(--tb-text-emphasis) }
+.pcard .ct b.hid{ color: var(--tb-text-emphasis) }
+.pcard .ct small{ font-size: 12px; color: var(--tb-text-subtle) }
+.pcard.on{ border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 1px var(--tb-text-emphasis) }
+.pcard.match{ background: color-mix(in srgb, var(--tb-accent) 8%, var(--tb-surface)); border-color: var(--tb-accent) }
+/* The page's layout: a muted panel with the page drawn on it. */
+.rcanvas{ border: 1px solid var(--tb-border); border-radius: 12px; background: var(--tb-surface-muted); padding: 14px }
+.pv-page{ fill: var(--tb-surface) }
+.pv-box rect{ fill: color-mix(in srgb, var(--tb-entity-visual) 7%, var(--tb-surface)); stroke: var(--tb-border) }
+.pv-box:hover > rect:first-child{ stroke: var(--tb-border-control) }
+.pv-box.hl rect, .pv-box.sel rect{ fill: color-mix(in srgb, var(--tb-entity-visual) 7%, var(--tb-surface)); stroke: var(--tb-text-emphasis); stroke-width: 2 }
+.pv-box.pv-other > rect{ fill: var(--tb-surface-muted); stroke: var(--tb-border) }
+.pv-box text{ fill: var(--tb-text-emphasis) }
+.pv-box text.sub{ fill: var(--tb-text-subtle) }
+.pv-ico{ stroke: var(--tb-entity-visual); color: var(--tb-entity-visual) }
+.pv-act g *{ stroke: var(--tb-text-subtle) }
+.pv-act:hover g *{ stroke: var(--tb-text-emphasis) }
+.pv-act rect.bg{ fill: var(--tb-surface) }
+.pv-act:hover rect.bg{ fill: var(--tb-surface-emphasis) }
+/* Filters: their own panel, sentence-case headings with the count beside them. */
+.rfilters{ border: 1px solid var(--tb-border); border-radius: 12px; background: var(--tb-surface); padding: 12px 12px 14px }
+.fhead{ margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid var(--tb-border-subtle); font-size: 13px; font-weight: 600; color: var(--tb-text-emphasis) }
+.fsec h5{ text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; margin: 0 0 8px }
+.fsec h5 .vfcount, .fsec h5 .pfcount, .fsec h5 > span{ font-weight: 400; color: var(--tb-text-subtle) }
+.fempty{ margin: 0 0 10px; font-size: 12px; color: var(--tb-text-subtle) }
+.rfilters .fcard{ min-height: 40px; border-radius: 8px; margin-bottom: 6px }
+.fbtn{ color: var(--tb-text-subtle); border-radius: 6px }
+.fbtn:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+/* Visuals on the page: under a line, with the visuals' icon in the heading. */
+.row2{ border-top: 1px solid var(--tb-border-subtle); margin: 0 18px; padding: 16px 0 18px }
+.tbar h5.phead{ text-transform: none; letter-spacing: 0; font-size: var(--tb-heading-section-size); font-weight: 600 }
+.tbar h5.phead .cnt{ font-size: 14px; font-weight: 400; color: var(--tb-text-subtle) }
+.tsearch input{ width: 300px; height: 36px; padding: 0 12px 0 34px; border: 1px solid var(--tb-border); border-radius: 8px;
+  background: var(--tb-surface); color: var(--tb-text-emphasis); font: inherit; font-size: 14px }
+.tsearch .ic{ left: 12px; color: var(--tb-text-subtle) }
+.vrow{ padding: 12px 14px 12px 15px; border-radius: 10px; margin-bottom: 10px }
+.vrow.on{ background: var(--tb-surface); border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 1px var(--tb-text-emphasis) }
+.vrow.hl{ background: color-mix(in srgb, var(--tb-accent) 6%, var(--tb-surface)) }
+.vname b{ font-size: 13px; font-weight: 600; color: var(--tb-text-emphasis) }
+.vtype{ font-size: 12px; color: var(--tb-text-subtle) }
+.vfields .role, .role{ font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--tb-text) }
+.rowact{ color: var(--tb-text-subtle); border-radius: 6px }
+.rowact:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+/* A field in a well: a small bordered chip with its kind's icon, no stripe. */
+.fcard.fchip{ min-height: 28px; padding: 3px 9px; border-radius: 6px; gap: 6px }
+.fcard.fchip .bar{ display: none }
+.fcard.fchip > .ic{ color: var(--c) }
+.fcard.fchip .fname{ font-size: 13px; font-weight: 500 }
+.fcard.fchip small{ color: var(--tb-text-subtle) }
+.fchip .fact{ background: var(--tb-surface) }
+.fchip .fact button{ color: var(--tb-text-subtle) }
+.fchip .fact button:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.fcard.fchip.is-bad{ border-color: color-mix(in srgb, var(--tb-danger) 40%, var(--tb-border)) }
+.fcard.fchip.is-bad .fname{ color: var(--tb-danger) }
+.macts .ic, .rowact .ic{ color: currentColor }   /* action icons in the text colour (UI icons stay neutral) */
+
+/* ---------- Cleanup (Cleanup board) ---------- */
+.cbar{ top: 0; margin: 0 0 16px;   /* under the toolbar, never cut off at the top */ padding: 10px 12px; border: 1.5px solid var(--tb-text-emphasis); border-radius: 12px;
+  background: var(--tb-surface); box-shadow: var(--tb-shadow-float) }
+.cbar .seg{ background: var(--tb-track, var(--tb-surface-subtle)) }
+.cbar .seg button[aria-pressed="true"]{ background: var(--tb-surface); color: var(--tb-text-emphasis); font-weight: 500;
+  box-shadow: var(--tb-shadow-segment), 0 0 0 1px var(--tb-border) }
+.cbar .cb-count{ font-size: 13px; color: var(--tb-text-subtle) }
+.cbar .tbtn.primary, .tbtn.primary{ background: var(--tb-brand); color: var(--tb-brand-text); border-color: transparent }
+.cbar .tbtn.primary:hover, .tbtn.primary:hover{ background: color-mix(in srgb, var(--tb-brand) 86%, var(--tb-surface)); color: var(--tb-brand-text) }
+#reportDoc .rep-mark{ top: 16px; right: 18px }   /* the chevron moved to the left of the title */
+/* The diagram's Details pane, with nothing selected: the legend under the hint. */
+.pane h3.dleg-h{ display: block; margin: 22px 0 0; padding: 0; border: 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--tb-text-subtle) }
+.dleg{ display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--tb-text) }
+.dleg-line{ stroke: var(--tb-text-subtle); stroke-width: 1.4; fill: none }
+.dleg-mark{ display: inline-flex; justify-content: center; color: var(--tb-text-subtle); font-size: 13px }
+
+/* Cleanup marks are checkboxes (Cleanup board). Marked: a red cross under "Leave out marked",
+   a green tick under "Keep only marked". A box marked through its report or page is paler. */
+.cmark{ display: none; align-items: center; gap: 8px; padding: 0; border: 0; border-radius: 4px; background: none;
+  color: var(--tb-text-subtle); font: 500 13px var(--tb-font-sans, inherit); cursor: pointer }
+#reportDoc.cleaning .cmark{ display: inline-flex }
+.cmark:hover{ color: var(--tb-text-emphasis) }
+.cm-box{ display: inline-flex; align-items: center; justify-content: center; flex: none; width: 16px; height: 16px;
+  box-sizing: border-box; border: 1.5px solid var(--tb-border-control); border-radius: 4px; background: var(--tb-surface) }
+.cmark:hover .cm-box{ border-color: var(--tb-text-subtle) }
+.cm-box .ic{ display: none; color: var(--tb-surface); stroke-width: 2.6 }
+.cmark[aria-pressed="true"] .cm-box{ border-color: var(--tb-danger-emphasis); background: var(--tb-danger-emphasis) }
+.cmark[aria-pressed="true"] .cm-cross{ display: block }
+.c-in .cmark[aria-pressed="true"] .cm-box{ border-color: var(--tb-success); background: var(--tb-success) }
+.c-in .cmark[aria-pressed="true"] .cm-cross{ display: none }
+.c-in .cmark[aria-pressed="true"] .cm-tick{ display: block }
+.cmark.inherited{ cursor: default }
+.cmark.inherited .cm-box{ opacity: .5 }
+.cmark:focus-visible{ outline: 2px solid var(--tb-focus, var(--tb-text-emphasis)); outline-offset: 2px }
+/* Where each one sits: a visual row's box comes first; a page's at its top right; the report's in its header. */
+.vname > .cmark{ order: -1 }
+.pwrap > .cmark{ top: 12px; right: 12px; transform: none }
+#reportDoc.cleaning .pwrap > .pcard{ padding-right: 36px }
+/* On the layout: the box at the visual's top right, and "Left out" at its bottom left. */
+.pv-cmark, .pv-outl{ display: none; pointer-events: none }
+#reportDoc.cleaning .pv-cmark{ display: inline }
+#reportDoc.cleaning .pv-box .pv-act{ display: none }
+#reportDoc.cleaning .pv-box.is-out .pv-outl{ display: inline }
+.pv-box .pv-cmark rect.cm-bg{ fill: var(--tb-surface); stroke: var(--tb-border-control); stroke-width: 1.5 }
+.pv-cmark path{ display: none; fill: none; stroke: var(--tb-surface); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+.pv-box.is-marked .pv-cmark rect.cm-bg{ fill: var(--tb-danger-emphasis); stroke: var(--tb-danger-emphasis) }
+.pv-box.is-marked .pv-cmark .cm-cross{ display: inline }
+.c-in .pv-box.is-marked .pv-cmark rect.cm-bg{ fill: var(--tb-success); stroke: var(--tb-success) }
+.c-in .pv-box.is-marked .pv-cmark .cm-cross{ display: none }
+.c-in .pv-box.is-marked .pv-cmark .cm-tick{ display: inline }
+#reportDoc.cleaning .pv-box .pv-outl text{ fill: var(--tb-text-subtle); font-weight: 500 }
+.dexport .dexp-btn{ display: inline-flex; align-items: center; gap: 6px }
+
+/* ---------- Workspace (Workspace board) ---------- */
+/* Cards: rounded 10px, the kind's 3px stripe, 13px name, 12px line, a 30px footer of counts. */
+.wi .box{ fill: var(--tb-surface); stroke: var(--tb-border); stroke-width: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .04)) }
+.wi.k-external .box{ stroke: var(--tb-border-control); stroke-dasharray: 5 3 }
+.wi .ico{ stroke-width: var(--tb-icon-stroke, 1.75) }
+.wi .t1{ font-size: 13px; font-weight: 600; fill: var(--tb-text-emphasis) }
+.wi .t2{ font-size: 12px; fill: var(--tb-text-subtle) }
+.wi .divider{ stroke: var(--tb-border-subtle) }
+.wi .cnt-ic{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke, 1.75) }
+.wi .cnt-n{ font-size: 12px; fill: var(--tb-text-subtle); font-weight: 400 }
+.wi .cnt.zero{ opacity: .5 }
+.wi .act > rect{ fill: transparent; stroke: none }
+.wi .act:hover > rect{ fill: var(--tb-surface-emphasis) }
+.wi .act .aic{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke, 1.75) }
+.wi .act:hover .aic{ stroke: var(--tb-text-emphasis); color: var(--tb-text-emphasis) }
+.wi:hover .box{ stroke: var(--tb-border-control); stroke-width: 1 }
+svg.focusing .wi:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle); stroke-width: 1 }   /* on the path: tb-node--connected */
+.wi.focus .box{ stroke: var(--tb-text-emphasis); stroke-width: 2 }
+.wi:focus-visible:not(.focus) .box{ stroke: var(--tb-text-emphasis); stroke-width: 2; stroke-dasharray: none }
+.wi.match .box{ fill: color-mix(in srgb, var(--tb-warning-subtle, #FEF3C7) 60%, var(--tb-surface)); stroke: var(--tb-text-emphasis); stroke-width: 1 }
+[data-icons="mono"] .wi rect.bar{ display: none }
+/* The Details pane: the board's Legend heading, and a dashed box for a model from another workspace. */
+#wsPanel .legend{ margin-top: 10px }
+.lg-dash{ display: inline-block; width: 16px; height: 12px; box-sizing: border-box; margin: 0 1px;
+  border: 1.5px dashed var(--tb-entity-model); border-radius: 3px }
+/* Workspace zoom: the Lineage map's floating control, at the canvas's bottom right. */
+.zoom #wsZLevel, .zoom #mdZLevel{ min-width: 0; padding: 0 8px; border: 0; color: var(--tb-text-emphasis); font-size: var(--tb-ui-s-size); font-variant-numeric: tabular-nums }
+
+/* ---------- Filter (a page built with --filter) and Cleanup's List view, in the 2.0 parts ----------
+   The chip is a toolbar button like Cleanup; the banner is a quiet strip in the report card; the
+   summary and List view are dialogs like the design system's popovers: 12px corners, the float shadow. */
+.filter-chip{ height: 36px; gap: 8px; padding: 0 12px; border: 1px solid var(--tb-border); border-radius: 8px; background: var(--tb-surface);
+  color: var(--tb-text-emphasis); font: 500 14px var(--tb-font-sans, inherit) }
+.filter-chip:hover{ border-color: var(--tb-border-control); background: var(--tb-surface-emphasis) }
+.filter-chip .ic{ color: var(--tb-text-subtle) }
+.filter-chip:focus-visible{ outline: 2px solid var(--tb-focus, var(--tb-text-emphasis)); outline-offset: 2px }
+.rep-filter{ gap: 8px; margin: 0 18px 12px; padding: 8px 12px; border: 1px solid var(--tb-border-subtle); border-radius: 8px;
+  background: var(--tb-surface-muted); color: var(--tb-text-subtle); font-size: 13px }
+.rep-filter .ic{ color: var(--tb-text-subtle) }
+#filterPop, #cleanPop{ border: 1px solid var(--tb-border); border-radius: 12px; background: var(--tb-surface); color: var(--tb-text-emphasis);
+  box-shadow: var(--tb-shadow-menu) }
+#filterPop::backdrop, #cleanPop::backdrop{ background: rgba(0, 0, 0, .28) }
+#filterPop .fp-head, #cleanPop .fp-head{ padding: 16px 18px 6px }
+#filterPop h2, #cleanPop h2{ font-size: var(--tb-heading-section-size); font-weight: 600; color: var(--tb-text-emphasis) }
+#filterPop .ab-x, #cleanPop .ab-x{ width: 28px; height: 28px; margin: -4px -6px -4px 0; padding: 0; font-size: 0; color: var(--tb-text-subtle) }
+#filterBody{ gap: 14px; padding: 4px 18px 18px; font-size: 13px }
+#filterBody .fp-src{ color: var(--tb-text-subtle) }
+#filterBody code{ font-family: var(--tb-font-mono, monospace); font-size: 12px; color: var(--tb-text-emphasis) }
+.fp-tally{ gap: 8px; background: none; border: 0; border-radius: 0 }
+.fp-tally div{ padding: 10px 12px; border: 1px solid var(--tb-border); border-radius: 10px; background: var(--tb-surface) }
+.fp-tally b{ font-size: 18px; font-weight: 600; color: var(--tb-text-emphasis) }
+.fp-tally span{ color: var(--tb-text-subtle) }
+.fp-kind{ height: 20px; display: inline-flex; align-items: center; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 500;
+  background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.fp-n{ color: var(--tb-text-subtle) }
+.fp-rule.none .fp-n{ color: var(--tb-danger) }
+.fp-out summary{ font-weight: 600; color: var(--tb-text-emphasis) }
+.fp-out ul{ color: var(--tb-text-subtle) }
+.fp-note{ padding: 10px 12px; border: 0; border-radius: 8px; background: var(--tb-surface-muted); color: var(--tb-text-subtle) }
+/* List view: the search box and rows in the 2.0 parts, and the same checkboxes as on the page:
+   a red cross under Leave out marked, a green tick under Keep only marked. */
+.cp-top{ padding: 6px 18px 10px }
+.cp-top .pop-find{ height: 36px; padding: 0 10px; border: 1px solid var(--tb-border); border-radius: 8px; background: var(--tb-surface) }
+.cp-top .pop-find:focus-within{ border-color: var(--tb-border-control); box-shadow: none }
+.cp-top .pop-find input{ color: var(--tb-text-emphasis); font-size: 13px }
+.cp-top .muted{ color: var(--tb-text-subtle) }
+.ct-group{ color: var(--tb-text-subtle) }
+.ct-row{ min-height: 30px; padding: 2px 6px; border-radius: 6px; color: var(--tb-text-emphasis) }
+.ct-row:hover{ background: var(--tb-surface-emphasis) }
+.ct-row .ct-side{ color: var(--tb-text-subtle) }
+.ct-row.is-out .ct-l{ color: var(--tb-text-subtle) }
+.ct-row input[type="checkbox"]{ -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0; box-sizing: border-box;
+  border: 1.5px solid var(--tb-border-control); border-radius: 4px; background: var(--tb-surface) center / 12px 12px no-repeat; cursor: pointer }
+.ct-row input[type="checkbox"]:checked{ border-color: var(--tb-danger-emphasis); background-color: var(--tb-danger-emphasis); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l6 6M11 5l-6 6'/%3E%3C/svg%3E") }
+#cleanPop.c-in .ct-row input[type="checkbox"]:checked{ border-color: var(--tb-success); background-color: var(--tb-success); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4'/%3E%3C/svg%3E") }
+.ct-row input[type="checkbox"]:disabled{ opacity: .5; cursor: default }
+.ct-row input[type="checkbox"]:focus-visible{ outline: 2px solid var(--tb-focus, var(--tb-text-emphasis)); outline-offset: 2px }
+/* In dark the boxes are light, so the cross and tick are drawn in the dark surface colour, as on the page. */
+:root[data-theme="dark"] .ct-row input[type="checkbox"]:checked{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317181B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l6 6M11 5l-6 6'/%3E%3C/svg%3E") }
+:root[data-theme="dark"] #cleanPop.c-in .ct-row input[type="checkbox"]:checked{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317181B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4'/%3E%3C/svg%3E") }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .ct-row input[type="checkbox"]:checked{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317181B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l6 6M11 5l-6 6'/%3E%3C/svg%3E") }
+  :root:not([data-theme="light"]) #cleanPop.c-in .ct-row input[type="checkbox"]:checked{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317181B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4'/%3E%3C/svg%3E") }
+}
+
+/* One size for every action on an entity card or row (the design system's --tb-act-size and --tb-act-icon): the
+   size of the buttons on Lineage cards. Actions show on hover or focus only, unless View options' "Show actions on
+   hover only" is off (body.show-actions). */
+.fact-btn{ width: var(--tb-act-size, 22px); height: var(--tb-act-size, 22px); padding: 0; align-items: center; justify-content: center }
+.dhead .dlin{ display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size, 22px); height: var(--tb-act-size, 22px);
+  margin-left: auto; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--tb-text-subtle); cursor: pointer; opacity: 0 }
+.dhead .dlin:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.dhead .dlin .ic{ color: currentColor; stroke-width: var(--tb-icon-stroke) }
+.dcard:hover .dlin, .dcard:focus-within .dlin, body.show-actions .dhead .dlin{ opacity: 1 }
+@media (hover: none){ .dhead .dlin{ opacity: 1 } }
+
+/* Severity icons (the design system's sev_* marks): coloured like their severity, before the word. */
+.hstat .tb-kpi__label{ display: flex; align-items: center; gap: 6px }
+.hstat[data-k="error"] .tb-icon, .tb-sevcount--danger .tb-icon, .sev-error .hbadge .tb-icon{ color: var(--tb-danger) }
+.hstat[data-k="warning"] .tb-icon, .tb-sevcount--warning .tb-icon, .sev-warning .hbadge .tb-icon{ color: var(--tb-warning) }
+.hstat[data-k="info"] .tb-icon, .tb-sevcount--info .tb-icon, .sev-info .hbadge .tb-icon{ color: var(--tb-info) }
+.hstat[data-k="pass"] .tb-icon{ color: var(--tb-success) }
+.hstat.zero .tb-icon{ color: var(--tb-text-subtle) }
+.hbadge.tb-badge--severity{ gap: 4px }
+.hpill{ display: inline-flex; align-items: center; gap: 3px }
+.hcat .rep-h .tb-sevcounts{ margin-left: 4px; font-weight: 400 }
+@media (max-width: 600px){
+  .hbadge.tb-badge--severity{ min-width: 0; width: 22px; padding: 0; background: transparent !important }   /* the icon alone, in its colour */
+  .hbadge.tb-badge--severity > .tb-icon{ width: 16px; height: 16px }
+  .hstat .tb-kpi__label .tb-icon{ width: 18px; height: 18px }
+  /* No rules passed tile on phones (each group keeps its "N rules passed" line), so errors, warnings and info share
+     the width; AI readiness keeps its score on its own row above them. */
+  #healthDoc .hstats, #aiDoc .hstats, #healthDoc .hstats:has(.hscore), #aiDoc .hstats:has(.hscore){ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px }
+  #healthDoc .hstat[data-k="pass"], #aiDoc .hstat[data-k="pass"]{ display: none }
+  /* Each error, warning and info tile puts its icon before the number, on one row, centred in the tile. */
+  #healthDoc .hstat:not(.hscore), #aiDoc .hstat:not(.hscore){ flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 0; padding: 14px 8px }
+  #healthDoc .hstat:not(.hscore) .tb-kpi__label, #aiDoc .hstat:not(.hscore) .tb-kpi__label{ order: -1 }
+  #healthDoc .hstat:not(.hscore) b, #aiDoc .hstat:not(.hscore) b{ font-size: 22px }
+  #aiDoc .hscore{ grid-column: 1 / -1; min-height: 0; padding: 10px calc(var(--tb-act-size) + 12px) 10px 14px }
+  .hscore .hring{ width: 40px; height: 40px }
+  .hscore b{ font-size: 22px }
+  /* Rule rows: one line of controls, centred on the name, with 10px above and below a wrapped name. */
+  .hrule > summary{ flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px 12px 10px 10px }
+  .hrule > summary .hname-w{ flex: 1 1 auto; min-width: 0; flex-direction: column; align-items: flex-start; gap: 4px }
+  .hrule > summary .hname{ flex: none; line-height: 1.35 }
+  .hrule > summary .hcnt, .hrule > summary .macts{ flex: none }
+  /* By item group rows (the design system's tb-itemgroup): no item count, and the severity pills never run past
+     the card; when they don't fit they move under the name, at the right. */
+  .hrule.htable > summary{ flex-wrap: wrap; row-gap: 8px }
+  .hrule.htable > summary .hmeta{ display: none }
+  .hrule.htable > summary .hname{ flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .hrule.htable > summary .hpills{ flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; max-width: 100% }
+}
+.hname-w{ display: flex; align-items: center; gap: 10px; min-width: 0 }
+
+/* Workspace's missing-fields flag: the error icon and its number, in the severity red. */
+.wi .fic{ stroke: var(--tb-danger) }
+.wi .flag{ fill: var(--tb-danger); font-size: 12px; font-weight: 600 }
+
+/* List view: search full width, the Leave marked / Keep marked switch under it, chevrons to open and close. */
+#cleanPop .cp-top .pop-find{ flex: 1 }
+#cleanPop .cp-mode{ margin: 0 18px 6px; width: auto }
+#cleanPop .ct-tw.tb-tree__toggle{ width: 18px; height: 18px; border-radius: 4px }
+#cleanPop .ct-tw.tb-tree__toggle:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+#cleanPop .ct-tw.tb-tree__toggle .ic{ stroke-width: var(--tb-icon-stroke) }
+@media (max-width: 600px){ #cleanPop .cp-mode{ margin: 0 14px 6px } }
+
+/* Model list: each semantic model is one card, like a table card, with its tables as their own cards under it,
+   indented one step; nothing wraps a model's contents in an outer card (the design system's tb-modellist). */
+#modelDoc .rep.mdl{ border: 0; border-radius: 0; background: transparent; overflow: visible; margin: 0 0 12px }
+#modelDoc .mdl > .rep-h{ min-height: 44px; padding: 0 12px; border: 1px solid var(--tb-border); border-radius: 10px;
+  background: var(--tb-surface); box-shadow: inset 3px 0 0 var(--tb-entity-model); font-size: var(--tb-ui-size) }
+#modelDoc .mdl > .rep-h:hover{ border-color: var(--tb-border-control) }
+[data-icons="mono"] #modelDoc .mdl > .rep-h{ box-shadow: none }
+#modelDoc .mdl .mbody{ padding: 6px 0 0 18px }
+#modelDoc .mdl.collapsed > .rep-h{ padding-bottom: 0 }
+
+/* The filter summary on phones: full width, 8px each side, like every other popup there. */
+@media (max-width: 600px){ #filterPop{ width: calc(100vw - 16px); max-width: none; margin: 8px auto } }
+
+/* The structural readiness tile's info icon, top right, and its help under the tiles. */
+.hscore{ position: relative }
+.hscore > .hscore-hint{ position: absolute; top: 8px; right: 8px; color: var(--tb-text-subtle) }
+.hscore > .hscore-hint .tb-icon{ color: inherit }
+.hscore > .hscore-hint:hover, .hscore > .hscore-hint[aria-expanded="true"]{ color: var(--tb-text-emphasis) }
+.hstats + .hscore-note{ margin: -8px 0 16px; max-width: none }
+
+/* Design check (29 Dec): Summary's count tables stack on phones as label and value lines. */
+@media (max-width: 600px){
+  .sum-tbl.tb-table--stack td{ padding: 4px 0; border: 0; text-align: right }
+  .sum-tbl.tb-table--stack tr{ padding: 8px 0 }
+  .sum-tbl.tb-table--stack td::before{ font-weight: 400 }
+}
+
+/* Design check (29 Dec): the readiness tile keeps room for its info icon, so the icon never sits over the % or
+   the label, and "structural readiness" wraps rather than being cut. On tablets it spans two columns. */
+.hscore:has(> .hscore-hint){ padding-right: calc(var(--tb-act-size) + 12px) }
+.hscore small{ white-space: normal; overflow-wrap: anywhere }
+@media (min-width: 601px) and (max-width: 1100px){
+  #aiDoc .hstats:has(.hscore){ grid-template-columns: repeat(4, minmax(0, 1fr)) !important }
+  #aiDoc .hstats:has(.hscore) > .hscore{ grid-column: span 2 }
+}
+
+/* Design check (29 Dec): on a touch screen the small row actions (code, lineage, how to fix), the info icons and
+   the passed-rule links answer a 32px tap, with no change to how they look. */
+@media (hover: none), (max-width: 600px){
+  .macts :is(button, a), .rowact, .hscore-hint, .hcat-hint{ position: relative }
+  .macts :is(button, a)::after, .rowact::after, .hscore-hint::after, .hcat-hint::after{ content: ""; position: absolute;
+    top: calc(50% - 16px); bottom: calc(50% - 16px); left: min(0px, calc(50% - 16px)); right: min(0px, calc(50% - 16px)) }
+  .hpass li a{ display: inline-block; padding: 8px 0; margin: -8px 0 }
+  .hpass > summary{ padding: 8px 0; margin: -8px 0 }
+}

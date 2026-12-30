@@ -134,12 +134,15 @@ class Report:
     def __init__(self, doc: dict, style):
         self.doc, self.n, self.text, self.least = doc, style.name, style.text, style.least
         self.rule = getattr(style, "rule", lambda _id, name: name)
+        # A name with the kind of object it is, for a style that shows it (the page draws its icon).
+        kinded = getattr(style, "kinded", None)
+        self.k = kinded or (lambda text, _kind: self.n(text))
         self.called, self.where = {}, {}  # of each model and report, when there are several of its kind
         for kind, word in (("semanticModel", "model"), ("report", "report")):
             some = [i for i in doc["items"] if i["kind"] == kind]
             names = [i["name"] for i in some]
             for i in some if len(some) > 1 else ():
-                name = self.n(i["path"] if names.count(i["name"]) > 1 else i["name"])
+                name = self.k(i["path"] if names.count(i["name"]) > 1 else i["name"], kind)
                 for oid in (i["id"], i["was"]):
                     self.called[oid], self.where[oid] = name, f" ({word} {name})"
         self.called.pop(None, None)
@@ -151,7 +154,7 @@ class Report:
     def on(self, b) -> str:
         """The page something is on, and its report when there are several."""
         report = self.called.get(b.get("item")) if b["report"] else None
-        return f"page {self.n(b['page'])}" + (f" in report {report}" if report else "")
+        return f"page {self.k(b['page'], 'page')}" + (f" in report {report}" if report else "")
 
     def pages(self, visuals: list) -> list:
         """Visuals, one line for each page."""
@@ -160,7 +163,7 @@ class Report:
             found[v.get("pageId") or v["page"]].setdefault(v["object"], v)
         out = []
         for some in found.values():
-            names = [self.n(v["name"] or pretty_visual(v.get("visualType"))) for v in some.values()]
+            names = [self.k(v["name"] or pretty_visual(v.get("visualType")), "visual") for v in some.values()]
             out.append(f"{first(self.on(next(iter(some.values()))))}: {self.some(names, 12)}")
         return out
 
@@ -174,9 +177,9 @@ class Report:
 
     def what(self, kind, name, parent="", visual_type=None) -> str:
         if kind == "visual" and not name:
-            return f"{noun(kind)} {self.n(pretty_visual(visual_type))}"
-        inside = f" in {self.n(parent)}" if parent and kind in _INSIDE else ""
-        return f"{noun(kind)} {self.n(name)}{inside}" if name else noun(kind) + inside
+            return f"{noun(kind)} {self.k(pretty_visual(visual_type), kind)}"
+        inside = f" in {self.k(parent, _PARENT.get(kind, 'table'))}" if parent and kind in _INSIDE else ""
+        return f"{noun(kind)} {self.k(name, kind)}{inside}" if name else noun(kind) + inside
 
     def subject(self, c) -> str:
         """What a change is about, and in which model or report when there are several."""
@@ -185,12 +188,15 @@ class Report:
 
     def _subject(self, c, me) -> str:
         if c["change"] == "renamed" and c["old"]["name"] != c["new"]["name"]:
-            inside = f" in {self.n(me['parentName'])}" if c["kind"] in _INSIDE and me["parentName"] else ""
-            text = f"{noun(c['kind'])} {self.n(c['old']['name'])} to {self.n(c['new']['name'])}{inside}"
+            kind, up = c["kind"], _PARENT.get(c["kind"], "table")
+            inside = f" in {self.k(me['parentName'], up)}" if kind in _INSIDE and me["parentName"] else ""
+            old, new = (self.k(c[side]["name"], kind) for side in ("old", "new"))
+            text = f"{noun(kind)} {old} to {new}{inside}"
             return text + (" (probably: it has no ID)" if c["match"] == "probable" else "")
         if c["change"] == "moved":
-            a, b = (self.n(c[k]["parentName"]) for k in ("old", "new"))
-            return f"{noun(c['kind'])} {self.n(me['name'])} from {a} to {b}"
+            up = _PARENT.get(c["kind"], "table")
+            a, b = (self.k(c[k]["parentName"], up) for k in ("old", "new"))
+            return f"{noun(c['kind'])} {self.k(me['name'], c['kind'])} from {a} to {b}"
         return self.what(c["kind"], me["name"], me["parentName"])
 
     def effect(self, c) -> str:
@@ -293,7 +299,7 @@ class Report:
         if not m:
             return "uses something that is broken"
         name = f"{m['table']}[{m['name']}]" if m["table"] and m["kind"] != "table" else m["name"]
-        return f"{noun(m['kind'])} {self.n(name)} isn't there"
+        return f"{noun(m['kind'])} {self.k(name, m['kind'])} isn't there"
 
     def broken_one(self, b) -> str:
         where = f" on {self.on(b)}" if b["page"] and b["kind"] != "page" else ""
@@ -302,10 +308,11 @@ class Report:
         return f"{me}{where}: {self.missing(b)}"
 
     def finding(self, f, link=True) -> str:
-        where = f" in {self.n(f['table'])}" if f["table"] else ""
+        where = f" in {self.k(f['table'], 'table')}" if f["table"] else ""
         gone = " (it was removed)" if f.get("removed") else ""
         rule = self.rule(f["rule"], f["name"]) if link else f["name"]
-        return f"{rule}: {self.n(f['label'])}{where}{self.where.get(f['item'], '')}{gone}"
+        kind = (f.get("object") or "").rpartition("/")[2].partition(":")[0]
+        return f"{rule}: {self.k(f['label'], kind)}{where}{self.where.get(f['item'], '')}{gone}"
 
     def findings(self, limit: int) -> list:
         """New and fixed findings, each as many as the limit."""
@@ -353,6 +360,13 @@ class Report:
         return text
 
 
+# What the object a kind sits in is, when there is one: a visual is on a page, a column is in a table.
+_PARENT = {
+    "visual": "page",
+    "visualGroup": "page",
+    "calculationItem": "calculationGroup",
+    "level": "hierarchy",
+}
 _INSIDE = {"measure", "column", "calculationItem", "hierarchy", "level", "visual", "visualGroup", "partition"}
 _REPORT = {"page", "visual", "visualGroup", "report", "reportFilters"}
 
@@ -467,7 +481,7 @@ def terminal(doc: dict) -> str:
 
 def checked(r: Report, doc: dict) -> list:
     out = (
-        ["Reports read: " + r.some([r.n(x) for x in doc["checked"]["reports"]], 20)]
+        ["Reports read: " + r.some([r.k(x, "report") for x in doc["checked"]["reports"]], 20)]
         if doc["checked"]["reports"]
         else []
     )

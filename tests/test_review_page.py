@@ -16,6 +16,7 @@ from trailsbi.cli import read
 from trailsbi.impact import impact
 from trailsbi.impact_page import page
 from trailsbi.impact_text import markdown, terminal
+from trailsbi.pages import kind_icon
 
 S = "tables/Sales.tmdl"
 ONE_GONE = swap((S, TOTAL, ""))
@@ -163,7 +164,7 @@ def test_pages_with_one_name_are_two_lines(tmp_path):
 
     doc = Compare(tmp_path, {"_after": rename}, {**model((S, TOTAL, "")), "_after": rename}).doc
     assert len([ln for ln in terminal(doc).splitlines() if "Page Overview: " in ln]) == 2
-    assert page(doc).count('<li>Page <b class="n">Overview</b>: ') == 2
+    assert page(doc).count('<li>Page <b class="n">' + kind_icon("page") + "Overview</b>: ") == 2
 
 
 def test_a_default_name_that_is_taken_gets_a_number(home, two):  # noqa: F811
@@ -189,8 +190,9 @@ def test_the_page_says_which_visuals_may_change(tmp_path):
     (c,) = doc["changes"]
     assert c["effect"] == "numbers" and set(c["touches"]) == set(doc["visuals"])
     text = page(doc)
-    assert "<details><summary>Visuals</summary><ul><li>Page" in text
-    assert "Page Overview : Doubled" in Reader(text).of("What changed")
+    # On one line under the change, as the Diff board has it (26 Dec 2026).
+    assert '<details class="visuals" open><summary>Visuals:</summary> <span class="vlist">page ' in text
+    assert "Visuals: page Overview : Doubled" in Reader(text).of("What changed")
 
 
 def test_a_removed_visual_has_its_name(tmp_path):
@@ -223,7 +225,7 @@ def test_fixed_findings_are_not_lost_behind_new_ones(tmp_path):
         "new": [{**f, "name": "N"} for _ in range(1100)],
         "fixed": [{**f, "name": "Was mended"} for _ in range(3)],
     }
-    assert Reader(page(doc)).of("Health and readiness").count("Fixed: Was mended") == 3
+    assert Reader(page(doc)).of("Health and readiness").count("Fixed Was mended") == 3
     assert "100 more" in Reader(page(doc)).all
     assert markdown(doc).count("Fixed: Was mended") == 3
 
@@ -249,30 +251,32 @@ def test_the_whole_page(tmp_path):
     doc["incomplete"] = [{"side": "old", "item": None, "path": "a.tmdl", "name": ""}]
     text = page(doc)
     got = Reader(text)
-    assert "<dl><dt>Before</dt><dd>The old</dd><dt>After</dt><dd>The new</dd></dl>" in text
+    assert '<dl class="sides"><dt>Before</dt><dd>The old</dd><dt>After</dt><dd>The new</dd></dl>' in text
     broken = got.of("Broken by this change")
     assert "Removing measure Total" in broken and "Removing measure Second cause" in broken
     assert "B24" in broken and "more" not in broken
     health = got.of("Health and readiness")
-    assert "New: A: x" in health and "Fixed: B: x" in health
-    assert got.of("Could not be read") == "a.tmdl (old)"
-    assert '<td class="bad">Breaks' in text
+    assert "New A: x" in health and "Fixed B: x" in health
+    assert got.of("Could not be read") == "1 a.tmdl (old)"  # the count, then the file
+    assert '<td class="effect bad">Breaks' in text
 
 
 def test_colors_of_effects(tmp_path):
     for i, (edit, cls) in enumerate(
         (
-            ((S, "[Total] * 2", "[Total] * 3"), '<td class="warn">1 visual may'),
-            (("roles/R.tmdl", "West", "East"), '<td class="warn">Changes row-level'),
-            ((S, "formatString: 0", "formatString: 0.00"), '<td class="">'),
+            ((S, "[Total] * 2", "[Total] * 3"), '<td class="effect warn">1 visual may'),
+            (("roles/R.tmdl", "West", "East"), '<td class="effect warn">Changes row-level'),
+            ((S, "formatString: 0", "formatString: 0.00"), '<td class="effect ">'),
         )
     ):
         assert cls in page(Compare(tmp_path / str(i), None, model(edit)).doc)
 
 
 def test_code_is_open_so_that_it_prints(tmp_path):
+    # The code is shown as it is, with nothing to open, as the Diff board has it (26 Dec 2026).
     doc = Compare(tmp_path, None, model((S, "[Total] * 2", "[Total] * 3"))).doc
-    assert "<details open><summary>Code" in page(doc)
+    text = page(doc)
+    assert '<pre class="code"><span class="del">' in text and "<summary>Code" not in text
 
 
 def test_a_list_ends_and_says_so(tmp_path):
@@ -298,9 +302,9 @@ def test_how_many_visuals_are_listed(tmp_path):
     files = swap((S, "SUM(Sales[Amount])", "1 + SUM(Sales[Amount])"))
     doc = compare(big(tmp_path / "a", n=250), big(tmp_path / "b", files, n=250))
     (c,) = doc["changes"]
-    visuals = page(doc).split("<summary>Visuals</summary>")[1].split("</details>")[0]
-    assert f"<li>{len(c['touches']) - 200} more visuals</li>" in visuals
-    assert visuals.count('<b class="n">') == 200 + visuals.count("<li>Page")
+    visuals = page(doc).split("<summary>Visuals:</summary>")[1].split("</details>")[0]
+    assert f" · {len(c['touches']) - 200} more visuals</span>" in visuals
+    assert visuals.count('<b class="n">') == 200 + visuals.count("page <b")
 
 
 def test_a_visual_that_changed_is_not_listed_under_itself(tmp_path):
@@ -346,8 +350,9 @@ def test_one_of_two_formats_is_not_replaced(home, two):  # noqa: F811
 
 def test_scan_s_tiles(home, shop):  # noqa: F811
     go("scan", shop, "-o", "a.html")
-    assert '<div class="tiles"><div class="tile"><b>0</b><span>Secrets' in Path("a.html").read_text("utf-8")
+    tile = '<div class="tb-kpi{}"><p class="tb-kpi__value">{}</p><p class="tb-kpi__label">Secrets'
+    assert tile.format("", 0) in Path("a.html").read_text("utf-8")
     f = shop / "Shop.SemanticModel/definition/expressions.tmdl"
     f.write_text('expression Password = "hunter2hunter2" meta [IsParameterQuery=true]\n')
     go("scan", shop, "-o", "a.html")
-    assert '<div class="tile bad"><b>1</b><span>Secrets' in Path("a.html").read_text("utf-8")
+    assert tile.format(" tb-kpi--alarm", 1) in Path("a.html").read_text("utf-8")

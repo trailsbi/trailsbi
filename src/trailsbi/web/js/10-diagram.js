@@ -423,12 +423,16 @@ function dRelKeys(dg) {
 function dTableIcon(t) {
   return t.k === "calc" ? "calctable" : t.k === "fieldparam" ? "fieldparam" : t.k === "calcgroup" ? "calcgroup" : "table";
 }
+/* The table's card on the lineage map, for the header's Show in lineage button (shown on hover). */
+function dTableLineageId(mkey, name) { var id = "t:" + mkey + "\u241e" + name; return byId.has(id) ? id : ""; }
 function dTableCard(t, p, mkey, keys) {
   var c = t.k === "calc" ? "var(--calc)" : t.k === "calcgroup" ? "var(--calcgroup)" : "var(--table)";
   var shown = t.cols.filter(function (f) { return keys[t.n + "\u241e" + f.n]; });   // relationship keys only
   return h("div", {"class": "dcard" + (t.h ? " hid" : ""), "data-t": t.n, "data-m": mkey, tabindex: 0,
                    style: "left:" + p.x + "px;top:" + p.y + "px;width:" + p.w + "px;--c:" + c}, [
-    h("div", {"class": "dhead"}, [icon(dTableIcon(t), 16), h("b", null, t.n)]),
+    h("div", {"class": "dhead"}, [icon(dTableIcon(t), 16), h("b", null, t.n),
+      dTableLineageId(mkey, t.n) ? h("button", {"class": "dlin", "data-go-id": dTableLineageId(mkey, t.n), title: "Show in lineage",
+                                                "aria-label": "Show " + t.n + " in the lineage map"}, icon("nav_lineage", 14)) : null]),
     shown.length ? h("div", {"class": "dfields"}, shown.map(function (f) { return dFieldRow(f, "column", t.n); })) : null
   ]);
 }
@@ -919,15 +923,16 @@ function buildDiagram() {
     out.push(h("section", {"class": "dsec", "data-mkey": m.key}, [
       h("h3", {"class": "dtitle"}, [
         icon("ws_model", 18, "k-model"), m.name,
-        h("span", {"class": "muted"}, plural(V.tables.length, "table", "tables") + " · " +
-                                      plural(V.rels.length, "relationship", "relationships")),
+        summaryCounts([[V.tables.length, "table", "tables", "table"],
+                       [V.rels.length, "relationship", "relationships", "relationship"]]),
         dExportMenu()
       ]),
-      h("div", {"class": "dwrap", "data-w": CW, "data-h": CH},
+      // The card keeps the pane's width; a diagram wider than that scrolls inside it, header in view.
+      h("div", {"class": "dbody"}, h("div", {"class": "dwrap", "data-w": CW, "data-h": CH},
         h("div", {"class": "dcanvas", style: "width:" + CW + "px;height:" + CH + "px"}, [
           sg("svg", {"class": "dlines", width: CW, height: CH}, [layer.lines, sg("g", {"class": "dbars"}, layer.bars)]),
           V.tables.map(function (t) { var p = L.pos[t.n]; return p ? dTableCard(t, p, m.key, keys) : null; })
-        ]))
+        ])))
     ]));
   });
   live.forEach(function (m) {

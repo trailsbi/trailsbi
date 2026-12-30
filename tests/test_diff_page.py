@@ -32,7 +32,7 @@ def compare(tmp_path):
 class Reader(HTMLParser):
     """The page's text by section, its tags and its attributes."""
 
-    VOID = {"meta", "link", "br", "path", "circle"}
+    VOID = {"meta", "link", "br", "path", "circle", "input"}
 
     def __init__(self, text):
         super().__init__(convert_charrefs=True)
@@ -46,7 +46,8 @@ class Reader(HTMLParser):
         self.attrs += [(tag, k, v) for k, v in attrs]
         if tag not in self.VOID:
             self.open.append(tag)
-        if tag == "h2":
+        # A part is named by its heading, or by the first header cell of its table (the 2.0 boards).
+        if tag == "h2" or (tag == "th" and ("class", "tb-table__title") in attrs):
             self.section = "?"
 
     def handle_startendtag(self, tag, attrs):
@@ -58,7 +59,7 @@ class Reader(HTMLParser):
 
     def handle_data(self, data):
         if self.section == "?":
-            self.section = data
+            self.section = data.strip()
         elif "style" not in self.open:
             self.text[self.section] = self.text.get(self.section, "") + data + " "
 
@@ -111,7 +112,7 @@ def test_code_before_and_after(compare):
     assert (
         '<span class="del">- [Total] * 2</span>' in text and '<span class="ins">+ [Total] * 3</span>' in text
     )
-    assert Reader(text).tags.count("details") == 2
+    assert Reader(text).tags.count("details") == 1  # the visuals; the code is shown with nothing to open
 
 
 def test_what_changed_without_code_has_nothing_to_open(compare):
@@ -134,7 +135,7 @@ def test_already_broken_and_fixed(tmp_path):
 def test_health_findings(compare):
     doc = compare(None, model((S, "measure Unused = 7", "measure Spare = 7\n\n\tmeasure Other = 8")))
     assert doc["findings"]["new"]
-    assert "New: " in Reader(page(doc)).of("Health and readiness")
+    assert Reader(page(doc)).of("Health and readiness").startswith("New ")
 
 
 def test_no_changes(compare):
@@ -193,7 +194,10 @@ def test_very_long_lists_end(compare):
     body = "".join(f"\tmeasure M{i} = {{}}{i}\n\t\tlineageTag: x{i}\n\n" for i in range(n))
     files = [{**MODEL, "tables/Many.tmdl": "table Many\n\tlineageTag: tt\n\n" + body.format(*[x] * n)} for x in ("", "1 + ")]  # fmt: skip
     text = page(compare({"files": files[0]}, {"files": files[1]}))
-    assert "5 more" in Reader(text).of("What changed") and text.count("<tr>") == LIMIT + 2
+    assert (
+        "5 more" in Reader(text).of("What changed")
+        and text[text.index("</style>") :].count("<tr>") == LIMIT + 2
+    )  # the rows, not the CSS comments
 
 
 # ---------------------------------------------------------------- what is safe about it
@@ -347,7 +351,7 @@ def test_scan_s_page_ends_with_the_link_and_has_no_other(home, shop):  # noqa: F
     ) in text
     links = set(re.findall(r'href="(https://[^"]*)"', text))
     assert links == {PARTNERS, *ABOUT_LINKS}, "a link other than the design partner one and About's"
-    assert re.search(r'Become a design partner</a></p>\s*<div id="about" popover', text), (
+    assert re.search(r"Become a design partner</a></p>\s*</div></div></main>", text), (
         "the link is not the page's last line"
     )
 
@@ -358,4 +362,5 @@ def test_on_a_phone_the_cells_of_a_row_are_under_each_other(home, two):  # noqa:
     for name in ("a.html", "b.html"):
         text = Path(name).read_text(encoding="utf-8")
         assert "@media screen and (max-width:640px)" in text and 'name="viewport"' in text
-        assert text.count("<table>") == text.count("<thead>") == text.count("<tbody>")
+        body = text.split("</style>")[-1]  # the design system's comments draw a table too
+        assert len(re.findall(r"<table[ >]", body)) == body.count("<thead>") == body.count("<tbody>")

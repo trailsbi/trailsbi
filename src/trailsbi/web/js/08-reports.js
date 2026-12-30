@@ -12,15 +12,21 @@ function pagePreview(p) {
     // so a page with dozens of overlay buttons still shows its charts clearly.
     .sort(function (a, b) { return ((a.id ? 1 : 0) - (b.id ? 1 : 0)) || ((a.z || 0) - (b.z || 0)); });
   var kids = [
-    sg("defs", null, sg("filter", {id: fid, x: "-10%", y: "-10%", width: "120%", height: "120%"},
-      sg("feDropShadow", {dx: 0, dy: 2 * k, stdDeviation: 4 * k, "flood-color": "#17212b", "flood-opacity": ".18"}))),
+    sg("defs", null, [sg("filter", {id: fid, x: "-10%", y: "-10%", width: "120%", height: "120%"},
+      sg("feDropShadow", {dx: 0, dy: 2 * k, stdDeviation: 4 * k, "flood-color": "#17212b", "flood-opacity": ".18"})),
+      // Left out in Cleanup: the design system's hatching, 5px stripes at 135 degrees, in page units.
+      sg("pattern", {id: fid + "h", width: 10 * k, height: 10 * k, patternUnits: "userSpaceOnUse",
+                     patternTransform: "rotate(45)"},
+        sg("rect", {"class": "pv-hatch-line", width: 5 * k, height: 10 * k}))]),
     sg("rect", {"class": "pv-page", width: W, height: H, filter: "url(#" + fid + ")"})
   ];
   boxes.forEach(function (b) {
     var cls = "pv-box " + (b.id ? "t-visual" : "pv-other") + (b.hidden ? " pv-hidden" : "") + (b.gone ? " gone" : "");
     var wpx = b.w / k, hpx = b.h / k;
     var g = sg("g", {"class": cls, "data-vid": b.id || null, "data-cvis": b.label},
-      sg("rect", {x: b.x, y: b.y, width: b.w, height: b.h, rx: 2 * k, "vector-effect": "non-scaling-stroke"}));
+      [sg("rect", {x: b.x, y: b.y, width: b.w, height: b.h, rx: 2 * k, "vector-effect": "non-scaling-stroke"}),
+       sg("rect", {"class": "pv-hatch", x: b.x, y: b.y, width: b.w, height: b.h, rx: 2 * k,
+                   style: "fill:url(#" + fid + "h);stroke:none"})]);
     if (wpx >= 30 && hpx >= 20) {
       // Labels are drawn in page units but rescaled to a fixed size, and clipped to the box.
       var cid2 = fid + "c" + (++clipSeq);
@@ -35,6 +41,10 @@ function pagePreview(p) {
                 ? sg("text", {"class": "sub", x: 17, y: 24, "font-size": 10}, b.type) : null
             ])))
       ]);
+    }
+    if (b.id && wpx >= 30 && hpx >= 20 && typeof cleanMarkSvg === "function") {
+      g.appendChild(cleanMarkSvg(b));                 // shown only while Cleanup is on
+      if (hpx >= 40) g.appendChild(cleanOutLabel(b));
     }
     if (b.id && wpx >= 46 && hpx >= 24) {
       /* Anchored to the box corner; sized in real pixels by sizePreviewActions(). */
@@ -67,6 +77,11 @@ function sizeReportRows(root) {
     var row = sec.querySelector(".row1"), c = sec.querySelector(".rcanvas");
     if (!row || !c || !c.clientWidth) return;
     var h = Math.max(380, Math.min(cap, Math.round(c.clientWidth * 9 / 16)));
+    // On a narrower screen Filters sit under the pages: keep room for a few pages above them.
+    var fl = sec.querySelector(".rfilters");
+    if (fl && window.matchMedia && window.matchMedia("(max-width: 1180px)").matches) h = Math.max(h, fl.offsetHeight + 16 + 214);
+    // On a phone the pages, the layout and Filters stack in one column, each as tall as it needs.
+    if (window.matchMedia && window.matchMedia("(max-width: 600px)").matches) { row.style.height = ""; return; }
     row.style.height = h + "px";
   });
 }
@@ -171,7 +186,8 @@ function visualRow(vid, rkey, pname) {
     ]),
     h("div", {"class": "vtype"}, vtype),
     h("div", {"class": "vfields"}, Object.keys(byRole).map(function (r) {
-      return h("div", {"class": "roleline"}, [h("span", {"class": "role"}, r), h("div", {"class": "fchips"}, byRole[r].map(fieldChip))]);
+      return h("div", {"class": "roleline"}, [h("span", {"class": "role tb-wells__label"}, r),
+        h("div", {"class": "fchips tb-wells__fields"}, byRole[r].map(fieldChip))]);
     }))
   ]);
 }
@@ -206,7 +222,10 @@ function reportBlock(r, pages) {
   var row1 = h("div", {"class": "row1"}, [
     h("div", {"class": "rside"}, [
       h("div", {"class": "pgroup"}, [
-        h("h5", {"class": "phead"}, ["Pages ", h("span", {"class": "cnt"}, kept.length)]),
+        h("h5", {"class": "phead"}, ["Pages ", h("span", {"class": "cnt"}, kept.length),
+          // On phones Pages fold like Filters (the design system's tb-collapse).
+          h("button", {"class": "pbtn", type: "button", "aria-label": "Hide pages", title: "Hide pages", "aria-expanded": "true"},
+            icon("ui_chev", 16))]),
         pages.map(function (p, i) { return pageWrap(p, i === 0, rk); })
       ]),
       h("div", {"class": "fgroup narrow-only"})
@@ -245,10 +264,13 @@ function reportBlock(r, pages) {
   var row2 = h("div", {"class": "row2"}, pages.map(function (p, i) {
     var goneVis = p.gone ? p.goneVisuals : (gone.visuals[p.name] || []);
     return h("div", {"class": "vrows", "data-p": p.id, "data-cpn": p.name, hidden: i > 0}, [
-      h("div", {"class": "tbar"}, [
+      h("div", {"class": "tbar tb-sectionhead"}, [
         h("h5", {"class": "phead"}, ["Visuals on this page ", h("span", {"class": "cnt"}, p.visuals.length)]),
-        h("span", {"class": "tsearch"}, [icon("ui_search", 14),
-          h("input", {type: "search", "class": "rowq", placeholder: "Search visuals and fields", "aria-label": "Search visuals and fields"})])
+        h("span", {"class": "tsearch tb-sectionhead__search"}, [icon("ui_search", 14),
+          h("input", {type: "search", "class": "rowq", placeholder: "Search visuals and fields", "aria-label": "Search visuals and fields"})]),
+        // On phones the search folds into this button, like the app bar's.
+        h("button", {"class": "tbtn tb-btn tb-btn--icon tb-sectionhead__searchbtn", type: "button", "aria-label": "Search visuals",
+                     "aria-expanded": "false", title: "Search visuals"}, icon("ui_search", 16))
       ]),
       p.visuals.length ? p.visuals.map(function (vid) { return visualRow(vid, rk, p.name); })
         : p.gone ? null : h("p", {"class": "muted"}, "No visual on this page uses data."),
@@ -421,8 +443,26 @@ function applyFilterPane(collapsed) {
   try { saved = localStorage.getItem(FILTERS_KEY) || "expanded"; } catch (e) {}
   applyFilterPane(saved === "collapsed");
 })();
+var PAGES_KEY = "trailsbi.pagesPane";
+function applyPagesPane(collapsed) {
+  $("reportDoc").querySelectorAll("section.rep").forEach(function (sec) {
+    sec.classList.toggle("pcollapsed", collapsed);
+    var btn = sec.querySelector(".pbtn");
+    if (!btn) return;
+    btn.title = collapsed ? "Show pages" : "Hide pages";
+    btn.setAttribute("aria-label", btn.title);
+    btn.setAttribute("aria-expanded", String(!collapsed));
+  });
+  try { localStorage.setItem(PAGES_KEY, collapsed ? "collapsed" : "expanded"); } catch (e) {}
+}
+(function () {
+  var saved = "expanded";
+  try { saved = localStorage.getItem(PAGES_KEY) || "expanded"; } catch (e) {}
+  applyPagesPane(saved === "collapsed");
+})();
 $("reportDoc").addEventListener("click", function (e) {
   var t = e.target;
+  if (t.closest && t.closest(".pbtn")) { applyPagesPane(!t.closest("section.rep").classList.contains("pcollapsed")); return; }
   if (t.closest && t.closest(".fbtn")) { applyFilterPane(!t.closest("section.rep").classList.contains("fcollapsed")); return; }
   if (t.closest && t.closest(".frail")) { applyFilterPane(false); return; }
   var head = t.closest && t.closest(".rep-h");

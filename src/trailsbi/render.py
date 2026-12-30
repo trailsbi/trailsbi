@@ -2,7 +2,8 @@
 """Renders the self-contained HTML page.
 
 The page is assembled from the files in ``web/``: ``page.html`` is the skeleton,
-``styles.css`` is inlined into its ``<style>`` and the files in ``web/js/`` are
+the design system in ``ds/``, ``styles.css``, ``shell.css``, ``lineage.css`` and
+``views.css`` are inlined into its ``<style>`` (see ``styles()``) and the files in ``web/js/`` are
 concatenated, in name order, into its one ``<script>``. Nothing is loaded from
 the network when the page opens.
 """
@@ -38,7 +39,27 @@ def page_template() -> str:
     )
     texts = (p.read_text(encoding="utf-8") for p in scripts)
     script = "".join(t if t.endswith("\n") else t + "\n" for t in texts)
-    return _read("page.html").replace("__STYLES__", _read("styles.css"), 1).replace("__SCRIPT__", script, 1)
+    return _read("page.html").replace("__STYLES__", styles(), 1).replace("__SCRIPT__", script, 1)
+
+
+def design_system() -> str:
+    """The TrailsBI 2.0 design system, as trailsbi-design-system's build.py copies it into web/ds/: Inter
+    (inside the CSS, so the page still loads nothing), then the tokens and base parts."""
+    return _read("ds/trailsbi-fonts-inline.css") + _read("ds/trailsbi.css")
+
+
+def web_text(name: str) -> str:
+    """A file of ``web/``, such as ``ds/tool-bridge.css``."""
+    return _read(name)
+
+
+def styles() -> str:
+    """Everything the Lineage page's <style> holds, in order. The design system comes first; the 1.9.x
+    styles of the views not rebuilt yet follow, with the bridge that points their colour names at the 2.0
+    tokens; then the 2.0 shell (app bar, sidebar, Appearance), and last the 2.0 Lineage view (its toolbar,
+    map, cards, zoom and the Details pane)."""
+    older = _read("styles.css") + _read("ds/tool-bridge.css")
+    return design_system() + older + _read("shell.css") + _read("lineage.css") + _read("views.css")
 
 
 def theme() -> str:

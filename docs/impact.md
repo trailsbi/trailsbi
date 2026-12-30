@@ -34,7 +34,7 @@ trailsbi diff Sales -o impact.md                     the extension says the form
 
 Without `-o`, or with a folder, the file is called `TrailsBI Diff - Sales - 2026-12-01 10-30.html`. When there is one of that minute, the new one gets a number, `(2)`. With `-o FILE` it replaces an earlier report of `diff`, and no other file. `--open` opens it. `diff` saves no run and changes none of the project's files. The page is written in the folder you're in, so when that's the project's, it's there, next to its files: `-o` puts it somewhere else. When nothing changed since the last run, it says so and writes no file.
 
-The page is one file. It has no script and loads nothing. Its one link is to the design partner page of trailsbi.com, which is opened only if you click it. Under an effect, **Visuals** opens the list of the visuals that may change, up to 200. Other lists end after 1,000 lines. The terminal and Markdown are shorter, and the JSON has everything.
+The page is one file. It has no script and loads nothing. Its links go to trailsbi.com, the design partner page and TrailsBI on GitHub, and open only if you click them. Under an effect, **Visuals** lists the visuals that may change, up to 200. Other lists end after 1,000 lines. The terminal and Markdown are shorter, and the JSON has everything.
 
 ## Saved runs
 

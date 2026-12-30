@@ -33,6 +33,10 @@ async function check(browser, file) {
     await step("select all again", async () => { await page.click("#scopeBtn"); await page.click("#scopeAll"); await page.click("body"); });
     await step("open lineage", () => page.click('.rail button[data-tab="graph"]'));
   }
+  await step("appearance", async () => {
+    await page.click("#themeBtn"); await page.click("#thDark"); await page.click("#icMono");
+    await page.click("#icColour"); await page.click("#thLight"); await page.keyboard.press("Escape");
+  });
   await step("select a card", () => page.click("#svg g.n"));
   await step("density", async () => { await page.click("#dDetailed"); await page.click("#dCompact"); });
   await step("fit", () => page.click("#zFit"));

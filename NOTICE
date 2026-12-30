@@ -20,3 +20,7 @@ The Power Query function signatures and descriptions in src/trailsbi/data/m_func
     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 The DAX function descriptions in src/trailsbi/dax_functions.py are written for TrailsBI and link to Microsoft's reference on learn.microsoft.com.
+
+Inter font
+----------
+The pages TrailsBI writes use the Inter font (https://github.com/rsms/inter), Copyright 2020 The Inter Project Authors, embedded from src/trailsbi/web/ds/trailsbi-fonts-inline.css. It is licensed under the SIL Open Font License, Version 1.1, which is in src/trailsbi/web/ds/OFL.txt.

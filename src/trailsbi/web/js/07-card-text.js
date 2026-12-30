@@ -21,8 +21,19 @@ function fitCardLines(el) {
   if (!el || !el.getBoundingClientRect().width) return;      // nothing to measure yet
   el.querySelectorAll("text[data-room][data-full]").forEach(function (t) {
     if (typeof t.getComputedTextLength !== "function") return;
-    if (t.classList.contains("t1x")) return;                 // positioned below, after the name
+    if (t.classList.contains("t1x")) return;                 // placed below, by the name
     fitText(t, +t.getAttribute("data-room"));
+  });
+  // A compact card's visual type sits at the right end; the name gives up the room it needs.
+  el.querySelectorAll("text.t1x[data-end]").forEach(function (t) {
+    var g = t.parentNode, name = g.querySelector("text.t1");
+    if (!name || typeof name.getComputedTextLength !== "function") return;
+    var room = +name.getAttribute("data-room");
+    fitText(t, Math.min(90, room / 2));
+    var used = t.textContent ? t.getComputedTextLength() + 8 : 0;
+    if (room - used < 40) { t.textContent = ""; used = 0; }
+    name.textContent = name.getAttribute("data-full");
+    fitText(name, room - used);
   });
   // Line-one suffix (a visual's type) sits just after the name, once trimmed.
   el.querySelectorAll("text.t1x[data-after]").forEach(function (t) {

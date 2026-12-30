@@ -1,0 +1,1259 @@
+/* TrailsBI 2.0.0 design tokens. Made by build.py from src/tokens.json: edit that file, not this one.
+   Light is the default. Dark follows the system setting until data-theme="light" or "dark" is set
+   on <html> (the tool's Appearance switch). data-theme also works on any element, so a page can show
+   both themes at once. data-icons="mono" turns entity colors grey and drops the card stripes: the side is a plain border. */
+:root{
+  --tb-font-display: "Plus Jakarta Sans", Inter, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --tb-font-sans: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --tb-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  --tb-display-xl-size: 80px;
+  --tb-display-xl-line: 1.02;
+  --tb-display-xl-weight: 800;
+  --tb-display-xl-track: -0.035em;
+  --tb-display-l-size: 56px;
+  --tb-display-l-line: 1.05;
+  --tb-display-l-weight: 800;
+  --tb-display-l-track: -0.035em;
+  --tb-display-m-size: 44px;
+  --tb-display-m-line: 1.1;
+  --tb-display-m-weight: 800;
+  --tb-display-m-track: -0.03em;
+  --tb-number-size: 26px;
+  --tb-number-line: 1.15;
+  --tb-number-weight: 700;
+  --tb-number-track: -0.02em;
+  --tb-title-size: 20px;
+  --tb-title-line: 28px;
+  --tb-title-weight: 700;
+  --tb-title-track: -0.02em;
+  --tb-heading-size: 18px;
+  --tb-heading-line: 26px;
+  --tb-heading-weight: 600;
+  --tb-heading-track: 0;
+  --tb-heading-section-size: 17px;
+  --tb-heading-section-line: 24px;
+  --tb-heading-section-weight: 600;
+  --tb-heading-section-track: 0;
+  --tb-lead-size: 21px;
+  --tb-lead-line: 1.5;
+  --tb-lead-weight: 400;
+  --tb-lead-track: 0;
+  --tb-body-l-size: 17px;
+  --tb-body-l-line: 1.55;
+  --tb-body-l-weight: 400;
+  --tb-body-l-track: 0;
+  --tb-body-size: 15px;
+  --tb-body-line: 1.5;
+  --tb-body-weight: 400;
+  --tb-body-track: 0;
+  --tb-ui-size: 14px;
+  --tb-ui-line: 20px;
+  --tb-ui-weight: 400;
+  --tb-ui-track: 0;
+  --tb-ui-s-size: 13px;
+  --tb-ui-s-line: 18px;
+  --tb-ui-s-weight: 400;
+  --tb-ui-s-track: 0;
+  --tb-caption-size: 12px;
+  --tb-caption-line: 16px;
+  --tb-caption-weight: 500;
+  --tb-caption-track: 0;
+  --tb-overline-size: 11px;
+  --tb-overline-line: 14px;
+  --tb-overline-weight: 600;
+  --tb-overline-track: 0.03em;
+  --tb-code-size: 12.5px;
+  --tb-code-line: 1.6;
+  --tb-code-weight: 400;
+  --tb-code-track: 0;
+  --tb-space-1: 4px;
+  --tb-space-2: 8px;
+  --tb-space-3: 12px;
+  --tb-space-4: 16px;
+  --tb-space-5: 20px;
+  --tb-space-6: 24px;
+  --tb-space-7: 28px;
+  --tb-space-8: 32px;
+  --tb-space-10: 40px;
+  --tb-space-16: 64px;
+  --tb-space-30: 120px;
+  --tb-space-35: 140px;
+  --tb-radius-xs: 4px;
+  --tb-radius-sm: 6px;
+  --tb-radius-md: 8px;
+  --tb-radius-lg: 10px;
+  --tb-radius-xl: 12px;
+  --tb-radius-2xl: 16px;
+  --tb-radius-3xl: 20px;
+  --tb-radius-4xl: 28px;
+  --tb-radius-full: 999px;
+  --tb-duration-fast: 150ms;
+  --tb-duration-base: 200ms;
+  --tb-duration-enter: 600ms;
+  --tb-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --tb-ease-out-soft: cubic-bezier(0.32, 0.72, 0, 1);
+  --tb-ease-enter: cubic-bezier(0.21, 1.02, 0.73, 1);
+  --tb-appbar-height: 52px;
+  --tb-sidebar-width: 232px;
+  --tb-pane-width: 360px;
+  --tb-control-height: 36px;
+  --tb-control-height-s: 32px;
+  --tb-row-height: 34px;
+  --tb-card-width: 200px;
+  --tb-card-height: 82px;
+  --tb-map-pad: 24px;
+  --tb-map-top: 50px;
+  --tb-map-col-gap: 60px;
+  --tb-map-card-gap: 14px;
+  --tb-content-max: 1040px;
+  --tb-site-max: 1240px;
+  --tb-icon-stroke: 1.75;
+}
+:root, [data-theme="light"]{
+  color-scheme: light;
+  --tb-surface: #FFFFFF;
+  --tb-surface-ground: #F3F4F6;
+  --tb-surface-subtle: #F3F4F6;
+  --tb-surface-muted: #F8F9FA;
+  --tb-surface-emphasis: #E5E7EB;
+  --tb-surface-inverted: #0B1220;
+  --tb-text-emphasis: #0B1220;
+  --tb-text: #3F4652;
+  --tb-text-subtle: #5F6673;
+  --tb-text-muted: #878E99;
+  --tb-text-inverted: #FFFFFF;
+  --tb-text-inverted-subtle: #B4BAC4;
+  --tb-border: #E5E7EB;
+  --tb-border-subtle: #F0F1F3;
+  --tb-border-control: #8E959F;
+  --tb-brand: #111827;
+  --tb-brand-text: #FFFFFF;
+  --tb-accent: #0F766E;
+  --tb-logo-ink: #0B1220;
+  --tb-logo-accent: #1FA79A;
+  --tb-danger-subtle: #FEE2E2;
+  --tb-danger: #B91C1C;
+  --tb-danger-emphasis: #DC2626;
+  --tb-warning-subtle: #FFEDD5;
+  --tb-warning: #C2410C;
+  --tb-warning-border: #FED7AA;
+  --tb-success-subtle: #DCFCE7;
+  --tb-success: #166534;
+  --tb-info-subtle: #DBEAFE;
+  --tb-info: #1D4ED8;
+  --tb-entity-source: #2F8A71;
+  --tb-entity-query: #7C5CC4;
+  --tb-entity-table: #2F74C8;
+  --tb-entity-column: #1F8AA8;
+  --tb-entity-calculated: #B07818;
+  --tb-entity-measure: #C2427F;
+  --tb-entity-calcgroup: #B4532A;
+  --tb-entity-visual: #4D8F3C;
+  --tb-entity-page: #6B7785;
+  --tb-entity-model: var(--tb-entity-table);
+  --tb-entity-report: var(--tb-entity-visual);
+  --tb-edge-rest: rgba(201, 205, 211, 0.55);
+  --tb-edge-up: var(--tb-text-emphasis);
+  --tb-edge-down: var(--tb-accent);
+  --tb-edge-off: var(--tb-border);
+  --tb-hatch: rgba(11, 18, 32, 0.11);
+  --tb-scrollbar: #C4C8CE;
+  --tb-scrollbar-hover: #8E959F;
+  --tb-code-surface: #0B1220;
+  --tb-code-text: #E5E7EB;
+  --tb-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --tb-shadow-selected: 0 6px 16px rgba(0, 0, 0, 0.08);
+  --tb-shadow-segment: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --tb-shadow-float: 0 2px 6px rgba(0, 0, 0, 0.06);
+  --tb-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.12);
+  --tb-shadow-window: 0 10px 40px rgba(0, 0, 0, 0.06);
+  --tb-track: var(--tb-surface-muted);
+  --tb-ribbon-bg: transparent;
+  --tb-ribbon-border: transparent;
+  --tb-ribbon-pad: 0;
+}
+[data-theme="dark"]{
+  color-scheme: dark;
+  --tb-surface: #17181B;
+  --tb-surface-ground: #0F1012;
+  --tb-surface-subtle: #202125;
+  --tb-surface-muted: #141517;
+  --tb-surface-emphasis: #2A2B30;
+  --tb-surface-inverted: #F5F6F7;
+  --tb-text-emphasis: #F5F6F7;
+  --tb-text: #D1D5DB;
+  --tb-text-subtle: #9CA3AF;
+  --tb-text-muted: #737A86;
+  --tb-text-inverted: #0B1220;
+  --tb-text-inverted-subtle: #4B5563;
+  --tb-border: #2A2B30;
+  --tb-border-subtle: #1F2024;
+  --tb-border-control: #6B7280;
+  --tb-brand: #F5F6F7;
+  --tb-brand-text: #0B1220;
+  --tb-accent: #5EEAD4;
+  --tb-logo-ink: #FFFFFF;
+  --tb-logo-accent: #4FD1C5;
+  --tb-danger-subtle: #3B1518;
+  --tb-danger: #FCA5A5;
+  --tb-danger-emphasis: #F87171;
+  --tb-warning-subtle: #3B200C;
+  --tb-warning: #FDBA74;
+  --tb-warning-border: #6B3A12;
+  --tb-success-subtle: #0F2E1C;
+  --tb-success: #86EFAC;
+  --tb-info-subtle: #0E2240;
+  --tb-info: #93C5FD;
+  --tb-entity-source: #5DB39B;
+  --tb-entity-query: #A68BD8;
+  --tb-entity-table: #64A0E6;
+  --tb-entity-column: #5AB6D0;
+  --tb-entity-calculated: #DBA34C;
+  --tb-entity-measure: #E27CB1;
+  --tb-entity-calcgroup: #E88D61;
+  --tb-entity-visual: #79BC69;
+  --tb-entity-page: #A3AFBB;
+  --tb-entity-model: var(--tb-entity-table);
+  --tb-entity-report: var(--tb-entity-visual);
+  --tb-edge-rest: rgba(107, 114, 128, 0.55);
+  --tb-edge-up: var(--tb-text-emphasis);
+  --tb-edge-down: var(--tb-accent);
+  --tb-edge-off: var(--tb-border);
+  --tb-hatch: rgba(245, 246, 247, 0.16);
+  --tb-scrollbar: #3A3C42;
+  --tb-scrollbar-hover: #5B5F68;
+  --tb-code-surface: #0B1220;
+  --tb-code-text: #E5E7EB;
+  --tb-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --tb-shadow-selected: 0 6px 16px rgba(0, 0, 0, 0.4);
+  --tb-shadow-segment: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --tb-shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4);
+  --tb-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --tb-shadow-window: 0 10px 40px rgba(0, 0, 0, 0.4);
+  --tb-track: var(--tb-surface-subtle);
+  --tb-ribbon-bg: transparent;
+  --tb-ribbon-border: transparent;
+  --tb-ribbon-pad: 0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+  color-scheme: dark;
+  --tb-surface: #17181B;
+  --tb-surface-ground: #0F1012;
+  --tb-surface-subtle: #202125;
+  --tb-surface-muted: #141517;
+  --tb-surface-emphasis: #2A2B30;
+  --tb-surface-inverted: #F5F6F7;
+  --tb-text-emphasis: #F5F6F7;
+  --tb-text: #D1D5DB;
+  --tb-text-subtle: #9CA3AF;
+  --tb-text-muted: #737A86;
+  --tb-text-inverted: #0B1220;
+  --tb-text-inverted-subtle: #4B5563;
+  --tb-border: #2A2B30;
+  --tb-border-subtle: #1F2024;
+  --tb-border-control: #6B7280;
+  --tb-brand: #F5F6F7;
+  --tb-brand-text: #0B1220;
+  --tb-accent: #5EEAD4;
+  --tb-logo-ink: #FFFFFF;
+  --tb-logo-accent: #4FD1C5;
+  --tb-danger-subtle: #3B1518;
+  --tb-danger: #FCA5A5;
+  --tb-danger-emphasis: #F87171;
+  --tb-warning-subtle: #3B200C;
+  --tb-warning: #FDBA74;
+  --tb-warning-border: #6B3A12;
+  --tb-success-subtle: #0F2E1C;
+  --tb-success: #86EFAC;
+  --tb-info-subtle: #0E2240;
+  --tb-info: #93C5FD;
+  --tb-entity-source: #5DB39B;
+  --tb-entity-query: #A68BD8;
+  --tb-entity-table: #64A0E6;
+  --tb-entity-column: #5AB6D0;
+  --tb-entity-calculated: #DBA34C;
+  --tb-entity-measure: #E27CB1;
+  --tb-entity-calcgroup: #E88D61;
+  --tb-entity-visual: #79BC69;
+  --tb-entity-page: #A3AFBB;
+  --tb-entity-model: var(--tb-entity-table);
+  --tb-entity-report: var(--tb-entity-visual);
+  --tb-edge-rest: rgba(107, 114, 128, 0.55);
+  --tb-edge-up: var(--tb-text-emphasis);
+  --tb-edge-down: var(--tb-accent);
+  --tb-edge-off: var(--tb-border);
+  --tb-hatch: rgba(245, 246, 247, 0.16);
+  --tb-scrollbar: #3A3C42;
+  --tb-scrollbar-hover: #5B5F68;
+  --tb-code-surface: #0B1220;
+  --tb-code-text: #E5E7EB;
+  --tb-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --tb-shadow-selected: 0 6px 16px rgba(0, 0, 0, 0.4);
+  --tb-shadow-segment: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --tb-shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4);
+  --tb-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --tb-shadow-window: 0 10px 40px rgba(0, 0, 0, 0.4);
+  --tb-track: var(--tb-surface-subtle);
+  --tb-ribbon-bg: transparent;
+  --tb-ribbon-border: transparent;
+  --tb-ribbon-pad: 0;
+  }
+}
+:root[data-icons="mono"], [data-icons="mono"], [data-icons="mono"] [data-theme]{
+  --tb-entity-source: var(--tb-text-subtle);
+  --tb-entity-query: var(--tb-text-subtle);
+  --tb-entity-table: var(--tb-text-subtle);
+  --tb-entity-column: var(--tb-text-subtle);
+  --tb-entity-calculated: var(--tb-text-subtle);
+  --tb-entity-measure: var(--tb-text-subtle);
+  --tb-entity-calcgroup: var(--tb-text-subtle);
+  --tb-entity-visual: var(--tb-text-subtle);
+  --tb-entity-page: var(--tb-text-subtle);
+  --tb-entity-model: var(--tb-text-subtle);
+  --tb-entity-report: var(--tb-text-subtle);
+  --tb-stripe: var(--tb-border);
+  --tb-stripe-hover: var(--tb-border-control);
+  --tb-stripe-connected: var(--tb-text-subtle);
+  --tb-stripe-selected: var(--tb-text-emphasis);
+  --tb-stripe-width: 1px;
+}
+
+/* TrailsBI 2.0 base parts, shared by the tool and trailsbi.com.
+   Class names follow the TrailsBI Design System (components/bundle.css there): tb-btn, tb-badge,
+   tb-segment, tb-nav, tb-node, tb-kpi, tb-table, tb-callout, tb-code, tb-card, tb-topnav and so on.
+   Values follow the approved tool and site boards. Every value is a --tb-* token from src/tokens.json.
+   Entity color reaches a part through --k, set with a tb-entity--<kind> class:
+     <button class="tb-node tb-node--compact tb-entity--measure">...  */
+
+/* ---------- Root ---------- */
+.tb-root{
+  font: 400 13px/1.45 var(--tb-font-sans);
+  color: var(--tb-text);
+  background: var(--tb-surface-ground);
+  -webkit-font-smoothing: antialiased;
+}
+.tb-root *, .tb-root *::before, .tb-root *::after{ box-sizing: border-box }
+.tb-root :where(button, input, select, textarea){ font: inherit; color: inherit }
+.tb-root :where(a){ color: var(--tb-accent); text-underline-offset: 2px }
+.tb-root :where(a:hover){ color: var(--tb-text-emphasis) }
+.tb-root :where(:focus-visible){ outline: 2px solid var(--tb-text-emphasis); outline-offset: 2px }
+.tb-root :where(input[type=checkbox], input[type=radio], input[type=range]){ accent-color: var(--tb-brand) }
+.tb-root :where(code, kbd, pre, samp){ font-family: var(--tb-font-mono) }
+.tb-mono{ font-family: var(--tb-font-mono) }
+.tb-display{ font-family: var(--tb-font-display) }
+
+/* ---------- Type ---------- */
+.tb-display-xl,.tb-display-l,.tb-display-m,.tb-number,.tb-title{ margin: 0; font-family: var(--tb-font-display); color: var(--tb-text-emphasis) }
+.tb-display-xl{ font-size: var(--tb-display-xl-size); line-height: var(--tb-display-xl-line); font-weight: var(--tb-display-xl-weight); letter-spacing: var(--tb-display-xl-track) }
+.tb-display-l { font-size: var(--tb-display-l-size);  line-height: var(--tb-display-l-line);  font-weight: var(--tb-display-l-weight);  letter-spacing: var(--tb-display-l-track) }
+.tb-display-m { font-size: var(--tb-display-m-size);  line-height: var(--tb-display-m-line);  font-weight: var(--tb-display-m-weight);  letter-spacing: var(--tb-display-m-track) }
+@media (max-width: 640px){ .tb-display-xl{ font-size: 48px } .tb-display-l{ font-size: 36px } .tb-display-m{ font-size: 32px } }
+.tb-number{ font-size: var(--tb-number-size); line-height: var(--tb-number-line); font-weight: var(--tb-number-weight); letter-spacing: var(--tb-number-track); font-variant-numeric: tabular-nums }
+.tb-title { font-size: var(--tb-title-size);  line-height: var(--tb-title-line);  font-weight: var(--tb-title-weight);  letter-spacing: var(--tb-title-track) }
+.tb-heading{ margin: 0; font-size: var(--tb-heading-size); line-height: var(--tb-heading-line); font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-heading-section{ margin: 0; font-size: var(--tb-heading-section-size); line-height: var(--tb-heading-section-line); font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-lead{ font-size: var(--tb-lead-size); line-height: var(--tb-lead-line); color: var(--tb-text-subtle) }
+@media (max-width: 640px){ .tb-lead{ font-size: 18px } }
+.tb-body-l{ font-size: var(--tb-body-l-size); line-height: var(--tb-body-l-line) }
+.tb-body{ font-size: var(--tb-body-size); line-height: var(--tb-body-line) }
+.tb-ui{ font-size: var(--tb-ui-size); line-height: var(--tb-ui-line) }
+.tb-ui-s{ font-size: var(--tb-ui-s-size); line-height: var(--tb-ui-s-line) }
+.tb-caption{ font-size: var(--tb-caption-size); line-height: var(--tb-caption-line); color: var(--tb-text-subtle) }
+.tb-overline{ font-size: var(--tb-overline-size); line-height: var(--tb-overline-line); font-weight: 600; letter-spacing: var(--tb-overline-track); text-transform: uppercase; color: var(--tb-text-subtle) }
+.tb-subtle{ color: var(--tb-text-subtle) }
+.tb-num{ font-variant-numeric: tabular-nums }
+.tb-eyebrow{ display: inline-flex; align-items: center; gap: 8px; font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-accent) }
+
+/* ---------- Icons ----------
+   <svg class="tb-icon"><use href="#tb-i-measure"/></svg> with the sprite in dist/icons.svg, or the tool's own
+   icon() output. tb-entity colors the icon by its kind: class="tb-icon tb-entity tb-entity--measure".
+   The stroke width is a token, so the tool's icons draw at the 2.0 weight with no change to their markup. */
+.tb-icon, .tb-entity{ flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: var(--tb-icon-stroke); stroke-linecap: round; stroke-linejoin: round; vertical-align: middle }
+.tb-icon--xs{ width: 13px; height: 13px }
+.tb-icon--s{ width: 14px; height: 14px }
+.tb-icon--l{ width: 18px; height: 18px }
+.tb-entity{ color: var(--k) }
+
+/* ---------- Buttons ---------- */
+.tb-btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: var(--tb-control-height); padding: 0 12px; border-radius: var(--tb-radius-md);
+  border: 1px solid var(--tb-border); background: var(--tb-surface); color: var(--tb-text-emphasis);
+  font-size: var(--tb-ui-size); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; text-decoration: none;
+  transition: background-color var(--tb-duration-fast) var(--tb-ease-standard), border-color var(--tb-duration-fast) var(--tb-ease-standard);
+}
+.tb-btn:hover{ background: var(--tb-surface-muted); color: var(--tb-text-emphasis) }
+.tb-btn[aria-expanded="true"], .tb-btn.is-open{ border-color: var(--tb-text-emphasis) }
+.tb-btn:disabled, .tb-btn[aria-disabled="true"]{ opacity: .45; cursor: default; pointer-events: none }
+.tb-btn--secondary{ /* the default look, named as in the design system */ }
+.tb-btn--primary{ background: var(--tb-brand); color: var(--tb-brand-text); border-color: transparent }
+.tb-btn--primary:hover{ background: color-mix(in srgb, var(--tb-brand) 86%, var(--tb-surface)); color: var(--tb-brand-text) }
+.tb-btn--quiet{ height: 34px; padding: 0 10px; background: transparent; border-color: transparent; color: var(--tb-text-subtle); font-size: var(--tb-ui-s-size) }
+.tb-btn--quiet:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.tb-btn--soft{ height: 28px; padding: 0 8px; border: 0; background: var(--tb-surface-subtle); font-size: var(--tb-ui-s-size) }
+.tb-btn--soft:hover{ background: var(--tb-surface-emphasis) }
+.tb-btn--link{ height: auto; padding: 0; border: 0; background: none; color: var(--tb-accent); font-size: var(--tb-ui-s-size) }
+.tb-btn--link:hover{ background: none; color: var(--tb-text-emphasis); text-decoration: underline }
+.tb-btn--danger{ background: var(--tb-danger-emphasis); border-color: transparent; color: var(--tb-brand-text) }
+.tb-btn--danger:hover{ background: color-mix(in srgb, var(--tb-danger-emphasis) 86%, var(--tb-text-emphasis)); color: var(--tb-brand-text) }
+.tb-btn--narrowed{ background: color-mix(in srgb, var(--tb-accent) 8%, var(--tb-surface)) }
+.tb-btn--icon{ width: var(--tb-control-height-s); height: var(--tb-control-height-s); padding: 0; border-color: transparent; background: transparent; color: var(--tb-text-subtle) }
+.tb-btn--icon:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.tb-btn--lg{ height: 44px; padding: 0 18px; font-size: var(--tb-body-size) }
+.tb-btn--nav{ height: 38px }
+.tb-btn .tb-chev{ margin-right: -4px; color: var(--tb-text-subtle) }
+
+/* ---------- Segmented control and type chips ----------
+   <div class="tb-segment" role="group"><button aria-pressed="true">Map</button>...</div>
+   Icon-only type chips: tb-segment__icon on the button, with aria-label and title. */
+/* A subtle border shows the options are one group. The track is --tb-track: the map background (surface-muted) in
+   light, surface-subtle in dark. */
+.tb-segment{ display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--tb-radius-lg); border: 1px solid var(--tb-border); background: var(--tb-track, var(--tb-surface-subtle)) }
+.tb-segment > button{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: var(--tb-control-height-s); padding: 0 12px; border: 0; border-radius: var(--tb-radius-md);
+  background: transparent; color: var(--tb-text-subtle); font-size: var(--tb-ui-s-size); font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.tb-segment > button:hover{ color: var(--tb-text-emphasis) }
+.tb-segment > button:is([aria-pressed="true"], [aria-selected="true"]){ background: var(--tb-surface); color: var(--tb-text-emphasis); box-shadow: var(--tb-shadow-segment), 0 0 0 1px var(--tb-border) }
+.tb-segment > button:disabled{ opacity: .45; cursor: default }
+.tb-segment > .tb-segment__icon{ padding: 0 8px }
+.tb-segment > .tb-segment__step{ padding: 0 10px; font-variant-numeric: tabular-nums }
+/* Fill: the options share the width equally and never run past it; a long word ends in an ellipsis. */
+.tb-segment--fill{ display: flex; min-width: 0; max-width: 100%; box-sizing: border-box } .tb-segment--fill > button{ flex: 1 1 0; min-width: 0; padding: 0 8px; overflow: hidden; text-overflow: ellipsis }
+/* Options with an icon: <button aria-pressed="true" title="Map"><svg class="tb-icon tb-icon--s"><use href="#tb-i-seg_map"/></svg>
+   <span class="tb-segment__label">Map</span></button>. Every segmented control in a toolbar has them (Map, Graph,
+   Compact, Detailed, Details, Diagram, By rule, By item, Leave out marked, Keep only marked). Under 1100px, where the
+   app bar drops its "Generated" line, a toolbar shows the icons alone; the label stays for screen readers and
+   the title names it on hover. Segments outside a toolbar, like Theme and Icons in Appearance, keep their words. */
+.tb-segment > button > .tb-icon{ flex: none }
+@media (max-width: 1100px){
+  .tb-toolbar .tb-segment > button:has(> .tb-segment__label){ padding: 0 9px }
+  .tb-toolbar .tb-segment__label{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+}
+
+/* ---------- Badges, counts, dots, keys ---------- */
+.tb-badge{
+  display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: var(--tb-radius-sm);
+  font-size: var(--tb-caption-size); font-weight: 500; line-height: 1; white-space: nowrap;
+  background: var(--tb-surface-subtle); color: var(--tb-text-emphasis);
+}
+.tb-badge--neutral{ background: var(--tb-surface-subtle); color: var(--tb-text-emphasis) }
+.tb-badge--outline{ background: var(--tb-surface); box-shadow: inset 0 0 0 1px var(--tb-border) }
+.tb-badge--danger { background: var(--tb-danger-subtle);  color: var(--tb-danger) }
+.tb-badge--warning{ background: var(--tb-warning-subtle); color: var(--tb-warning) }
+.tb-badge--success{ background: var(--tb-success-subtle); color: var(--tb-success) }
+.tb-badge--info   { background: var(--tb-info-subtle);    color: var(--tb-info) }
+.tb-badge--kind   { background: color-mix(in srgb, var(--k) 14%, transparent); color: var(--k) }
+.tb-badge--severity{ min-width: 58px; justify-content: center }
+.tb-count{ display: inline-flex; align-items: center; gap: 3px; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); font-variant-numeric: tabular-nums }
+/* A card header's summary ("3 tables · 9 columns · 4 measures"), with a phone form:
+     <span class="tb-summary"><span class="tb-summary__text">3 tables · 9 columns · 4 measures</span>
+       <span class="tb-summary__icons" aria-hidden="true"><span class="tb-count">table icon 3</span>...</span></span>
+   Under 600px the words go and the counts show with muted icons (text-subtle, never the entity color), each
+   with a title. Model Details: tables, columns, measures. Model diagram: tables, relationships.
+   A button whose word can go on phones: <button class="tb-btn tb-btn--phone-icon">icon<span class="tb-btn__label">Export</span>chevron</button>
+   Under 600px only the icon stays, with no chevron, and aria-label names the button. View options, Scope and
+   Cleanup are among these on every view: on phones View options is the eye, Scope its sliders icon (its state, like
+   "Scope: all", in the aria-label and title) and Cleanup its own broom icon (ui_cleanup), never the filter funnel. */
+.tb-summary{ display: inline-flex; align-items: center; min-width: 0; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-summary__icons{ display: none; gap: 10px }
+.tb-summary__icons > .tb-count{ font-size: var(--tb-ui-s-size) }
+.tb-summary__icons .tb-icon{ color: var(--tb-text-subtle) }
+@media (max-width: 600px){
+  .tb-summary__text{ display: none }
+  .tb-summary__icons{ display: inline-flex }
+  .tb-btn--phone-icon > .tb-btn__label, .tb-btn--phone-icon > .tb-chev{ display: none }
+  .tb-btn--phone-icon{ width: var(--tb-control-height); padding: 0 }
+}
+.tb-dot{ display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--tb-accent) }
+.tb-kbd{ display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xs); font: 500 11px var(--tb-font-sans); color: var(--tb-text-subtle) }
+
+/* ---------- Fields and search ---------- */
+.tb-field{ display: flex; flex-direction: column; gap: 6px }
+.tb-label{ font-size: var(--tb-ui-size); font-weight: 500; color: var(--tb-text-emphasis) }
+.tb-label--s{ font-size: var(--tb-caption-size); font-weight: 600; color: var(--tb-text-subtle) }
+.tb-hint{ font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-input{
+  height: var(--tb-control-height); padding: 0 10px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md);
+  background: var(--tb-surface); color: var(--tb-text-emphasis); font-size: var(--tb-ui-size);
+}
+.tb-input::placeholder{ color: var(--tb-text-subtle); opacity: 1 }
+.tb-input:focus{ outline: 0; border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tb-accent) 20%, transparent) }
+.tb-input[aria-invalid="true"]{ border-color: var(--tb-danger) }
+/* <label class="tb-search"><svg class="tb-icon"/><input type="search"><kbd class="tb-kbd">/</kbd></label>
+   Result text at the right: <span class="tb-search__status">12 found</span>, with is-none for No matches. */
+.tb-search{
+  display: flex; align-items: center; gap: 8px; height: var(--tb-control-height); padding: 0 10px;
+  border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md); background: var(--tb-surface);
+  color: var(--tb-text-subtle); font-size: var(--tb-ui-size);
+}
+.tb-search > input{ flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--tb-text-emphasis) }
+.tb-search > input::placeholder{ color: var(--tb-text-subtle); opacity: 1 }
+.tb-search > input::-webkit-search-cancel-button{ display: none }
+.tb-search:focus-within, .tb-search.is-active{ border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tb-accent) 20%, transparent) }
+.tb-search:focus-within .tb-kbd, .tb-search.is-active .tb-kbd{ display: none }
+.tb-search__status{ margin-left: auto; font-size: var(--tb-caption-size); white-space: nowrap }
+.tb-search__status.is-none{ color: var(--tb-danger) }
+.tb-search--s{ height: 34px; font-size: var(--tb-ui-s-size) }
+.tb-check{ display: inline-flex; align-items: center; gap: 8px; font-size: var(--tb-ui-size); color: var(--tb-text-emphasis); cursor: pointer }
+.tb-check > input{ width: 16px; height: 16px; margin: 0 }
+
+/* ---------- Menus and popovers ---------- */
+.tb-menu{
+  min-width: 220px; padding: 10px 8px 8px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl);
+  background: var(--tb-surface); box-shadow: var(--tb-shadow-menu); color: var(--tb-text-emphasis);
+}
+.tb-menu__title{ margin: 0 8px 6px; font-size: var(--tb-caption-size); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--tb-text-subtle) }
+.tb-menu__item{
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 8px; border: 0; border-radius: var(--tb-radius-sm);
+  background: transparent; font-size: var(--tb-ui-size); color: var(--tb-text-emphasis); text-align: left; text-decoration: none; cursor: pointer;
+}
+.tb-menu__item:hover{ background: var(--tb-surface-subtle); color: var(--tb-text-emphasis) }
+.tb-menu__item > input{ width: 16px; height: 16px; margin: 0 }
+.tb-menu__item--danger{ color: var(--tb-danger) }
+.tb-menu__sep{ height: 1px; margin: 6px 8px; background: var(--tb-border-subtle) }
+/* Type filter on phones. A type filter is <div class="tb-typefilter"> holding the segment of type chips and a
+   filter button with its list:
+     <div class="tb-typefilter"><div class="tb-segment">All + one icon chip per type</div>
+       <span class="tb-filterbtn-wrap"><button class="tb-filterbtn [tb-filterbtn--active]" aria-haspopup="menu"
+         aria-expanded="false" aria-label="Filter types: All" title="Filter types">filter icon</button>
+       <div class="tb-menu tb-filtermenu" role="menu"><button class="tb-menu__item" role="menuitemradio"
+         aria-checked="true">All</button> one item per type, icon then name</div></span></div>
+   Under 600px the chips go and the button shows instead. Its list is vertical, All checked by default, and picks
+   one type at a time like the chips. The button gets a dot whenever the filter is anything other than All. The
+   same pattern serves every type filter: Lineage, Workspace, Model. */
+.tb-typefilter{ display: inline-flex }
+.tb-filterbtn-wrap{ position: relative; display: none }
+.tb-filterbtn{ position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--tb-control-height); height: var(--tb-control-height);
+  border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md); background: var(--tb-surface); color: var(--tb-text-emphasis); cursor: pointer }
+/* The filter button is a button like View options: same surface, border and corners, in both themes. */
+.tb-filterbtn:hover, .tb-filterbtn[aria-expanded="true"]{ border-color: var(--tb-text-emphasis) }
+.tb-filterbtn--active::after, .tb-sort__btn--active::after{ content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--tb-accent); box-shadow: 0 0 0 2px var(--tb-surface) }
+.tb-filtermenu{ position: absolute; left: 0; top: calc(100% + 6px); z-index: 8; min-width: 200px; display: none }
+.tb-filterbtn[aria-expanded="true"] + .tb-filtermenu{ display: block }
+.tb-filtermenu > .tb-menu__item[aria-checked="true"]{ background: var(--tb-surface-subtle); font-weight: 600 }
+.tb-filtermenu > .tb-menu__item[aria-checked="true"]::after{ content: ""; margin-left: auto; width: 6px; height: 11px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg) }
+@media (max-width: 600px){
+  .tb-typefilter > .tb-segment{ display: none }
+  .tb-typefilter > .tb-filterbtn-wrap{ display: inline-flex }
+}
+/* Reports Cleanup. The Cleanup bar sits in the page flow under the toolbar (never over it, so nothing cuts it):
+     <div class="tb-cleanup" role="region" aria-label="Cleanup"><div class="tb-segment tb-segment--fill">
+       Leave marked | Keep marked</div><span class="tb-cleanup__summary">2 visuals marked · 2 left out</span>
+       <div class="tb-cleanup__actions">List view, Clear marks, Save filters, Close cleanup view (sentence case, like every other button)</div></div>
+   The two modes read "Leave marked" and "Keep marked". A report's own mark is a checkbox labelled just "Leave"
+   (or "Keep" in Keep marked) at the right end of its header, with the subtitle on its own line under the name.
+   A report card's body is .tb-report__body with .tb-report__pages, .tb-report__layout and .tb-report__filters:
+   three columns on wide pages; on phones one column in that order, Pages, then the layout, then Filters. */
+.tb-cleanup{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--tb-text-emphasis); border-radius: var(--tb-radius-xl); background: var(--tb-surface) }
+.tb-cleanup__summary{ font-size: var(--tb-ui-s-size); color: var(--tb-text) }
+.tb-cleanup__actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto }
+/* Cleanup's List View: one dialog with every report, page and visual as a tree.
+     <div class="tb-listview" role="dialog" aria-label="Reports, pages and visuals">
+       <div class="tb-listview__head"><h2>Reports, pages and visuals</h2>close</div>
+       <label class="tb-search tb-listview__search">..Find a report, page or visual</label>
+       <div class="tb-segment tb-segment--fill tb-listview__mode">Leave marked | Keep marked</div>
+       <div class="tb-tree" role="tree"><div class="tb-tree__row" role="treeitem" aria-level="2" style="--depth: 1">
+         <button class="tb-tree__toggle" aria-expanded="true" aria-label="Collapse Overview">chevron</button>
+         mark box, entity icon, <span class="tb-tree__name">Overview</span><span class="tb-tree__meta">2 visuals</span></div>..</div></div>
+   The search has no count beside it: the Cleanup bar already says what is marked. The mode switch under the search is
+   the same control as the Cleanup bar's, and changing either changes both. Expand and collapse use the design
+   system's chevron (down when open, turned to point right when closed), never a triangle. A row the marks leave out
+   is hatched (tb-left-out). */
+.tb-listview{ box-sizing: border-box; width: 620px; max-width: calc(100vw - 24px); max-height: calc(100vh - 48px); display: flex; flex-direction: column; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-dialog, var(--tb-shadow-menu)); color: var(--tb-text-emphasis) }
+.tb-listview__head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 6px }
+.tb-listview__head > h2{ margin: 0; font-size: var(--tb-heading-section-size, 17px); font-weight: 600 }
+.tb-listview__search{ margin: 6px 18px 0; width: auto }
+.tb-listview__mode{ margin: 8px 18px 0 }
+.tb-tree{ flex: 1 1 auto; min-height: 0; overflow: auto; padding: 10px 12px 16px }
+.tb-tree__row{ display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 6px 2px calc(6px + var(--depth, 0) * 22px); border-radius: var(--tb-radius-sm); font-size: var(--tb-ui-s-size) }
+.tb-tree__toggle{ flex: none; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: 0; background: transparent; color: var(--tb-text-subtle); cursor: pointer }
+.tb-tree__toggle > .tb-icon{ width: 14px; height: 14px; transition: transform var(--tb-duration-fast, .12s) }
+.tb-tree__toggle[aria-expanded="false"] > .tb-icon{ transform: rotate(-90deg) }
+.tb-tree__spacer{ flex: none; width: 16px }
+.tb-tree__name{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tb-tree__meta{ margin-left: auto; padding-left: 8px; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
+@media (max-width: 600px){ .tb-listview__head{ padding: 14px 14px 4px } .tb-listview__search, .tb-listview__mode{ margin-left: 14px; margin-right: 14px } .tb-tree{ padding: 8px 8px 12px } .tb-tree__row{ padding-left: calc(4px + var(--depth, 0) * 18px) } }
+.tb-report__mark{ margin-left: auto; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis) }
+.tb-report__body{ display: grid; grid-template-columns: 230px minmax(0, 1fr) 230px; gap: 16px; align-items: start }
+@media (max-width: 600px){
+  .tb-cleanup{ flex-direction: column; align-items: stretch }
+  .tb-cleanup > .tb-segment{ display: flex } .tb-cleanup > .tb-segment > button{ flex: 1 }
+  .tb-cleanup__actions{ margin-left: 0 }
+  .tb-report__body{ grid-template-columns: minmax(0, 1fr); gap: 18px }
+  .tb-report__pages{ order: 1 } .tb-report__layout{ order: 2 } .tb-report__filters{ order: 3 }
+}
+/* Collapsible panel, used on phones for a report's Pages and Filters (Filters keeps its side collapse on wide pages):
+     <section class="tb-collapse"><button class="tb-collapse__head" aria-expanded="true" aria-controls="..">
+       <span class="tb-collapse__title">Pages</span><span class="tb-collapse__count">2</span>chevron</button>
+       <div class="tb-collapse__body" id="..">..</div></section>
+   Collapsed (aria-expanded="false") it is just the header row: the body is hidden whole, with no line under the
+   header and no part of the first group left showing. Every part of a report's body stays in the page flow, so
+   the layout preview never slides under the Pages list. */
+.tb-collapse{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); overflow: hidden }
+.tb-collapse__head{ display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; background: transparent; font: inherit; font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis); text-align: left; cursor: pointer }
+.tb-collapse__count{ font-weight: 400; color: var(--tb-text-subtle) }
+.tb-collapse__head > .tb-chev{ margin-left: auto; color: var(--tb-text-subtle); transition: transform var(--tb-duration-fast, .12s) }
+.tb-collapse__head[aria-expanded="false"] > .tb-chev{ transform: rotate(-90deg) }
+.tb-collapse__body{ padding: 0 12px 12px; border-top: 1px solid var(--tb-border-subtle); padding-top: 10px }
+.tb-collapse__head[aria-expanded="false"] + .tb-collapse__body{ display: none }
+.tb-report__body > *{ position: relative; min-width: 0 }
+/* On phones a collapsed Pages or Filters panel is only its header: no height of its own is kept for it (no min-height,
+   no fixed height, nothing sticky), and the report body ends at the bottom of its last panel, so no empty footer is
+   left under Filters. The next section starts one gap below. */
+@media (max-width: 600px){
+  .tb-report__pages, .tb-report__filters{ position: static; height: auto; min-height: 0; max-height: none; margin: 0 }
+  .tb-report__body{ padding-bottom: 0; margin-bottom: 0 }
+  .tb-report__body > :last-child{ margin-bottom: 0 }
+}
+
+/* Model view list: a semantic model is one card, like a table card (tb-row with the model's stripe, chevron, icon,
+   name and counts). Its tables follow it as cards of their own, indented one step, and a table's columns follow it
+   the same way. Nothing wraps a model's contents in an outer card.
+     <div class="tb-modellist"><div class="tb-row tb-modellist__model" style="--k: var(--tb-entity-model)">..</div>
+       <div class="tb-modellist__kids"><div class="tb-row" style="--k: var(--tb-entity-table)">..</div>
+         <div class="tb-modellist__kids">columns..</div></div></div> */
+.tb-modellist{ display: flex; flex-direction: column; gap: 6px }
+.tb-modellist__model{ min-height: 44px; font-size: var(--tb-ui-size) }
+.tb-modellist__model > .tb-row__name{ font-weight: 600 }
+.tb-modellist__kids{ display: flex; flex-direction: column; gap: 6px; padding-left: 18px }
+.tb-modellist__kids:empty{ display: none }
+.tb-modellist__model + .tb-modellist__model, .tb-modellist__kids + .tb-modellist__model{ margin-top: 6px }
+
+/* The phone rule for every popover and menu (Appearance, Scope, View options, Sort by, the type filter, Export,
+   and any other): under 600px it opens full width like the Scope picker, from the content column's left edge to its
+   right edge with 8px inside each, under the control that opened it (Appearance above the rail footer). The main
+   column is the box it measures from, so the control's own wrapper does not narrow it. */
+@media (max-width: 600px){
+  .tb-main{ position: relative }
+  .tb-main :is(.tb-filterbtn-wrap, .tb-sort, .tb-menu-anchor){ position: static }
+  /* 8px from both edges of the main area, the same on the left and the right: nothing in .tb-main adds its own right margin. */
+  :is(.tb-popover, .tb-menu, .tb-filtermenu, .tb-sortmenu, .tb-scopemenu){ box-sizing: border-box; left: 8px !important; right: 8px !important; width: auto !important; min-width: 0; max-width: none }
+}
+
+/* A section's own search, such as "Visuals on this page": on phones it folds into an icon like the app bar's.
+     <div class="tb-sectionhead"><h3>Visuals on this page <span>2</span></h3>
+       <label class="tb-search tb-sectionhead__search">..</label>
+       <button class="tb-btn tb-btn--icon tb-sectionhead__searchbtn" aria-label="Search visuals" aria-expanded="false">search icon</button></div>
+   Under 600px the field hides and the button sits at the right end. A tap sets .tb-sectionhead--search-open:
+   the field takes its own full-width row under the title, with the cursor in it, and the button becomes a close. */
+.tb-sectionhead{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+.tb-sectionhead > .tb-sectionhead__search{ margin-left: auto; width: 300px; max-width: 100% }
+.tb-sectionhead__searchbtn{ display: none }
+/* Field wells in a visual: label beside its fields on wide pages, the label above its fields on phones. Chips wrap
+   and never run past the card; a long name ends with an ellipsis, and the title gives it whole.
+     <div class="tb-wells"><div class="tb-wells__label">Sort</div><div class="tb-wells__fields">chips</div>...</div> */
+.tb-wells{ display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 10px; align-items: center }
+.tb-wells__label{ font-size: var(--tb-caption-size); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--tb-text-subtle) }
+.tb-wells__fields{ display: flex; flex-wrap: wrap; gap: 6px; min-width: 0 }
+.tb-wells__fields > *{ max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 600px){
+  .tb-sectionhead > .tb-sectionhead__search{ display: none }
+  .tb-sectionhead > .tb-sectionhead__searchbtn{ display: inline-flex; margin-left: auto }
+  .tb-sectionhead--search-open > .tb-sectionhead__search{ display: flex; order: 3; width: 100%; margin-left: 0 }
+  .tb-wells{ grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .tb-wells__fields{ margin-bottom: 6px }
+}
+
+/* Sort menu: a custom menu like View options, never the native select, so it looks the same on phones.
+     <button class="tb-btn" aria-haspopup="menu" aria-expanded="false">sort_desc|sort_asc icon<span>Columns</span>chevron</button>
+     <div class="tb-menu tb-sortmenu" role="menu" aria-label="Sort by"><p class="tb-menu__title">Sort by</p>
+       <button class="tb-menu__item" role="menuitemradio" aria-checked="true" data-dir="desc"
+         aria-label="Columns, most first"><svg class="tb-icon tb-menu__dir">sort_desc</svg>Columns</button> ...</div>
+   Options in the Model view: Model order, Applied M steps, Columns, Calculated columns, Measures. The picked
+   option shows its direction icon where a tick would be: sort_desc (most first) when picked; tapping it again
+   flips it to sort_asc (fewest first), and back. Other options keep an empty slot so names line up. */
+.tb-sortmenu{ min-width: 220px }
+/* The Sort by control: <div class="tb-sort"><span class="tb-sort__label">Sort by</span>
+     <button class="tb-btn tb-sort__btn [tb-sort__btn--active]" aria-haspopup="menu" aria-label="Sort by: Columns, most first">
+       direction icon<span class="tb-sort__value">Columns</span>chevron</button> + the tb-sortmenu</div>
+   Under 600px the label, value and chevron go: the button is a square icon button like the filter button,
+   showing the direction icon. It gets a dot (tb-sort__btn--active) whenever the sort is not the default,
+   Model order in its own order. */
+.tb-sort{ position: relative; display: inline-flex; align-items: center; gap: 8px }
+.tb-sort__label{ font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-sort__btn{ position: relative }
+@media (max-width: 600px){
+  .tb-sort__label, .tb-sort__btn > .tb-sort__value, .tb-sort__btn > .tb-chev{ display: none }
+  .tb-sort__btn{ width: var(--tb-control-height); padding: 0 }
+}
+.tb-sortmenu > .tb-menu__item > .tb-menu__dir{ flex: none; width: 16px; height: 16px; visibility: hidden }
+.tb-sortmenu > .tb-menu__item[aria-checked="true"]{ background: var(--tb-surface-subtle); font-weight: 600 }
+.tb-sortmenu > .tb-menu__item[aria-checked="true"] > .tb-menu__dir{ visibility: visible }
+.tb-popover{ padding: 12px 14px 14px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-menu); color: var(--tb-text-emphasis) }
+.tb-popover__head{ display: flex; align-items: center; justify-content: space-between; font-size: var(--tb-ui-size); font-weight: 600 }
+/* The close button sits at the popover's top-right corner, whatever the popover's width (full width on phones). */
+.tb-popover__head{ width: 100% } .tb-popover__head > .tb-popover__close{ margin-left: auto; flex: none }
+/* Scan and Diff open the same Appearance popover as the tool from their own app bar button: Theme and Icons, the
+   Icons help behind its info icon, the close at the top right, full width on phones. */
+/* A popover never runs past the screen: on a phone it is at most the width of the screen less 12px each side. */
+.tb-popover{ box-sizing: border-box; max-width: calc(100vw - 24px) }
+/* Help behind an info icon: a label row with a tb-hint button at its right; the text shows under the row on tap
+   (aria-expanded true) and hides again on a second tap or Escape. It sits in the flow, so it never leaves its card.
+   <div class="tb-labelrow"><span class="tb-label tb-label--s">Icons</span>
+     <button class="tb-hint" type="button" aria-expanded="false" aria-controls="h1" aria-label="About Icons" title="About Icons">info icon</button></div>
+   <p class="tb-hint__text" id="h1" hidden>...</p> */
+.tb-labelrow{ display: flex; align-items: center; gap: 4px }
+/* A tile's own help: the same tb-hint button in the tile's top-right corner (AI readiness's structural readiness
+   tile). The help shows as a tb-hint__text under the tile row on tap, never as a standing paragraph under the tiles.
+     <div class="tb-kpi tb-kpi--readiness">..<button class="tb-hint tb-kpi__hint" aria-expanded="false" aria-controls="r1"
+       aria-label="About structural readiness">info icon</button></div> .. <p class="tb-hint__text" id="r1" hidden>..</p> */
+.tb-kpi{ position: relative }
+.tb-kpi > .tb-kpi__hint{ position: absolute; top: 8px; right: 8px }
+/* A tile with a hint keeps room for it, so the icon never sits over the value or label, and a long label
+   ("structural readiness") wraps to a second line rather than being cut. */
+.tb-kpi:has(> .tb-kpi__hint){ padding-right: calc(var(--tb-act-size) + 12px) }
+.tb-kpi .tb-kpi__label{ white-space: normal; overflow-wrap: anywhere }
+.tb-kpis > .tb-kpi--readiness{ grid-column: span 2 }
+@media (max-width: 600px){ .tb-kpis > .tb-kpi--readiness{ grid-column: 1 / -1 } }
+.tb-kpis + .tb-hint__text{ margin-top: 8px }
+/* A section's own help works the same way: a tb-hint beside the section heading (AI readiness's Descriptions:
+   "Not in the score..."), with its tb-hint__text under the heading on tap, never a standing paragraph. */
+.tb-sechead{ display: flex; align-items: center; gap: 6px } .tb-sechead > .tb-hint{ flex: none }
+.tb-sechead + .tb-hint__text{ margin: 0 0 10px }
+.tb-hint{ display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size); height: var(--tb-act-size); padding: 0; border: 0; border-radius: var(--tb-radius-sm); background: transparent; color: var(--tb-text-subtle); cursor: pointer }
+.tb-hint > .tb-icon{ width: var(--tb-act-icon); height: var(--tb-act-icon) }
+.tb-hint:hover, .tb-hint[aria-expanded="true"]{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.tb-hint__text{ margin: 6px 0 0; padding: 8px 10px; border-radius: var(--tb-radius-md); background: var(--tb-surface-subtle); font-size: var(--tb-caption-size); line-height: 1.45; color: var(--tb-text) }
+/* A menu or options card opened from a control on a map or diagram (Display options from the Graph's gear, Export):
+   it is placed in the map frame (the frame is position: relative), under the control at the frame's top right, and
+   is never wider than the frame less 8px each side; a tall one scrolls inside. On phones it spans the frame with 8px
+   on each side, so nothing is cut at either edge.
+   <div class="tb-mapmenu" role="dialog" aria-label="Display options">
+     <details class="tb-mapmenu__group" open><summary>Display</summary>
+       <label class="tb-mapmenu__field">Node size<output>1</output><input type="range"></label> ...</details>
+     <button class="tb-btn tb-btn--s">Restore defaults</button></div> */
+.tb-mapmenu{ position: absolute; z-index: 5; top: 48px; right: 8px; left: auto; box-sizing: border-box; width: 280px; max-width: calc(100% - 16px); max-height: calc(100% - 56px); overflow: auto; padding: 8px 14px 14px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-menu); color: var(--tb-text-emphasis) }
+.tb-mapmenu__group > summary{ display: flex; align-items: center; gap: 6px; padding: 6px 0; font-size: var(--tb-ui-s-size); font-weight: 600; cursor: pointer; list-style: none }
+.tb-mapmenu__field{ display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; margin-top: 10px; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-mapmenu__field > output{ color: var(--tb-text-emphasis); font-variant-numeric: tabular-nums }
+.tb-mapmenu__field > input[type="range"]{ grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--tb-brand) }
+.tb-mapmenu > .tb-btn{ margin-top: 14px }
+@media (max-width: 600px){ .tb-mapmenu{ left: 8px; right: 8px; width: auto; max-width: none } }
+
+/* ---------- Tool shell ----------
+   <div class="tb-root tb-shell">
+     <header class="tb-appbar">brand, project, <label class="tb-search"/>, end</header>
+     <aside class="tb-sidebar"><nav class="tb-nav">...</nav></aside>
+     <main class="tb-main"><div class="tb-toolbar"/><div class="tb-view"><div class="tb-content"/></div></main>
+   The search for the open view sits in the app bar, so a view has no title row of its own: the sidebar names it.
+   </div>
+   Scan and Diff pages have no sidebar: add tb-shell--bare. */
+.tb-shell{ display: grid; grid-template-columns: var(--tb-sidebar-width) minmax(0, 1fr); grid-template-rows: var(--tb-appbar-height) minmax(0, 1fr); height: 100vh; overflow: hidden; background: var(--tb-surface-ground) }
+.tb-shell > .tb-appbar{ grid-column: 1 / -1 }
+.tb-shell--bare{ grid-template-columns: minmax(0, 1fr) }
+.tb-shell--bare > .tb-main{ margin-left: 8px }
+/* Narrow pages (under 860px): the sidebar keeps only its icons, with their names on hover, and Appearance and
+   About leave the app bar for the rail footer, under Summary. Put them in both places; tb-rail-only shows the
+   rail copies only on a narrow page:
+   <div class="tb-sidebar__foot"><a class="tb-nav__item tb-nav__item--s">Summary</a><span class="tb-nav__sep tb-rail-only"></span>
+     <button class="tb-nav__item tb-nav__item--s tb-rail-only" aria-label="Appearance">..</button><button ... aria-label="About">..</button></div> */
+.tb-sidebar__foot{ display: flex; flex-direction: column; gap: 2px }
+.tb-nav__sep{ height: 1px; margin: 6px; background: var(--tb-border) }
+.tb-sidebar .tb-rail-only{ display: none }
+@media (max-width: 860px){
+  .tb-shell:not(.tb-shell--bare){ grid-template-columns: 60px minmax(0, 1fr) }
+  .tb-shell:not(.tb-shell--bare) > .tb-sidebar{ padding: 4px 8px 14px }
+  .tb-shell:not(.tb-shell--bare) .tb-sidebar .tb-nav__item{ justify-content: center; gap: 0; padding: 0; font-size: 0 }
+  .tb-shell:not(.tb-shell--bare) .tb-sidebar .tb-nav__item > .tb-badge, .tb-shell:not(.tb-shell--bare) .tb-sidebar .tb-nav__aside{ display: none }
+  .tb-shell:not(.tb-shell--bare) .tb-sidebar .tb-nav__item:has(> .tb-badge--danger)::after{ content: ""; position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--tb-danger) }
+  .tb-shell:not(.tb-shell--bare) .tb-sidebar .tb-rail-only{ display: flex }
+  .tb-shell:not(.tb-shell--bare) .tb-appbar__end, .tb-shell:not(.tb-shell--bare) .tb-appbar__product{ display: none }
+}
+@media (max-width: 760px){ .tb-shell--bare > .tb-main{ margin-left: 8px } }
+
+.tb-appbar{ position: relative; z-index: 4; display: flex; align-items: center; gap: 14px; height: var(--tb-appbar-height); padding: 0 12px 0 20px }
+.tb-appbar__brand{ display: flex; align-items: center; gap: 10px; color: var(--tb-text-emphasis); text-decoration: none }
+.tb-appbar__brand svg{ height: 20px; width: auto; display: block }
+.tb-appbar__product{ padding-left: 10px; border-left: 1px solid var(--tb-border); font-size: var(--tb-ui-s-size); font-weight: 600; color: var(--tb-text-subtle) }
+.tb-appbar__project{ margin-left: 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis) }
+/* On phones the project or workspace name takes all the room the bar has left, so a name like "x-TwoProjects"
+   shows whole and ends in an ellipsis only when the bar is really full. */
+@media (max-width: 600px){ .tb-appbar > .tb-appbar__project{ flex: 1 1 auto; max-width: none } .tb-appbar > .tb-appbar__project ~ .tb-appbar__filter, .tb-appbar > .tb-appbar__project ~ .tb-appbar__searchbtn{ flex: none } }
+.tb-appbar__end{ margin-left: auto; display: flex; align-items: center; gap: 4px }
+.tb-appbar > .tb-search{ flex: 0 4 520px; min-width: 180px; margin: 0 auto }
+.tb-appbar > .tb-search ~ .tb-appbar__end{ margin-left: 0 }
+.tb-appbar__meta{ margin-right: 8px; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
+/* Search on phones. Put a search button in the app bar after the search field:
+     <button class="tb-btn tb-btn--icon tb-appbar__searchbtn" aria-label="Search" aria-expanded="false">search icon</button>
+   Under 600px the field hides and the button sits at the right end of the bar. A tap sets .tb-appbar--search-open
+   on the header (and aria-expanded="true"): the field then fills the bar beside the logo, with focus in it, and the
+   button turns into a close (x) that folds it back; Escape does the same. */
+.tb-appbar__searchbtn{ display: none }
+@media (max-width: 600px){
+  .tb-appbar > .tb-search{ display: none }
+  .tb-appbar > .tb-appbar__searchbtn{ display: inline-flex; margin-left: auto }
+  .tb-appbar--search-open > .tb-search{ display: flex; flex: 1 1 auto; min-width: 0; margin: 0 }
+  .tb-appbar--search-open > .tb-appbar__project{ display: none }
+  .tb-appbar--search-open > .tb-appbar__searchbtn{ margin-left: 0 }
+}
+/* A build made with a filter file (--filter): wide pages show the Filter chip in the toolbar ("Filter: leave out
+   1 rule"). On phones the chip leaves the toolbar and a compact button takes its place in the app bar, right before
+   the search button: the filter icon with a small count of the filter's rules. A tap opens the same filter summary.
+     <button class="tb-btn tb-btn--icon tb-appbar__filter" aria-label="Filter: leave out 1 rule" title="Filter: leave out 1 rule">
+       filter icon<span class="tb-appbar__filtercount">1</span></button>
+   The toolbar chip carries .tb-filterchip, which hides under 600px. Both use ui_filefilter, a file with a minus sign
+   (a filter file leaves things out); the funnel is only for the toolbar type filter, and Cleanup has its broom. */
+/* No border or background of its own: the icon and its count sit on the bar like the search icon. */
+.tb-appbar__filter{ display: none; position: relative }
+.tb-appbar__filtercount{ position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: var(--tb-accent); color: var(--tb-surface); font-size: var(--tb-overline-size, 11px); font-weight: 600; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px var(--tb-surface-ground, var(--tb-surface)) }
+@media (max-width: 600px){
+  .tb-toolbar .tb-filterchip{ display: none }
+  .tb-appbar > .tb-appbar__filter{ display: inline-flex; margin-left: auto }
+  .tb-appbar > .tb-appbar__filter ~ .tb-appbar__searchbtn{ margin-left: 0 }
+  .tb-appbar--search-open > .tb-appbar__filter{ display: none }
+}
+/* The Generated line goes under 1100px, the same width at which toolbar segments drop to icons. */
+@media (max-width: 1100px){ .tb-appbar__meta{ display: none } }
+
+.tb-sidebar{ display: flex; flex-direction: column; gap: 18px; min-height: 0; padding: 4px 12px 14px; overflow: auto }
+.tb-sidebar__spacer{ flex: 1 }
+.tb-nav{ display: flex; flex-direction: column; gap: 2px }
+.tb-nav__group{ padding: 12px 10px 6px; font-size: var(--tb-caption-size); font-weight: 500; color: var(--tb-text-subtle) }
+.tb-nav__item{
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: var(--tb-control-height); padding: 0 10px;
+  border: 0; border-radius: var(--tb-radius-md); background: transparent; text-align: left; cursor: pointer;
+  font-size: var(--tb-ui-size); font-weight: 500; color: var(--tb-text); text-decoration: none;
+}
+.tb-nav__item:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.tb-nav__item[aria-current="page"]{ background: var(--tb-surface); color: var(--tb-text-emphasis); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 0 0 1px var(--tb-border) }
+.tb-nav__item > .tb-badge, .tb-nav__item > .tb-nav__aside{ margin-left: auto }
+.tb-nav__aside{ font-size: var(--tb-caption-size); color: var(--tb-text-subtle); font-variant-numeric: tabular-nums }
+.tb-nav__item--s{ height: 32px; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-nav__dot{ position: absolute; left: 22px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--tb-accent); box-shadow: 0 0 0 2px var(--tb-surface-ground) }
+
+.tb-main{ display: flex; flex-direction: column; min-width: 0; min-height: 0; margin: 0 8px 8px 0; overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl) }
+/* Page header: for pages with a title of their own (docs, dialogs pages). Tool views do not use it. */
+.tb-page-header{ display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
+.tb-page-header h1{ margin: 0; font: var(--tb-title-weight) var(--tb-title-size)/var(--tb-title-line) var(--tb-font-display); letter-spacing: var(--tb-title-track); color: var(--tb-text-emphasis) }
+.tb-page-header p{ margin: 2px 0 0; font-size: var(--tb-ui-size); color: var(--tb-text-subtle) }
+.tb-page-header > .tb-search{ flex: 0 1 520px; margin: 0 auto }
+.tb-page-header__actions{ display: flex; gap: 8px; margin-left: auto }
+.tb-toolbar{ position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
+.tb-toolbar__gap{ flex: 1 }
+/* Ribbon layout. The toolbar sits above the view and draws nothing of its own: the controls sit on the
+   page with their own backgrounds. The --tb-ribbon-* variables are kept (transparent, 0) so a theme can bring a strip back. Under it, 8px apart, the view:
+     <main class="tb-main tb-main--ribbon"><div class="tb-toolbar tb-ribbon"/>
+       <div class="tb-view"><div class="tb-canvas"/><aside class="tb-pane"/></div></main>
+   - A view that draws a map or graph (Lineage, Workspace) puts it in .tb-canvas, which is a card of its own.
+     The Details pane beside it is a separate card, 8px away, like the Filters panel in Reports; collapsed, it
+     is a narrow card of its own too.
+   - A view that lists things (Model, Reports, Health, AI readiness, Summary) puts .tb-content straight in the
+     view, with no card and no background of its own: its cards sit on the page ground, lined up with the toolbar.
+   A .tb-panel wrapper around .tb-view, from the first ribbon version, is kept but draws nothing. */
+.tb-main--ribbon{ gap: 8px; overflow: visible; background: transparent; border: 0; border-radius: 0 }
+.tb-toolbar.tb-ribbon{ flex: none; padding: var(--tb-ribbon-pad, 0); border: 1px solid var(--tb-ribbon-border, transparent); border-radius: var(--tb-radius-xl); background: var(--tb-ribbon-bg, transparent) }
+.tb-main--ribbon > .tb-panel{ flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: visible; background: transparent; border: 0; border-radius: 0 }
+.tb-main--ribbon .tb-view{ gap: 8px; overflow: visible }
+.tb-main--ribbon .tb-view > .tb-canvas{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); background: var(--tb-surface-muted) }
+.tb-main--ribbon .tb-view > .tb-pane{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); overflow: hidden }
+.tb-main--ribbon .tb-view > .tb-pane--collapsed{ flex-basis: 44px }
+.tb-main--ribbon .tb-view > .tb-content{ background: transparent }
+.tb-main--ribbon .tb-view > .tb-content > .tb-content__inner{ padding: 0 0 48px }
+.tb-view{ flex: 1 1 0; display: flex; min-height: 0; overflow: hidden }
+.tb-content{ flex: 1 1 600px; min-width: 0; min-height: 0; overflow: auto; background: var(--tb-surface-muted) }
+.tb-content__inner{ max-width: var(--tb-content-max); margin: 0 auto; padding: 24px 28px 48px }
+.tb-canvas{ position: relative; flex: 1 1 600px; min-width: 0; min-height: 0; overflow: auto; background: var(--tb-surface) }
+
+/* ---------- Details pane (restyle only: the 1.9.x pane markup stays as it is) ---------- */
+.tb-pane{ flex: 0 0 var(--tb-pane-width); display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--tb-border-subtle); background: var(--tb-surface) }
+.tb-pane__head{ display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--tb-border-subtle); font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-pane__body{ flex: 1; overflow: auto; padding: 18px 20px 24px }
+.tb-pane__title{ margin: 8px 0 0; display: flex; align-items: center; gap: 8px; font-size: var(--tb-heading-size); line-height: var(--tb-heading-line); font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-facts{ margin: 14px 0 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 6px 12px; font-size: var(--tb-ui-s-size) }
+.tb-facts > dt{ color: var(--tb-text-subtle) }
+.tb-facts > dd{ margin: 0; color: var(--tb-text-emphasis); overflow-wrap: anywhere }
+.tb-section-head{ margin-top: 22px; display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--tb-border); font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-section-head > .tb-num{ margin-left: auto }
+.tb-group{ margin-top: 10px }
+.tb-group > summary{ list-style: none; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: var(--tb-ui-s-size); color: var(--tb-text) }
+.tb-group > summary::-webkit-details-marker{ display: none }
+.tb-group > summary .tb-chev{ transform: rotate(-90deg); transition: transform var(--tb-duration-base) var(--tb-ease-out-soft) }
+.tb-group[open] > summary .tb-chev{ transform: none }
+.tb-group__list{ margin-top: 6px; display: flex; flex-direction: column; gap: 6px }
+
+/* ---------- Callouts ----------
+   Default is the grey note for context. danger is for something broken only. impact says what a change
+   would touch. In the tool keep to note and danger. */
+.tb-callout{ display: flex; gap: 8px; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--tb-radius-md); background: var(--tb-surface-subtle); color: var(--tb-text); font-size: var(--tb-ui-s-size); line-height: 1.45 }
+.tb-callout > .tb-icon{ margin-top: 1px }
+.tb-callout--danger{ background: var(--tb-danger-subtle); color: var(--tb-danger) }
+.tb-callout--warning{ background: var(--tb-warning-subtle); color: var(--tb-warning) }
+.tb-callout--impact{ background: var(--tb-warning-subtle); border-color: var(--tb-warning-border); color: var(--tb-warning) }
+.tb-callout--info{ background: var(--tb-info-subtle); color: var(--tb-info) }
+.tb-callout--l{ padding: 14px 16px; border-radius: var(--tb-radius-xl); font-size: var(--tb-body-size); line-height: 1.6 }
+
+/* ---------- Code ----------
+   tb-code: one command, as on the website hero and the steps. tb-codeblock: DAX, M or several lines.
+   Both stay dark in both themes. */
+.tb-code{ display: inline-flex; align-items: center; gap: 8px; height: var(--tb-control-height); padding: 0 12px; border-radius: var(--tb-radius-md); background: var(--tb-code-surface); color: var(--tb-code-text); font: 400 13px var(--tb-font-mono); white-space: nowrap }
+.tb-code__prompt{ opacity: .6 }
+.tb-code > button{ margin-left: 4px; width: 26px; height: 26px; border: 0; border-radius: var(--tb-radius-sm); background: rgba(255, 255, 255, .08); color: #9CA3AF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer }
+.tb-codeblock{ position: relative; margin: 0; padding: 16px 18px; border-radius: var(--tb-radius-xl); background: var(--tb-code-surface); color: var(--tb-code-text); font: 400 13px/1.65 var(--tb-font-mono); white-space: pre; overflow-x: auto }
+.tb-codeblock--s{ margin-top: 6px; padding: 12px 14px; border-radius: var(--tb-radius-md); font-size: var(--tb-code-size); line-height: var(--tb-code-line); white-space: pre-wrap; overflow-wrap: anywhere }
+.tb-codeblock-wrap{ position: relative; margin: 0 0 20px }
+.tb-codeblock-wrap > .tb-codeblock{ padding-right: 52px }
+.tb-codeblock__copy{ position: absolute; right: 10px; top: 10px; width: 28px; height: 28px; border: 0; border-radius: 7px; background: rgba(255, 255, 255, .08); color: #9CA3AF; display: flex; align-items: center; justify-content: center; cursor: pointer }
+.tb-inline-code{ padding: 1px 6px; border-radius: var(--tb-radius-sm); background: var(--tb-surface-subtle); color: var(--tb-text-emphasis); font: .88em var(--tb-font-mono) }
+
+/* ---------- Lineage nodes (cards on the map) and list rows ----------
+   The 3px stripe is the only entity color on a node. Mono has no stripe: the side is the same 1px border as the rest. */
+.tb-node{
+  position: relative; display: flex; flex-direction: column; width: var(--tb-card-width); padding: 0; text-align: left; cursor: pointer;
+  background: var(--tb-surface); border: 1px solid var(--tb-border); border-left: var(--tb-stripe-width, 3px) solid var(--tb-stripe, var(--k)); border-radius: var(--tb-radius-lg);
+  box-shadow: var(--tb-shadow-card); font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis);
+  transition: opacity var(--tb-duration-base) var(--tb-ease-standard);
+}
+.tb-node:hover{ border-color: var(--tb-border-control); border-left-color: var(--tb-stripe-hover, var(--tb-stripe, var(--k))) }
+/* Connected: a card on the selected card's path. Its stroke is a step stronger than hover (text-subtle against
+   border-control), so the path reads at a glance without competing with the selection ring. */
+.tb-node--connected, .tb-node--connected:hover{ border-color: var(--tb-text-subtle); border-left-color: var(--tb-stripe-connected, var(--tb-stripe, var(--k))) }
+.tb-node:is(.tb-node--selected, [aria-pressed="true"]){ border-color: var(--tb-text-emphasis); border-left-color: var(--tb-stripe-selected, var(--k)); box-shadow: 0 0 0 1px var(--tb-text-emphasis), var(--tb-shadow-selected) }
+.tb-node--dimmed{ opacity: .38 }
+.tb-node--hidden .tb-node__name{ font-style: italic }
+.tb-node--unused{ border-style: dashed; border-color: var(--tb-warning-border); border-left-style: solid }
+.tb-node--external{ border-style: dashed; border-left-style: solid }
+.tb-node__head{ display: flex; align-items: center; gap: 8px; padding: 9px 10px 0 }
+.tb-node__name{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 }
+.tb-node__sub{ padding: 1px 10px 0 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
+.tb-node__foot{ display: flex; align-items: center; gap: 8px; height: 28px; margin-top: auto; padding: 0 4px 0 10px; border-top: 1px solid var(--tb-border-subtle) }
+.tb-node__sep{ width: 1px; height: 14px; background: var(--tb-border) }
+/* One size for every action button on an entity card or row (Show in Lineage, Show in Model, Show in Reports,
+   DAX or M, Health and AI readiness counts): the size of the buttons on Lineage cards, a 22px box with a 14px icon. */
+:root{ --tb-act-size: 22px; --tb-act-icon: 14px }
+.tb-node__open{ margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: var(--tb-act-size); height: var(--tb-act-size); border-radius: var(--tb-radius-sm); color: var(--tb-text-subtle) }
+.tb-node__open > .tb-icon, .tb-act > .tb-icon{ width: var(--tb-act-icon); height: var(--tb-act-icon) }
+.tb-node__open:hover{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.tb-node--detailed{ height: var(--tb-card-height) }
+.tb-node--compact{ flex-direction: row; align-items: center; gap: 8px; height: var(--tb-row-height); padding: 0 10px }
+.tb-node--compact .tb-node__name{ font-weight: 500 }
+
+.tb-row{
+  display: flex; align-items: center; gap: 8px; min-height: var(--tb-row-height); padding: 0 10px;
+  background: var(--tb-surface); border: 1px solid var(--tb-border); border-left: var(--tb-stripe-width, 3px) solid var(--tb-stripe, var(--k, var(--tb-border))); border-radius: var(--tb-radius-md);
+  font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis); text-decoration: none;
+}
+:is(a, button).tb-row{ cursor: pointer } :is(a, button).tb-row:hover{ background-color: var(--tb-surface-muted); color: var(--tb-text-emphasis) }
+.tb-row__name{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500 }
+.tb-row__meta{ margin-left: auto; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
+.tb-row--two{ min-height: 42px; padding: 4px 10px }
+.tb-row__lines{ display: flex; flex-direction: column; min-width: 0; flex: 1 }
+.tb-row__line2{ font-size: var(--tb-caption-size); color: var(--tb-text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tb-row--filtering{ background-color: color-mix(in srgb, var(--tb-accent) 6%, var(--tb-surface)) }
+.tb-row--filtering .tb-row__name{ font-weight: 600 }
+
+/* Field chip: one field in a visual's well or a filter */
+.tb-chip{ display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-sm); background: var(--tb-surface); font-size: var(--tb-caption-size); color: var(--tb-text-emphasis); white-space: nowrap }
+.tb-chip__name{ font-weight: 500 }
+.tb-chip__table{ color: var(--tb-text-subtle) }
+.tb-chip--missing{ border-color: color-mix(in srgb, var(--tb-danger) 40%, transparent); color: var(--tb-danger) }
+
+/* Every map (Lineage, Workspace and any other) uses the Lineage card as its standard: tb-node at card-width
+   (200px), card-height when Detailed and row-height when Compact, inset map-pad (24px) from the frame, columns
+   map-col-gap (60px) apart and cards map-card-gap (14px) apart, with one tb-colhead above each column. A view
+   never draws wider or taller cards of its own, on a phone or a desktop. */
+.tb-map{ position: relative; padding: var(--tb-map-top) var(--tb-map-pad) var(--tb-map-pad); display: flex; gap: var(--tb-map-col-gap); align-items: flex-start }
+.tb-map__col{ display: flex; flex-direction: column; gap: var(--tb-map-card-gap); width: var(--tb-card-width); flex: none }
+.tb-map__col > .tb-colhead{ margin: -26px 0 12px; line-height: 14px }
+/* A map column heading, as on Lineage: caption size, semibold, text-subtle, its count regular. */
+.tb-colhead{ font-size: var(--tb-caption-size); font-weight: 600; color: var(--tb-text-subtle) }
+.tb-colhead > span{ font-weight: 400; color: var(--tb-text-subtle) }
+
+/* Lineage lines: two colors only, dark for what feeds the selection, teal for what uses it. */
+.tb-edge{ fill: none; stroke: var(--tb-edge-rest); stroke-width: 1; stroke-linecap: round }
+.tb-edge--up{ stroke: var(--tb-edge-up); stroke-width: 2 }
+.tb-edge--down{ stroke: var(--tb-edge-down); stroke-width: 2 }
+.tb-edge--far{ stroke-width: 1.2; opacity: .6 }
+.tb-edge--off{ stroke: var(--tb-edge-off); stroke-width: 1.25 }
+
+/* Left out by a filter: hatching, and nothing else. */
+.tb-left-out{ background-image: repeating-linear-gradient(135deg, var(--tb-hatch) 0 5px, transparent 5px 10px) !important }
+.tb-left-out :is(.tb-node__name, .tb-row__name){ color: var(--tb-text-subtle) }
+
+/* ---------- Map furniture ---------- */
+.tb-zoom{ display: inline-flex; align-items: center; padding: 2px; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); box-shadow: var(--tb-shadow-float) }
+.tb-zoom__level{ height: 32px; padding: 0 8px; border: 0; border-radius: var(--tb-radius-md); background: transparent; color: var(--tb-text-emphasis); font-size: var(--tb-ui-s-size); font-variant-numeric: tabular-nums; cursor: pointer }
+.tb-zoom__level:hover{ background: var(--tb-surface-emphasis) }
+.tb-pill{ display: inline-flex; padding: 6px 12px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-full); background: var(--tb-surface); box-shadow: var(--tb-shadow-float); font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
+.tb-empty{ display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px; border: 1px dashed var(--tb-border); border-radius: var(--tb-radius-xl); text-align: center; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-empty h3{ margin: 0; font-size: var(--tb-heading-section-size, 17px); font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-empty p{ margin: 0; max-width: 340px }
+
+/* ---------- KPI tiles, tables, rule rows ---------- */
+.tb-panel{ background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl) }
+.tb-kpis{ display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px }
+/* On phones the rules passed tile (tb-kpi--success) is left out, so errors, warnings and info share the width.
+   Rules passed still shows on each group's "N rules passed" line. */
+@media (max-width: 600px){ .tb-kpis{ grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px } .tb-kpis > .tb-kpi--success{ display: none } }
+.tb-kpi{ padding: 14px 16px; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl) }
+.tb-kpi__value{ margin: 0; font: var(--tb-number-weight) var(--tb-number-size)/var(--tb-number-line) var(--tb-font-display); letter-spacing: var(--tb-number-track); color: var(--tb-text-emphasis); font-variant-numeric: tabular-nums }
+.tb-kpi__label{ margin: 2px 0 0; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+/* Severity icons: sev_error, sev_warning, sev_info, sev_pass. One palette on every screen: error red (danger),
+   warning orange (warning), info blue (info), passed green (success), for tiles, badges, counts and icons alike. They go before the word in
+   three places, Health and AI readiness alike:
+     KPI tiles      <div class="tb-kpi__label">sev icon<span class="tb-sev__word">errors</span></div>
+     Rule badges    <span class="tb-badge tb-badge--severity tb-badge--danger">sev icon<span class="tb-sev__word">Error</span></span>
+     Group counts   <span class="tb-sevcounts"><span class="tb-sevcount tb-sevcount--warning" title="2 warnings">sev icon 2<span class="tb-sev__word"> warnings</span></span> ..</span>
+   On phones, under 600px, only the icons show: the words are kept for screen readers and every item has a title. */
+.tb-kpi__label{ display: flex; align-items: center; gap: 6px }
+.tb-kpi--danger .tb-kpi__label .tb-icon{ color: var(--tb-danger) } .tb-kpi--warning .tb-kpi__label .tb-icon{ color: var(--tb-warning) }
+.tb-kpi--info .tb-kpi__label .tb-icon{ color: var(--tb-info) } .tb-kpi--success .tb-kpi__label .tb-icon{ color: var(--tb-success) }
+.tb-sevcounts{ display: inline-flex; align-items: center; gap: 10px; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-sevcount{ display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums }
+.tb-sevcount--danger .tb-icon{ color: var(--tb-danger) } .tb-sevcount--warning .tb-icon{ color: var(--tb-warning) } .tb-sevcount--info .tb-icon{ color: var(--tb-info) }
+.tb-badge--severity > .tb-icon{ flex: none }
+@media (max-width: 600px){
+  .tb-sev__word{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+  /* A severity badge on a phone is the icon alone in its color, never a filled block. */
+  .tb-badge--severity{ min-width: 0; width: 22px; height: 22px; padding: 0; background: transparent }
+  .tb-badge--severity > .tb-icon{ width: 16px; height: 16px }
+  .tb-kpi__label .tb-icon{ width: 18px; height: 18px }
+  /* A severity tile on a phone is one row: the icon, then the count, centred, so the tiles stay short. */
+  .tb-kpis > .tb-kpi:not(.tb-kpi--success):has(> .tb-kpi__label > .tb-icon){ display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 8px }
+  .tb-kpis > .tb-kpi:has(> .tb-kpi__label > .tb-icon) > .tb-kpi__label{ order: -1; margin: 0 }
+  .tb-kpis > .tb-kpi:has(> .tb-kpi__label > .tb-icon) > .tb-kpi__value{ font-size: 22px; line-height: 1 }
+}
+.tb-kpi__note{ margin: 2px 0 0; font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
+.tb-kpi__note--warning{ color: var(--tb-warning) } .tb-kpi__note--danger{ color: var(--tb-danger) }
+.tb-kpi__top{ display: flex; align-items: center; justify-content: space-between }
+.tb-kpi--count{ padding: 12px 14px } .tb-kpi--count .tb-kpi__value{ font-size: 22px } .tb-kpi--count .tb-kpi__label{ font-size: var(--tb-caption-size) }
+.tb-kpi--danger .tb-kpi__value{ color: var(--tb-danger) }
+.tb-kpi--warning .tb-kpi__value{ color: var(--tb-warning) }
+.tb-kpi--info .tb-kpi__value{ color: var(--tb-info) }
+.tb-kpi--success .tb-kpi__value{ color: var(--tb-success) }
+.tb-kpi--alarm{ background: var(--tb-danger-subtle); border-color: color-mix(in srgb, var(--tb-danger) 30%, transparent) }
+.tb-kpi--alarm :is(.tb-kpi__value, .tb-kpi__label){ color: var(--tb-danger) }
+
+/* <div class="tb-table-wrap"><table class="tb-table">. In the tool the title sits in the first header cell. */
+.tb-table-wrap{ padding: 4px 6px; overflow-x: auto; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl) }
+.tb-table{ width: 100%; border-collapse: collapse }
+.tb-table th{ padding: 7px 10px; border-bottom: 1px solid var(--tb-border); text-align: left; vertical-align: bottom; font-size: var(--tb-caption-size); font-weight: 600; color: var(--tb-text-subtle); white-space: nowrap }
+.tb-table th.tb-table__title{ font-size: var(--tb-ui-size); color: var(--tb-text-emphasis) }
+.tb-table th.tb-table__title > span{ font-weight: 400; color: var(--tb-text-subtle) }
+.tb-table td{ padding: 6px 10px; border-bottom: 1px solid var(--tb-border-subtle); font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis) }
+.tb-table tr:last-child > td{ border-bottom: 0 }
+.tb-table .tb-num{ text-align: right }
+.tb-table .tb-path{ font-family: var(--tb-font-mono); font-size: var(--tb-caption-size); color: var(--tb-text-subtle); overflow-wrap: anywhere }
+.tb-table .tb-secret{ font-family: var(--tb-font-mono); font-size: var(--tb-caption-size); color: var(--tb-danger) }
+/* Findings tables (Scan, Diff, Summary) at three widths, chosen by the table's own width, so a Power BI
+   visual, a pane or a dialog gets the right one as well as a phone. Wide (900px and up): one column per
+   field. Medium (600 to 899px): the file moves under Where. Narrow (under 600px): each row is a block, with
+   What and Found on the first line, then Where, then the file. Paths and codes wrap anywhere, never a
+   column squeezed to one letter. Markup:
+   <table class="tb-table tb-table--findings"><colgroup>..</colgroup><thead><tr><th class="tb-table__title">..
+   <tr><td class="c-what">..</td><td class="c-where">..<div class="tb-table__sub tb-path">file</div></td>
+       <td class="c-file tb-path">file</td><td class="c-found">..</td></tr> */
+.tb-table-wrap:has(> .tb-table--findings){ container-type: inline-size; overflow-x: visible }
+.tb-table--findings{ table-layout: fixed }
+.tb-table--findings td{ vertical-align: top }
+.tb-table--findings .c-found{ font-family: var(--tb-font-mono); font-size: var(--tb-caption-size); overflow-wrap: anywhere }
+.tb-table__sub{ display: none; margin-top: 3px }
+@container (max-width: 899px){
+  .tb-table--findings col.c-file, .tb-table--findings th.c-file, .tb-table--findings td.c-file{ display: none }
+  .tb-table--findings .tb-table__sub{ display: block }
+  .tb-table--findings col.c-what{ width: 28% } .tb-table--findings col.c-where{ width: auto } .tb-table--findings col.c-found{ width: 150px }
+}
+@container (max-width: 599px){
+  .tb-table--findings, .tb-table--findings tbody, .tb-table--findings tr, .tb-table--findings td{ display: block }
+  .tb-table--findings colgroup{ display: none }
+  .tb-table--findings thead tr{ display: flex } .tb-table--findings thead th:not(.tb-table__title){ display: none }
+  .tb-table--findings tbody tr{ display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 10px 6px; border-bottom: 1px solid var(--tb-border-subtle) }
+  .tb-table--findings tbody tr:last-child{ border-bottom: 0 }
+  .tb-table--findings td{ padding: 0; border: 0 }
+  .tb-table--findings td.c-what{ font-weight: 600 }
+  .tb-table--findings td.c-found{ grid-column: 2; grid-row: 1; text-align: right }
+  .tb-table--findings td.c-where{ grid-column: 1 / -1 }
+}
+/* The website's reading tables: a grey header row and roomier cells */
+.tb-table--doc th{ padding: 10px 14px; background: var(--tb-surface-subtle); font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis); vertical-align: top }
+.tb-table--doc td{ padding: 10px 14px; font-size: var(--tb-ui-size); line-height: 1.55; color: var(--tb-text); vertical-align: top }
+.tb-table-wrap--doc{ padding: 0; overflow: hidden }
+
+/* A rule row on a narrow page: the badge, count and wrench stay on the first line, the rule's name goes under
+   them and wraps. On a touch screen the row's actions always show. */
+.tb-rule{ container-type: inline-size }
+@container (max-width: 520px){
+  .tb-rule__head{ flex-wrap: wrap; row-gap: 4px; padding: 10px }
+  .tb-rule__head > .tb-rule__name{ order: 9; flex: 1 0 100%; padding-left: 24px; line-height: 1.35 }
+}
+/* On phones the severity badge is an icon, so the row keeps one line of controls: chevron, icon, the name (which
+   wraps), count and wrench. A wrapped name keeps 10px above and below, and the controls stay centred on it. */
+@media (max-width: 600px){
+  .tb-rule__head{ flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px }
+  .tb-rule__head > .tb-rule__name{ order: 0; flex: 1 1 auto; min-width: 0; padding-left: 0; line-height: 1.35 }
+}
+.tb-rule{ overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg) }
+.tb-rule__head{ display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; font-size: var(--tb-ui-size); color: var(--tb-text-emphasis) }
+.tb-rule__name{ font-weight: 500 }
+.tb-rule__count{ margin-left: auto; font-size: var(--tb-ui-s-size); font-weight: 500; color: var(--tb-text-subtle); font-variant-numeric: tabular-nums }
+/* Row actions: icon buttons and a rule's count at a row's right end, like the wrench (How to fix it). They show
+   when the row is pointed at or has focus, always on a touch screen, and on every row when View options'
+   "Show actions on hover only" is off (tb-show-actions on any ancestor). They stay in the tab order. */
+.tb-act{ display: inline-flex; align-items: center; justify-content: center; min-width: var(--tb-act-size); height: var(--tb-act-size); padding: 0 4px; box-sizing: border-box; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-sm); background: var(--tb-surface); color: var(--tb-text-subtle) }
+.tb-act:hover{ color: var(--tb-text-emphasis); background: var(--tb-surface-muted) }
+/* Actions show on hover or focus only, on every entity card and row: rule rows, Model rows, Details pane cards,
+   Model diagram table headers and Lineage cards. View options, "Show actions on hover only" off, sets .tb-show-actions. */
+:is(.tb-rule__head, .tb-row, .tb-node__foot, .tb-dtable__head) > :is(.tb-act, .tb-rule__count, .tb-actions, .tb-node__open){ opacity: 0; transition: opacity var(--tb-duration-fast, .12s) }
+:is(.tb-rule__head, .tb-row):is(:hover, :focus-within) > :is(.tb-act, .tb-rule__count, .tb-actions), :is(.tb-node, .tb-dtable):is(:hover, :focus-within) :is(.tb-node__foot, .tb-dtable__head) > :is(.tb-act, .tb-actions, .tb-node__open), .tb-show-actions :is(.tb-act, .tb-rule__count, .tb-actions, .tb-node__open){ opacity: 1 }
+.tb-row .tb-badge{ height: var(--tb-act-size); box-sizing: border-box }
+@media (hover: none){ :is(.tb-rule__head, .tb-row, .tb-node__foot, .tb-dtable__head) > :is(.tb-act, .tb-rule__count, .tb-actions, .tb-node__open){ opacity: 1 } }
+/* Model diagram: a table header holds Show in Lineage (tb-act) at its right end, shown on hover; column rows have no side stripe. */
+.tb-dtable__head{ display: flex; align-items: center; gap: 8px }
+.tb-dtable__head > .tb-act{ margin-left: auto }
+.tb-dtable__col{ border-left: 0 }
+/* Health and AI readiness, By item: a group card for a table (or "The model itself") with its findings counted as
+   outlined severity pills.
+     <div class="tb-itemgroup"><button class="tb-itemgroup__head" aria-expanded="false">chevron, entity icon,
+       <span class="tb-itemgroup__name">The model itself</span><span class="tb-itemgroup__meta">1 item</span>
+       <span class="tb-sevpills"><span class="tb-sevpill tb-sevpill--danger" title="1 error">icon 1</span>..</span></button>..</div>
+   The pills never run past the card: on a narrow row they move under the name, at the right. On phones the item
+   count is left out (the head's title still says it), so the name keeps its room and never wraps beside a count. */
+.tb-itemgroup{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-surface) }
+.tb-itemgroup__head{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; min-height: 44px; box-sizing: border-box; padding: 8px 12px; border: 0; background: transparent; font: inherit; font-size: var(--tb-ui-size); color: var(--tb-text-emphasis); text-align: left; cursor: pointer }
+.tb-itemgroup__head > .tb-chev{ flex: none; color: var(--tb-text-subtle) }
+.tb-itemgroup__head[aria-expanded="false"] > .tb-chev{ transform: rotate(-90deg) }
+.tb-itemgroup__name{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 }
+.tb-itemgroup__meta{ flex: none; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
+.tb-sevpills{ display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto }
+.tb-sevpill{ display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; box-sizing: border-box; border: 1px solid currentColor; border-radius: 999px; font-size: var(--tb-ui-s-size); font-weight: 500; font-variant-numeric: tabular-nums }
+.tb-sevpill--danger{ color: var(--tb-danger) } .tb-sevpill--warning{ color: var(--tb-warning) } .tb-sevpill--info{ color: var(--tb-info) }
+.tb-sevpill > .tb-icon{ width: 14px; height: 14px }
+@media (max-width: 600px){ .tb-itemgroup__meta{ display: none } .tb-itemgroup__head{ padding: 10px } }
+.tb-rule__body{ padding: 4px 14px 14px 40px; font-size: var(--tb-ui-s-size); color: var(--tb-text) }
+
+.tb-actionbar{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--tb-text-emphasis); border-radius: var(--tb-radius-xl); background: var(--tb-surface); box-shadow: var(--tb-shadow-selected) }
+.tb-toast{ display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--tb-radius-lg); background: var(--tb-text-emphasis); color: var(--tb-surface); font-size: var(--tb-ui-s-size); box-shadow: var(--tb-shadow-menu) }
+
+/* ---------- Website ---------- */
+.tb-site{ background: var(--tb-surface); color: var(--tb-text); font-size: var(--tb-body-size) }
+.tb-wrap{ max-width: var(--tb-site-max); margin: 0 auto; padding: 0 24px }
+.tb-topnav-bar{ position: sticky; top: 12px; z-index: 5; padding: 12px 24px 0 }
+.tb-topnav{
+  max-width: var(--tb-site-max); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px;
+  padding: 10px 10px 10px 20px; border-radius: var(--tb-radius-2xl);
+  background: color-mix(in srgb, var(--tb-surface-subtle) 85%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.tb-topnav__links{ display: flex; flex-wrap: wrap; gap: 4px 22px }
+.tb-topnav a:not(.tb-btn){ font-size: var(--tb-body-size); font-weight: 500; color: var(--tb-text); text-decoration: none }
+.tb-topnav a:not(.tb-btn):hover, .tb-topnav a[aria-current="page"]{ color: var(--tb-text-emphasis) }
+.tb-topnav__logo svg{ height: 22px; width: auto; display: block }
+.tb-topnav__gap{ flex: 1 }
+
+.tb-window{ overflow: hidden; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); background: var(--tb-surface-ground); box-shadow: var(--tb-shadow-window) }
+
+/* Website card: an inset showing real output, then a title and one sentence */
+.tb-card{ display: flex; flex-direction: column; padding: 8px; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-3xl) }
+.tb-card__inset{ display: flex; align-items: center; justify-content: center; min-height: 200px; padding: 24px; border-radius: var(--tb-radius-xl); background: var(--tb-surface-subtle) }
+.tb-card__body{ padding: 20px 16px 16px }
+.tb-card__title{ margin: 0; font-size: var(--tb-heading-size); line-height: var(--tb-heading-line); font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-card__text{ margin: 6px 0 0; font-size: var(--tb-body-size); line-height: 1.5; color: var(--tb-text-subtle) }
+/* Plain card (Feedback, Support, Trust): no inset, a small label, a title, a line and a link */
+.tb-card--plain{ gap: 10px; padding: 26px; border-radius: 18px }
+.tb-card--plain .tb-card__title{ font-size: 20px; font-weight: 700 }
+.tb-card__label{ font-size: var(--tb-caption-size); font-weight: 600; color: var(--tb-text-subtle) }
+.tb-card__link{ margin-top: auto; padding-top: 8px; font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-accent); text-decoration: none }
+
+/* Closing band: inverted in both themes (dark on light pages, light on dark pages) */
+.tb-band{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; padding: clamp(32px, 5vw, 64px); border-radius: var(--tb-radius-4xl); background: var(--tb-surface-inverted) }
+.tb-band h2{ margin: 0; font: 800 clamp(30px, 4vw, 44px)/1.1 var(--tb-font-display); letter-spacing: -0.03em; color: var(--tb-text-inverted) }
+.tb-band p{ margin: 14px 0 0; max-width: 600px; font-size: 18px; line-height: 1.5; color: var(--tb-text-inverted-subtle) }
+.tb-band .tb-btn--primary{ background: var(--tb-text-inverted); color: var(--tb-surface-inverted) }
+.tb-band .tb-btn:not(.tb-btn--primary){ background: color-mix(in srgb, var(--tb-text-inverted) 8%, transparent); color: var(--tb-text-inverted); border-color: color-mix(in srgb, var(--tb-text-inverted) 20%, transparent) }
+
+/* Docs: three columns (navigation, article, on this page) */
+.tb-docs{ max-width: 1360px; margin: 0 auto; padding: 32px 24px 96px; display: grid; grid-template-columns: 248px minmax(0, 1fr) 200px; gap: 48px; align-items: start }
+@media (max-width: 1100px){ .tb-docs{ grid-template-columns: 220px minmax(0, 1fr) } .tb-docs > :nth-child(3){ display: none } }
+@media (max-width: 760px){ .tb-docs{ grid-template-columns: minmax(0, 1fr) } }
+.tb-docnav{ position: sticky; top: 24px; display: flex; flex-direction: column; gap: 22px }
+.tb-docnav__group{ margin: 0 0 6px; padding: 0 10px; font-size: var(--tb-caption-size); font-weight: 600; letter-spacing: .02em; color: var(--tb-text-subtle) }
+.tb-docnav__links{ display: flex; flex-direction: column; gap: 1px }
+.tb-docnav__item{ display: block; padding: 6px 10px; border-radius: 7px; font-size: var(--tb-ui-size); color: var(--tb-text); text-decoration: none }
+.tb-docnav__item:hover{ background: var(--tb-surface-subtle); color: var(--tb-text-emphasis) }
+.tb-docnav__item[aria-current="page"]{ background: var(--tb-surface-subtle); color: var(--tb-text-emphasis); font-weight: 600; box-shadow: inset 2px 0 0 var(--tb-accent) }
+.tb-crumbs{ margin-bottom: 14px; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+
+/* Reading text: docs pages, articles, rules */
+.tb-prose{ max-width: 760px; min-width: 0 }
+.tb-prose h1{ margin: 0; font: 800 44px/1.08 var(--tb-font-display); letter-spacing: -0.03em; color: var(--tb-text-emphasis) }
+.tb-prose h1 + p{ margin: 14px 0 28px; font-size: 19px; line-height: 1.55; color: var(--tb-text-subtle) }
+.tb-prose h2{ margin: 40px 0 14px; font-size: 24px; line-height: 1.25; font-weight: 700; color: var(--tb-text-emphasis) }
+.tb-prose h3{ margin: 28px 0 10px; font-size: 18px; line-height: 1.35; font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-prose p, .tb-prose li{ font-size: 16px; line-height: 1.7; color: var(--tb-text) }
+.tb-prose p{ margin: 0 0 16px }
+.tb-prose a{ text-decoration: underline }
+.tb-prose strong{ font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-prose :not(pre) > code{ padding: 1px 6px; border-radius: var(--tb-radius-sm); background: var(--tb-surface-subtle); color: var(--tb-text-emphasis); font-size: .88em }
+
+.tb-footer{ border-top: 1px solid var(--tb-border); font-size: var(--tb-ui-size); color: var(--tb-text-subtle) }
+.tb-footer__inner{ max-width: var(--tb-site-max); margin: 0 auto; padding: 48px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px }
+.tb-footer__cols{ display: flex; flex-wrap: wrap; gap: 48px }
+.tb-footer__col{ display: flex; flex-direction: column; gap: 10px }
+.tb-footer__col > span{ font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-footer__logo{ display: block; height: 20px; width: 82px }
+.tb-footer a{ color: var(--tb-text-subtle); text-decoration: none }
+.tb-footer a:hover{ color: var(--tb-text-emphasis) }
+.tb-footer__legal{ max-width: var(--tb-site-max); margin: 0 auto; padding: 0 24px 40px; font-size: var(--tb-ui-s-size) }
+
+@keyframes tb-enter{ from{ opacity: 0; transform: translateY(10px) } to{ opacity: 1; transform: none } }
+.tb-enter{ animation: tb-enter var(--tb-duration-enter) var(--tb-ease-enter) both }
+
+/* Spec boxes on docs pages: Pattern and Antipattern */
+.tb-do, .tb-dont{ padding: 14px 16px; border-radius: var(--tb-radius-xl); color: var(--tb-text-emphasis); font-size: var(--tb-ui-s-size) }
+.tb-do{ background: var(--tb-success-subtle) } .tb-dont{ background: var(--tb-danger-subtle) }
+
+/* ---------- Scrollbars: a thin floating thumb, no arrow buttons ---------- */
+@supports not selector(::-webkit-scrollbar){ .tb-root, .tb-root *{ scrollbar-width: thin; scrollbar-color: var(--tb-scrollbar) transparent } }
+.tb-root ::-webkit-scrollbar, .tb-root::-webkit-scrollbar{ width: 10px; height: 10px }
+.tb-root ::-webkit-scrollbar-button, .tb-root::-webkit-scrollbar-button{ display: none; width: 0; height: 0 }
+.tb-root ::-webkit-scrollbar-track, .tb-root ::-webkit-scrollbar-corner, .tb-root::-webkit-scrollbar-track{ background: transparent }
+.tb-root ::-webkit-scrollbar-thumb, .tb-root::-webkit-scrollbar-thumb{ background-color: var(--tb-scrollbar); border: 3px solid transparent; border-radius: 999px; background-clip: content-box }
+.tb-root ::-webkit-scrollbar-thumb:hover, .tb-root::-webkit-scrollbar-thumb:hover{ background-color: var(--tb-scrollbar-hover) }
+
+/* ---------- Entity kinds: set --k for any part ---------- */
+.tb-entity--source{ --k: var(--tb-entity-source) }
+.tb-entity--query{ --k: var(--tb-entity-query) }
+.tb-entity--table{ --k: var(--tb-entity-table) }
+.tb-entity--column{ --k: var(--tb-entity-column) }
+.tb-entity--calculated{ --k: var(--tb-entity-calculated) }
+.tb-entity--measure{ --k: var(--tb-entity-measure) }
+.tb-entity--calcgroup{ --k: var(--tb-entity-calcgroup) }
+.tb-entity--visual{ --k: var(--tb-entity-visual) }
+.tb-entity--page{ --k: var(--tb-entity-page) }
+.tb-entity--model{ --k: var(--tb-entity-model) }
+.tb-entity--report{ --k: var(--tb-entity-report) }
+
+@media (prefers-reduced-motion: reduce){ .tb-root *, .tb-enter{ transition: none !important; animation: none !important } }
+
+/* Design check, 29 Dec. */
+
+/* A table of counts on a phone: <table class="tb-table tb-table--stack">, each cell with data-label="Tables".
+   Under 600px the header row hides and each row becomes a card of label and value lines, so nothing runs past the
+   screen's edge. Wider, it is an ordinary table. */
+@media (max-width: 600px){
+  .tb-table--stack thead{ display: none }
+  .tb-table--stack, .tb-table--stack tbody, .tb-table--stack tr{ display: block; width: 100% }
+  .tb-table--stack tr{ padding: 6px 0; border-bottom: 1px solid var(--tb-border) }
+  .tb-table--stack tr:last-child{ border-bottom: 0 }
+  .tb-table--stack td{ display: flex; justify-content: space-between; gap: 12px; padding: 4px 10px; border: 0; text-align: right }
+  .tb-table--stack td::before{ content: attr(data-label); color: var(--tb-text-subtle); text-align: left }
+  .tb-table--stack td:first-child{ font-weight: 600; color: var(--tb-text-emphasis) }
+  .tb-table--stack td:first-child::before{ content: none }
+}
+
+/* Small action buttons keep their 22px look, but on a touch screen each one answers a tap 32px across. */
+@media (hover: none), (max-width: 600px){
+  :is(.tb-act, .tb-node__open, .tb-hint, .tb-kpi__hint, .tb-rule__passed a, .tb-tree__toggle){ position: relative }
+  :is(.tb-act, .tb-node__open, .tb-hint, .tb-kpi__hint, .tb-tree__toggle)::after{ content: ""; position: absolute; inset: calc((var(--tb-act-size) - 32px) / 2); border-radius: var(--tb-radius-md) }
+  .tb-rule__passed a{ display: inline-block; padding: 8px 0 }
+}
+
+/* A toggle button that is on (Cleanup): wash background, accent border and icon, the label in the emphasis
+   text color, so it reads at 4.5 to 1 or better in both themes. */
+.tb-btn:is([aria-pressed="true"], .is-on){ border-color: var(--tb-accent); background: color-mix(in srgb, var(--tb-accent) 10%, var(--tb-surface)); color: var(--tb-text-emphasis) }
+.tb-btn:is([aria-pressed="true"], .is-on) > .tb-icon{ color: var(--tb-accent) }
+
+/* Canvas views on a phone (Lineage, Workspace, Model diagram) open with the Details pane closed to its side tab,
+   so the map and the zoom control show first. The pane opens over the map when an item is picked. */
+@media (max-width: 600px){ .tb-zoom{ max-width: calc(100% - 16px) } }

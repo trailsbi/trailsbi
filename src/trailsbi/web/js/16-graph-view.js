@@ -579,7 +579,7 @@ function graphHighlight() {
 function graphDraw() {
   var c = GV.ctx, k = GV.k;
   if (!GV.w && !graphResize()) return;
-  var col = {}, ground = cssVar("--ground", "#e9edf1"), ink = cssVar("--ink", "#13203B"), faint = cssVar("--faint", "#8795a3");
+  var col = {}, ground = cssVar("--tb-surface-muted", cssVar("--ground", "#e9edf1")), ink = cssVar("--ink", "#13203B"), faint = cssVar("--faint", "#8795a3");
   var up = cssVar("--trace-up", "#13203B"), down = cssVar("--trace-down", "#1FA79A"), brand = cssVar("--brand", "#1FA79A");
   var sel = cssVar("--sel-line", "#6f9fd8"), bad = cssVar("--bad", "#c62828"), font = cssVar("--font", "sans-serif");
   Object.keys(G_TYPE_VAR).forEach(function (t) { col[t] = cssVar(G_TYPE_VAR[t], faint); });
@@ -903,8 +903,4 @@ if (window.ResizeObserver) {
     if (state.lnMode === "graph" && !GV.wrap.hidden && graphResize()) graphRun();
   }).observe(GV.wrap);
 }
-$("themeBtn").addEventListener("click", function () { if (state.lnMode === "graph") graphRun(); });
-if (window.matchMedia) {
-  var gmq = window.matchMedia("(prefers-color-scheme: dark)");
-  if (gmq.addEventListener) gmq.addEventListener("change", function () { if (state.lnMode === "graph") graphRun(); });
-}
+appearanceHooks.push(function () { if (state.lnMode === "graph") graphRun(); });   // theme, icons or the system's setting

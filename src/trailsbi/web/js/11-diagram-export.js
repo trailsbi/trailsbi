@@ -7,8 +7,9 @@ var DX_FONT = '"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-
 var TRAILS_LOGO_W = 509.0, TRAILS_LOGO_H = 125.0;            // the logo's viewBox; its shapes are ICONS._logo
 function dExportMenu() {
   return h("div", {"class": "menu dexport"}, [
-    h("button", {"class": "tbtn dexp-btn", "aria-haspopup": "true", "aria-expanded": "false", title: "Save this diagram as a picture"},
-      [icon("ui_download", 14), h("span", null, "Export"), icon("ui_chev", 12, "chev")]),
+    h("button", {"class": "tbtn dexp-btn tb-btn--phone-icon", "aria-haspopup": "true", "aria-expanded": "false",
+                 "aria-label": "Export", title: "Save this diagram as a picture"},
+      [icon("ui_download", 14), h("span", {"class": "tb-btn__label"}, "Export"), icon("ui_chev", 12, "chev tb-chev")]),
     h("div", {"class": "pop dexp-pop", role: "dialog", "aria-label": "Export diagram", hidden: true}, [
       h("h5", null, "Export diagram"),
       h("label", null, [h("input", {type: "checkbox", "class": "dexp-mask"}), " Hide table and column names"]),
@@ -222,11 +223,28 @@ $("mdDiagram").addEventListener("click", function (e) {
   pop.hidden = true;
   pop.parentNode.querySelector(".dexp-btn").setAttribute("aria-expanded", "false");
 });
+/* What a diagram table is, for its Details badge: the same words as Lineage and the Model list. */
+function dTableKind(t) {
+  return t.k === "calcgroup" ? "Calculation group" : t.k === "fieldparam" ? "Field parameter"
+       : t.k === "calc" ? "Calculated table" : "Table";
+}
 /* Side pane: a table's fields, or a relationship's details. */
 function mdPanelEmpty() {
+  var line = function (dash) {
+    return sg("svg", {width: 36, height: 8, "aria-hidden": "true"},
+      sg("path", {d: "M2 4H34", "class": "dleg-line", "stroke-dasharray": dash || null}));
+  };
   fill($("mdPanel"), [h("h2", null, "Select a table or a relationship."),
     h("p", {"class": "muted"}, "Tables show their columns and measures here. Relationships show both sides, " +
-                               "the cardinality, the filter direction and whether they are active.")]);
+                               "the cardinality, the filter direction and whether they are active."),
+    // The Diagram board's legend: what the lines and marks on the diagram mean.
+    h("h3", {"class": "dleg-h"}, "Legend"),
+    h("div", {"class": "dleg"}, [
+      line(), h("span", null, "Active relationship"),
+      line("5 4"), h("span", null, "Inactive relationship"),
+      h("span", {"class": "dleg-mark"}, "* · 1"), h("span", null, "Many side and one side"),
+      h("span", {"class": "dleg-mark"}, icon("key", 14)), h("span", null, "Relationship key")
+    ])]);
 }
 function openMdSide() {
   var side = $("mdSide");
@@ -290,7 +308,7 @@ function showDiagramSelection() {
       ]);
     };
     fill($("mdPanel"), [
-      h("span", {"class": "badge " + (t.k === "calcgroup" ? "t-calcgroup" : "t-table")}, t.k === "calcgroup" ? "Calculation group" : "Table"),
+      h("span", {"class": "badge " + (t.k === "calcgroup" ? "t-calcgroup" : "t-table")}, dTableKind(t)),
       h("h2", null, [icon(dTableIcon(t), 20, t.k === "calcgroup" ? "t-calcgroup" : "t-table"), t.n]),
       t.d ? h("p", {"class": "muted"}, t.d) : null,
       paneHead("Columns", t.cols.length),

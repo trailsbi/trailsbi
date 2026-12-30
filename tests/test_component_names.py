@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import os
 import re
 from pathlib import Path
 
@@ -24,7 +25,7 @@ def _write(tmp_path, *args):
 def test_lineage_page_names_its_component(fixtures, tmp_path, capsys):
     html = _write(tmp_path, str(fixtures / "Shop"))
     assert "<title>out \N{EN DASH} TrailsBI Lineage</title>" in html
-    assert re.search(r'<span class="component">Lineage</span>', html)
+    assert re.search(r'<span class="tb-appbar__product component">Lineage</span>', html)
     assert f"TrailsBI Lineage {VERSION}" in html
     assert "Trails for Power BI" not in html
 
@@ -44,53 +45,77 @@ def _page(fixtures, tmp_path, command):
     return _write(tmp_path, *args)
 
 
+def _bar(html: str) -> str:
+    body = html[html.index("<body") :]  # the design system's comments in <style> show the markup too
+    return re.search(r'<header class="tb-appbar">(.*?)</header>', body, re.S).group(1)
+
+
 @pytest.mark.parametrize("command, short", [("lineage", "Lineage"), ("diff", "Diff"), ("scan", "Scan")])
-def test_every_page_opens_with_the_logo_a_divider_their_name_then_the_title(
-    fixtures, tmp_path, capsys, command, short
-):
-    # As on trailsbi.com, one header for all three (the user, 7 Dec 2026): "[TrailsBI logo] | Scan", the
-    # page's title next to it, and when it was made at the right end.
+def test_every_page_opens_with_the_app_bar(fixtures, tmp_path, capsys, command, short):
+    # One app bar on all three pages, as the 2.0 tool boards draw it (26 Dec 2026): the logo and the tool's
+    # name, the project, then at the right when it was made, Appearance and About.
     html = _page(fixtures, tmp_path, command)
-    head = re.search(r"<header>(.*?)</header>", html, re.S).group(1)
-    lockup = re.search(
-        r'<svg class="logo"[^>]*aria-label="TrailsBI">.*?</svg>(?:<svg class="logo-mark".*?</svg>)?(?:</a>)?'
-        rf'<span class="bar" aria-hidden="true"></span><span class="component">{short}</span><h1[^>]*>',
-        head,
+    bar = _bar(html)
+    brand = re.search(
+        r'<div class="tb-appbar__brand">(?:<a [^>]*>)?<svg class="logo"[^>]*aria-label="TrailsBI">.*?</svg>'
+        rf'(?:<svg class="logo-mark".*?</svg>)?(?:</a>)?<span class="tb-appbar__product component">{short}</span></div>'
+        r'\s*<h1 class="tb-appbar__project" title="[^"]*">',
+        bar,
         re.S,
     )
-    assert lockup, "the header is not the logo, a divider, the component's name and the title"
-    # The version is in About, not in the header (the user, 8 Dec 2026).
-    meta = re.search(r'<p (?:id="meta" )?class="meta"><span[^>]*>([^<]*)</span></p>', head)
-    assert meta, "no line saying when the page was made"
-    assert VERSION not in head, "the version is still in the header"
+    assert brand, "the bar is not the logo, the tool's name and the project"
+    end = bar[bar.index('class="tb-appbar__end"') :]
+    assert bar.index("<h1") < bar.index('class="tb-appbar__end"')
+    assert (
+        end.index('class="tb-appbar__meta"')
+        < end.index("Appearance")
+        < end.index('aria-label="About TrailsBI')
+    )
+    assert VERSION not in bar, "the version is in About, not in the bar (the user, 8 Dec 2026)"
     if command != "lineage":  # Lineage's page fills the date in from its data
-        assert re.fullmatch(r"Generated on \d{4}-\d\d-\d\d \d\d:\d\d", meta.group(1)), meta.group(1)
-    assert head.index('class="meta"') > head.index("<h1"), "the date and version come after the title"
+        meta = re.search(r'<span class="tb-appbar__meta">([^<]*)</span>', end).group(1)
+        assert re.fullmatch(r"Generated \d{1,2} [A-Z][a-z]{2} \d{4}, \d\d:\d\d", meta), meta
 
 
 def test_lineage_says_when_it_was_made_like_the_others():
+    from trailsbi.pages import when_made
+
     js = (Path(trailsbi.__file__).parent / "web" / "js" / "01-header.js").read_text(encoding="utf-8")
-    assert '$("metaGen").textContent = "Generated on " + D.meta.generated;' in js
+    assert '$("metaGen").textContent = "Generated " + shownDate(D.meta.generated);' in js
+    assert when_made(dt.datetime(2026, 12, 6, 4, 43)) == "6 Dec 2026, 04:43"
 
 
-def _rule(css: str, selector: str, prop: str) -> float:
-    m = re.search(rf"(?:^|[}}\s]){re.escape(selector)}\{{[^}}]*?{prop}:([\d.]+)px", css)
-    assert m, f"no {prop} for {selector}"
-    return float(m.group(1))
+def test_every_page_lets_inter_load():
+    # Inter is inside the page (the user, 26 Dec 2026), so the policy that keeps the page from loading anything
+    # must still let a font come from the page itself, and only from there.
+    from trailsbi import pages, render
+
+    for name, head in (("Lineage", render.page_template()[:600]), ("Diff and Scan", pages._POLICY)):
+        policy = head[head.index("default-src") :]
+        assert "font-src data:;" in policy, f"{name}: Inter is refused"
+        assert "default-src 'none'" in policy
+    assert '@font-face{\n  font-family: "Inter"' in render.styles()
+    assert "url(http" not in render.styles() and "@import" not in render.styles()
 
 
-def test_the_name_is_the_size_of_the_logos_trailsbi_on_every_page():
-    # The name's capitals as tall as the wordmark's: 58% of the logo's height (brand.LOGO_VB), at the reports'
-    # font (Segoe UI, capitals 0.7em). The same sizes on all three pages.
-    from trailsbi import pages
+def test_the_package_carries_the_design_system_as_built():
+    from trailsbi import render
 
-    lineage = (Path(trailsbi.__file__).parent / "web" / "styles.css").read_text(encoding="utf-8")
-    shared = pages._STYLES
-    for css, logo, name in ((lineage, ".brand .logo", ".brand .component"), (shared, ".logo", ".component")):
-        h, size = _rule(css, logo, "height"), _rule(css, name, "font-size")
-        assert h == 24, f"{logo} is {h}px, not 24px"
-        assert abs(size * 0.7 - h * 72.7 / 125) <= 0.4, (
-            f"{name} at {size}px does not match the logo's TrailsBI"
+    web = Path(render.__file__).parent / "web" / "ds"
+    # The design system is its own repository (trailsbi/trailsbi-design-system). Next to this checkout,
+    # or where TRAILSBI_DESIGN_SYSTEM points, its built files must match the copies the package ships.
+    built = Path(
+        os.environ.get("TRAILSBI_DESIGN_SYSTEM")
+        or Path(__file__).resolve().parents[2] / "trailsbi-design-system"
+    )
+    assert (web / "OFL.txt").read_text(encoding="utf-8").startswith("Copyright"), (
+        "Inter's licence is not shipped"
+    )
+    if not (built / "assets").is_dir():  # no checkout of the design system here
+        return
+    for name in ("trailsbi.css", "trailsbi-fonts-inline.css", "tool-bridge.css"):
+        assert (web / name).read_bytes() == (built / "assets" / name).read_bytes(), (
+            f"web/ds/{name} differs from the design system's assets/{name}: run its build.py --tool again"
         )
 
 
@@ -120,31 +145,55 @@ def test_own_pages_are_skipped_old_and_new(tmp_path, title):
     assert "page.html" not in files_of(root, "semanticModel")
 
 
-def test_lineage_keeps_the_theme_and_about_buttons_at_the_bottom_of_the_rail(fixtures, tmp_path, capsys):
-    # The user, 8 Dec 2026: the light/dark switch above About, at the bottom of the left rail.
+def test_lineage_has_appearance_and_about_in_the_bar_and_the_views_in_the_sidebar(fixtures, tmp_path, capsys):
+    # The 2.0 tool boards (26 Dec 2026): Appearance and About in the app bar; the views down the sidebar, with
+    # Summary at its foot.
     html = _page(fixtures, tmp_path, "lineage")
-    head = re.search(r"<header>(.*?)</header>", html, re.S).group(1)
-    rail = re.search(r'<nav class="rail"[^>]*>(.*?)</nav>', html, re.S).group(1)
-    assert 'id="themeBtn"' not in head and 'id="aboutBtn"' not in head
-    end = re.search(r'<div class="rail-end">(.*?)</div>\s*$', rail, re.S)
-    assert end, "the buttons are not at the end of the rail"
-    assert end.group(1).index('id="themeBtn"') < end.group(1).index('id="aboutBtn"')
+    bar = _bar(html)
+    body = html[html.index("<body") :]
+    side = body[body.index('<aside class="tb-sidebar rail">') : body.index("</aside>")]
+    assert 'id="themeBtn"' in bar and 'id="aboutBtn"' in bar
+    assert 'id="themeBtn"' not in side and 'id="aboutBtn"' not in side
+    tabs = re.findall(r'data-tab="(\w+)"', side)
+    assert tabs == ["ws", "graph", "model", "report", "health", "ai", "sum"]
+    assert side.index("tb-sidebar__spacer") < side.index('data-tab="sum"')
     js = (Path(trailsbi.__file__).parent / "web" / "js" / "01-header.js").read_text(encoding="utf-8")
-    assert 'querySelectorAll(".rail button")' not in js, "the theme and About buttons would switch tabs"
+    assert 'querySelectorAll(".rail button")' not in js, "buttons that are not views would switch tabs"
 
 
-def test_the_date_and_version_add_no_height_to_the_header():
-    # The user, 8 Dec 2026: the two rows were taller than the rest of the header. They fit in the 24px logo's
-    # row, give or take the line's own spacing: two lines of at most 27px together.
+def test_appearance_picks_the_theme_and_the_icons_and_remembers_both(fixtures, tmp_path, capsys):
+    # The Appearance board (L13): Theme, Light or Dark, and Icons, Color or Mono, under the button, whose
+    # words say what is on ("Light · Color").
+    html = _page(fixtures, tmp_path, "lineage")
+    bar = _bar(html)
+    assert 'aria-controls="appearPop"' in bar
+    pop = bar[bar.index('id="appearPop"') : bar.index('id="aboutBtn"')]
+    for words in ("Theme", "Light", "Dark", "Icons", "Color", "Mono"):
+        assert words in re.sub(r"<[^>]+>", " ", pop), f"Appearance has no {words}"
+    js = (Path(trailsbi.__file__).parent / "web" / "js" / "01-header.js").read_text(encoding="utf-8")
+    assert '"trailsbi.theme"' in js and '"trailsbi.icons"' in js
+    assert 'setAttribute("data-icons", "mono")' in js
+    assert '(dark ? "Dark" : "Light") + " · " + (mono ? "Mono" : "Color")' in js
+
+
+@pytest.mark.parametrize("command", ["diff", "scan"])
+def test_diff_and_scan_switch_appearance_without_a_script(fixtures, tmp_path, capsys, command):
+    # They run no script: the choices are radio buttons, and :has() puts the chosen theme's tokens on the page.
     from trailsbi import pages
 
-    lineage = (Path(trailsbi.__file__).parent / "web" / "styles.css").read_text(encoding="utf-8")
-    for css, sel in ((lineage, "#meta"), (pages._STYLES, ".meta")):
-        m = re.search(
-            rf"(?:^|[}}\s]){re.escape(sel)}\{{[^}}]*?font-size:([\d.]+)px;line-height:([\d.]+)", css
-        )
-        assert m, f"no font-size and line-height for {sel}"
-        assert 2 * float(m.group(1)) * float(m.group(2)) <= 27, f"{sel} is taller than the header's row"
+    html = _page(fixtures, tmp_path, command)
+    assert "<script" not in html
+    assert re.search(
+        r'<button class="tb-btn tb-btn--quiet appear-btn" type="button" popovertarget="appear"', _bar(html)
+    )
+    for radio in ("tbThemeLight", "tbThemeDark", "tbIconsColour", "tbIconsMono"):
+        assert f'id="{radio}"' in html
+    css = pages._appearance_css()
+    dark = re.search(r":root:has\(#tbThemeDark:checked\)\{([^}]*)\}", css).group(1)
+    assert "--tb-surface:" in dark and "--paper:" in dark, "Dark does not set the 2.0 and the older colours"
+    assert re.search(
+        r":root:has\(#tbIconsMono:checked\)\{[^}]*--tb-entity-measure: var\(--tb-text-subtle\)", css
+    )
 
 
 def test_folding_sections_open_with_a_small_grey_chevron_not_the_browsers_triangle():
@@ -171,9 +220,11 @@ def test_diff_and_scan_have_an_about_like_lineage(fixtures, tmp_path, capsys, co
     # The user, 8 Dec 2026: the version moved out of the header into an About, as on the Lineage page. The
     # pages run no script, so it is a popover the button opens.
     html = _page(fixtures, tmp_path, command)
-    head = re.search(r"<header>(.*?)</header>", html, re.S).group(1)
-    assert re.search(rf'<button class="hbtn"[^>]*popovertarget="about"[^>]*aria-label="About {name}"', head)
-    about = re.search(r'<div id="about" popover[^>]*>(.*?)</div>\s*</main>', html, re.S)
+    head = _bar(html)
+    assert re.search(
+        rf'<button class="tb-btn tb-btn--icon"[^>]*popovertarget="about"[^>]*aria-label="About {name}"', head
+    )
+    about = re.search(r'<div id="about" popover[^>]*>(.*?)</div>\s*<div id="appear"', html, re.S)
     assert about, "no About"
     text = re.sub(r"<[^>]+>", " ", about.group(1))
     for words in (
@@ -193,19 +244,18 @@ def test_diff_and_scan_have_an_about_like_lineage(fixtures, tmp_path, capsys, co
     assert 'popovertargetaction="hide"' in about.group(1), "About cannot be closed"
 
 
-def test_on_a_phone_the_title_gets_its_own_line_and_is_not_cut_off():
-    # The user, 8 Dec 2026: on a narrow screen "Impact of Store Sales" was cut off next to the name.
-    from trailsbi import pages
+def test_on_a_phone_the_bar_gives_up_the_date_first():
+    # The user, 8 Dec 2026: on a narrow screen the title was cut off. In 2.0 the bar keeps one row: the date goes
+    # first (it is in About too), then Appearance's words; the title takes the rest and ends in "…".
+    from trailsbi import pages, render
 
-    phone = re.search(
-        r"@media screen and \(max-width:640px\)\{(.*?)\n@media print", pages._STYLES, re.S
-    ).group(1)
-    assert re.search(r"\.lockup\{[^}]*flex-wrap:wrap", phone), "the title cannot go under the name"
-    h1 = re.search(r"\.lockup h1\{([^}]*)\}", phone)
-    assert h1 and "flex-basis:100%" in h1.group(1) and "white-space:normal" in h1.group(1), (
-        "the title is still cut off"
+    shell = (Path(render.__file__).parent / "web" / "shell.css").read_text(encoding="utf-8")
+    # The design system hides the date under 1100px, where the toolbar's switches drop to icons (the user, 28 Dec).
+    assert "@media (max-width: 1100px){ .tb-appbar__meta{ display: none } }" in render.design_system()
+    assert "#appearLabel{ display: none }" in shell
+    assert re.search(
+        r"@media screen and \(max-width:900px\)\{\.tb-appbar__meta\{display:none\}\}", pages._STYLES
     )
-    # The About button stays in the top row, at the right (the user, 8 Dec 2026); the date goes under.
-    assert re.search(r"header\{[^}]*display:grid", phone), "the header is not a grid on a phone"
-    assert re.search(r"\.hbtn\{[^}]*grid-column:2;grid-row:1", phone), "About is not top right"
-    assert re.search(r"\.meta\{[^}]*grid-row:2", phone), "the date is not under the name"
+    assert ".appear-btn .appear-label{display:none}" in pages._STYLES
+    project = re.search(r"\.tb-appbar__project\{([^}]*)\}", render.design_system()).group(1)
+    assert "text-overflow: ellipsis" in project and "min-width: 0" in project

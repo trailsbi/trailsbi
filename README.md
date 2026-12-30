@@ -54,9 +54,21 @@ Use Power BI at work? Spend half an hour with the TrailsBI Team, bring the task 
 dread, and shape what it does next. [Book a call](https://cal.com/trailsbi/design-partner) or read
 what [design partners](https://trailsbi.com/design-partners/) get.
 
-## Develop
+## Build from source
 
-[CONTRIBUTING.md](https://github.com/trailsbi/trailsbi/blob/main/CONTRIBUTING.md) has the setup, the tests and how the code is laid out.
+```
+git clone https://github.com/trailsbi/trailsbi
+cd trailsbi
+pip install -e .
+pip install pytest
+python -m pytest
+```
+
+`python tools/build_pyz.py` writes `dist/trailsbi.pyz`, a single file that runs with `python trailsbi.pyz PROJECT`.
+
+## Feedback
+
+Bug reports, ideas and feedback are welcome: [CONTRIBUTING.md](https://github.com/trailsbi/trailsbi/blob/main/CONTRIBUTING.md) says how.
 
 ## Licence
 

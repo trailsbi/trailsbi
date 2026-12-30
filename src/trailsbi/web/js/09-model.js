@@ -21,16 +21,16 @@ var MKIND_OF = {};
 MKINDS.forEach(function (g) { g.of.forEach(function (k) { MKIND_OF[k] = g.k; }); });
 function mGroup(k) { return MKIND_OF[k] || "other"; }
 /* A row's kind for the filter: like mGroup, but a calculation group's own row counts with its items. */
-function mRowGroup(it) { return it.k === "table" && /calculation group/.test(it.t) ? "calcgroup" : mGroup(it.k); }
+function mRowGroup(it) { return it.k === "table" && /calculation group/.test(mType(it)) ? "calcgroup" : mGroup(it.k); }
 /* Kinds the Model view leaves out: parameters and expressions, annotations,
    and model / culture / perspective entries. */
 var MSKIP = {expression: 1, annotation: 1, other: 1};
 function mShown(it) { return !MSKIP[mGroup(it.k)] && (state.mdShowAuto || !it.auto); }
 function mIcon(it) {
   switch (it.k) {
-    case "table": return /field parameter/.test(it.t) ? "fieldparam" : /calculation group/.test(it.t) ? "calcgroup"
-                       : /calculated/.test(it.t) ? "calctable" : "table";
-    case "column": return /calculated/.test(it.t) ? "calccolumn" : "column";
+    case "table": return /field parameter/.test(mType(it)) ? "fieldparam" : /calculation group/.test(mType(it)) ? "calcgroup"
+                       : /calculated/.test(mType(it)) ? "calctable" : "table";
+    case "column": return /calculated/.test(mType(it)) ? "calccolumn" : "column";
     case "measure": return "measure";
     case "calculationItem": return "calcitem";
     case "hierarchy": return "v_tree";
@@ -48,8 +48,7 @@ function mIcon(it) {
   }
 }
 function mColor(it) {
-  if (it.k === "column" && /calculated/.test(it.t)) return "var(--calc)";
-  if (it.k === "table" && /calculated/.test(it.t)) return "var(--calc)";
+  if ((it.k === "column" || it.k === "table") && /calculated/.test(mType(it))) return "var(--calc)";
   var g = mRowGroup(it);
   for (var i = 0; i < MKINDS.length; i++) if (MKINDS[i].k === g) return MKINDS[i].c;
   return "var(--page)";
@@ -60,6 +59,7 @@ state.mdShowRel = false;
 state.mdShowRoles = false;
 state.mdHoverActions = true;
 state.mdSort = "";                                      // the model's own order
+state.mdSortDir = "desc";                               // most first; picking the same option again flips it
 function mHiddenKind(g) { return (g === "relationship" && !state.mdShowRel) || (g === "role" && !state.mdShowRoles); }
 
 /* Inside a table: partitions, columns, calculated columns, hierarchies, then measures.
@@ -67,7 +67,7 @@ function mHiddenKind(g) { return (g === "relationship" && !state.mdShowRel) || (
 function mChildRank(it) {
   if (it.k === "partition") return 0;
   if (it.k === "calculationItem") return 0.5;           // a calculation group's items come first
-  if (it.k === "column") return /calculated/.test(it.t) ? 2 : 1;
+  if (it.k === "column") return /calculated/.test(mType(it)) ? 2 : 1;
   if (it.k === "hierarchy") return 3;
   if (it.k === "measure") return 4;
   return 6;
@@ -113,6 +113,19 @@ function mArrange(list) {
   return out;
 }
 
+/* A row's kind is the first part of its line ("calculated table · Import · ..."), never the counts after it: Sort
+   by adds "· 1 calculated column" to a table's line. */
+function mType(it) { return String(it.t || "").split(" · ")[0]; }
+/* A card header's summary, with the design system's phone form (tb-summary): the words, and under 600px the
+   counts with muted icons instead. parts: [count, one, many, icon]. */
+function summaryCounts(parts) {
+  return h("span", {"class": "muted tb-summary"}, [
+    h("span", {"class": "tb-summary__text"}, parts.map(function (p) { return plural(p[0], p[1], p[2]); }).join(" · ")),
+    h("span", {"class": "tb-summary__icons", "aria-hidden": "true"}, parts.map(function (p) {
+      return h("span", {"class": "tb-count", title: plural(p[0], p[1], p[2])}, [icon(p[3], 14), String(p[0])]);
+    }))
+  ]);
+}
 /* What Sort by goes by. The label is for the counts a table's row doesn't have already. */
 var MSORTS = {steps: ["Power Query step", "Power Query steps"], columns: null,
               calculated: ["calculated column", "calculated columns"], measures: null};
@@ -120,20 +133,24 @@ function mTableSize(tbl, kids) {
   var node = tbl.id ? byId.get(tbl.id) : null, heads = kids.map(function (g) { return g[0]; });
   var cols = heads.filter(function (x) { return x.k === "column"; });
   return {steps: ((node && node.detail && node.detail.steps) || []).length, columns: cols.length,
-          calculated: cols.filter(function (x) { return /calculated/.test(x.t); }).length,
+          calculated: cols.filter(function (x) { return /calculated/.test(mType(x)); }).length,
           measures: heads.filter(function (x) { return x.k === "measure"; }).length};
 }
 /* The rows with the biggest tables first, each with what is in it. Tables of the same size, and
    everything that isn't a table, stay in the model's order. */
-function mSortTables(list, by) {
-  if (!by) return list;
+function mSortTables(list, by, dir) {
+  var up = dir === "asc";
+  if (!by && !up) return list;
   var blocks = [];
   list.forEach(function (it) {
     if (it.d === 0 || !blocks.length) blocks.push([it]); else blocks[blocks.length - 1].push(it);
   });
   var tables = blocks.filter(function (b) { return b[0].table; });
   var sorted = tables.map(function (b, i) { return {b: b, i: i}; })
-    .sort(function (x, y) { return y.b[0].size[by] - x.b[0].size[by] || x.i - y.i; });
+    .sort(function (x, y) {                               // most first, or fewest first; Model order, or its reverse
+      var d = by ? y.b[0].size[by] - x.b[0].size[by] : 0;
+      return (up ? -d : d) || (up && !by ? y.i - x.i : x.i - y.i);
+    });
   var words = MSORTS[by], at = 0, out = [];
   if (words) tables.forEach(function (b) { b[0].t += " · " + plural(b[0].size[by], words[0], words[1]); });
   blocks.forEach(function (b) { Array.prototype.push.apply(out, b[0].table ? sorted[at++].b : b); });
@@ -180,15 +197,15 @@ function issueButtons(it) {
           e.a ? meta("ai", e.a, plural(e.a, "AI readiness finding", "AI readiness findings"), "nav_ai") : null];
 }
 function modelBlock(m) {
-  var out = mSortTables(mArrange((m.outline || []).filter(mShown)), state.mdSort), cnt = {table: 0, column: 0, measure: 0};
+  var out = mSortTables(mArrange((m.outline || []).filter(mShown)), state.mdSort, state.mdSortDir), cnt = {table: 0, column: 0, measure: 0};
   out.forEach(function (it) { if (cnt[it.k] !== undefined) cnt[it.k]++; });
   var body = h("div", {"class": "mbody"});
   var sec = h("section", {"class": "rep mdl", id: "mod-" + m.key, "data-mkey": m.key}, [
     h("button", {"class": "rep-h", "aria-expanded": "true", title: "Click to collapse this semantic model"}, [
       icon("ws_model", 20, "k-model"), m.name,
-      h("span", {"class": "muted"}, m.live ? m.live.typeLabel
-        : [plural(cnt.table, "table", "tables"), plural(cnt.column, "column", "columns"),
-           plural(cnt.measure, "measure", "measures")].join(" · ")),
+      m.live ? h("span", {"class": "muted"}, m.live.typeLabel)
+        : summaryCounts([[cnt.table, "table", "tables", "table"], [cnt.column, "column", "columns", "column"],
+                         [cnt.measure, "measure", "measures", "measure"]]),
       h("span", {"class": "rep-chev"})
     ]),
     body
@@ -228,7 +245,7 @@ function modelBlock(m) {
       ])
     ]));
     if (it.x) rows.push(codeBlock(it.x, it.l === "DAX" ? "dax" : "m",
-                                  {"class": "mcode", "data-i": i, hidden: true, style: "margin-left:" + (it.d * 24) + "px"}));
+                                  {"class": "mcode", "data-i": i, hidden: true, style: "margin-left:" + (it.d * 24 + 24) + "px"}));
   });
   addKids(body, rows);
   return sec;
@@ -355,7 +372,7 @@ function syncMdView() {
   $("mdShowAuto").checked = state.mdShowAuto;
   var listOnly = state.mdMode !== "diagram";
   $("mdSortBox").hidden = !listOnly || openTab() !== "model";
-  $("mdSort").value = state.mdSort;
+  syncSortMenu();
   $("mdViewPop").querySelectorAll("label.mdlist").forEach(function (l) { l.hidden = !listOnly; });
   $("mdShowRel").checked = state.mdShowRel;
   $("mdShowRoles").checked = state.mdShowRoles;
@@ -380,11 +397,43 @@ $("mdShowAuto").addEventListener("change", function (e) {
   state.mdShowAuto = e.target.checked; syncMdView(); buildModel(); buildDiagram();
 });
 /* Sorting rebuilds the list; what was open or collapsed stays so. */
-$("mdSort").addEventListener("change", function (e) {
+/* Sort by: a menu like View options. The picked option shows its direction where a tick would be: most first
+   when picked, and picking it again flips it to fewest first, and back. */
+var MSORT_OPTS = [["", "Model order"], ["steps", "Applied M steps"], ["columns", "Columns"],
+                  ["calculated", "Calculated columns"], ["measures", "Measures"]];
+function syncSortMenu() {
+  var dir = state.mdSortDir, cur = MSORT_OPTS.filter(function (o) { return o[0] === state.mdSort; })[0] || MSORT_OPTS[0];
+  fill($("mdSortBtn"), [icon("sort_" + dir, 16), h("span", {"class": "tb-sort__value"}, cur[1]), icon("ui_chev", 14, "tb-chev")]);
+  $("mdSortBtn").classList.toggle("tb-sort__btn--active", !!state.mdSort || dir === "asc");   // a dot on phones: not Model order
+  $("mdSortBtn").setAttribute("aria-label", "Sort by " + cur[1] + ", " + (dir === "asc" ? "fewest first" : "most first"));
+  fill($("mdSortPop"), [h("h5", null, "Sort by")].concat(MSORT_OPTS.map(function (o) {
+    var on = o[0] === state.mdSort, d = on ? dir : "desc";
+    return h("button", {"class": "tb-menu__item", role: "menuitemradio", type: "button", "data-sort": o[0],
+                        "aria-checked": String(on), "data-dir": on ? dir : null,
+                        "aria-label": o[1] + (on ? ", " + (dir === "asc" ? "fewest first" : "most first") : "")},
+             [icon("sort_" + d, 16, "tb-menu__dir"), o[1]]);
+  })));
+}
+$("mdSortBtn").addEventListener("click", function (e) {
+  e.stopPropagation();
+  var open = $("mdSortPop").hidden;
+  closeMenus("mdSortPop");
+  $("mdSortPop").hidden = !open;
+  $("mdSortBtn").setAttribute("aria-expanded", String(open));
+});
+$("mdSortPop").addEventListener("click", function (e) {
+  e.stopPropagation();
+  var b = e.target.closest && e.target.closest("[data-sort]");
+  if (b) setModelSort(b.getAttribute("data-sort"));
+});
+/* Sorting rebuilds the list; what was open or collapsed stays so. */
+function setModelSort(by) {
   var doc = $("modelDoc"), key = function (r) { return r.closest("section.mdl").getAttribute("data-mkey") + "\u241f" + r.getAttribute("data-id"); };
   var open = new Set(Array.from(doc.querySelectorAll('.mrow[data-id][data-open="1"]')).map(key));
   var shut = new Set(Array.from(doc.querySelectorAll("section.mdl.collapsed")).map(function (s) { return s.getAttribute("data-mkey"); }));
-  state.mdSort = e.target.value;
+  if (by === state.mdSort) state.mdSortDir = state.mdSortDir === "desc" ? "asc" : "desc";
+  else { state.mdSort = by; state.mdSortDir = "desc"; }
+  syncSortMenu();
   buildModel();
   doc.querySelectorAll(".mrow[data-id][data-open]").forEach(function (r) { r.setAttribute("data-open", open.has(key(r)) ? "1" : "0"); });
   doc.querySelectorAll("section.mdl").forEach(function (s) {
@@ -394,7 +443,7 @@ $("mdSort").addEventListener("change", function (e) {
   });
   if (WORKSPACE) applyScopeToDocs();
   applyModelView();
-});
+}
 $("mdShowRel").addEventListener("change", function (e) { state.mdShowRel = e.target.checked; syncMdView(); syncMdTypes(); applyModelView(); });
 $("mdShowRoles").addEventListener("change", function (e) { state.mdShowRoles = e.target.checked; syncMdView(); syncMdTypes(); applyModelView(); });
 ["mdHoverActions", "hvHoverActions"].forEach(function (id) {

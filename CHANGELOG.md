@@ -2,6 +2,10 @@
 
 All notable changes to TrailsBI.
 
+## 2.0.0 - 2026-12-27
+
+- **New design system**
+
 ## 1.9.5 - 2026-12-26
 
 - **Rule pages** Every rule in Health and AI Readiness now includes 'how to fix it'.

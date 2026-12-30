@@ -20,7 +20,9 @@ function setRailItem(text) { $("railItem").textContent = text ? "· " + trunc(te
 (function () {
   var saved = null;
   try { saved = localStorage.getItem(SIDE_KEY); } catch (e) {}
-  if (saved === "collapsed") setSide(true, false);
+  // On a phone every canvas view (Lineage, Workspace, Model diagram) opens with Details closed to its side tab, so
+  // the map and its zoom show first; the side tab opens it.
+  if (saved === "collapsed" || (window.matchMedia && matchMedia("(max-width: 600px)").matches)) setSide(true, false);
   else if (saved === null) {            // first visit: the lineage map gets the full width
     var ls = $("side");
     ls.classList.add("collapsed");
@@ -85,6 +87,8 @@ function syncControls() {
 }
 /* The "View options" button: eye, label, how many options differ from the default, chevron. */
 function viewButtonKids(changed) {
+  // On phones the label and chevron go and the eye stays, in a square button; aria-label keeps the name.
+  ["viewBtn", "rpViewBtn", "mdViewBtn", "hvViewBtn"].forEach(function (id) { if ($(id)) $(id).setAttribute("aria-label", "View options"); });
   return [icon("ui_eye", 15), h("span", {"class": "vlabel"}, "View options"), h("span", {"class": "vcount"}, changed || ""),
           icon("ui_chev", 14, "chev")];
 }
@@ -127,9 +131,95 @@ function fitLineage() {
 }
 $("zFit").addEventListener("click", function () { if (graphOn()) { GV.autoFit = false; graphFit(); graphRun(); } else fitLineage(); });
 
+/* Every menu stays on screen: when one opens (its hidden attribute goes), it moves sideways by as much as it
+   would run past either edge of the window, 8px in. On a phone the View options menu ran off the left edge. */
+/* The part of the screen a menu can show in: the window, cut down to any box around it that clips,
+   like a scrolling pane, so a menu inside the Model diagram stays inside its pane too. */
+function popBounds(pop) {
+  var left = 0, right = document.documentElement.clientWidth;
+  for (var el = pop.parentElement; el && el !== document.body; el = el.parentElement) {
+    var o = getComputedStyle(el).overflowX;
+    if (o === "visible") continue;
+    var b = el.getBoundingClientRect();
+    left = Math.max(left, b.left); right = Math.min(right, b.right);
+  }
+  return {left: left + 8, right: right - 8};
+}
+/* The design rule for phones: every popup and menu opens full width, like the Scope picker, from the content
+   column's left edge to its right edge with 8px inside each, under the control that opened it (Appearance sits
+   above the rail's foot). Fixed to the screen, so no wrapper or pane around it can narrow or clip it. */
+var PHONE_POP = ["left", "right", "top", "bottom", "width", "max-height", "position"];
+function phonePop(pop) {
+  PHONE_POP.forEach(function (k) { pop.style.removeProperty(k); });
+  if (pop.hidden || !(window.matchMedia && window.matchMedia("(max-width: 600px)").matches)) return false;
+  if (pop.classList.contains("tb-filtermenu") && pop.getClientRects().length === 0) return false;   // closed
+  var col = document.querySelector(".tb-main");
+  if (!col) return false;
+  var c = col.getBoundingClientRect(), vh = window.innerHeight;
+  var opener = pop.id && document.querySelector('[aria-controls="' + pop.id + '"]');
+  if (!opener && pop.previousElementSibling && pop.previousElementSibling.matches("button")) opener = pop.previousElementSibling;
+  if (!opener) opener = pop.parentElement && pop.parentElement.querySelector("button");
+  var o = opener ? opener.getBoundingClientRect() : c;
+  // Set with priority, so they hold over the design system's own phone rule for these classes.
+  function set(k, v) { pop.style.setProperty(k, v, "important"); }
+  set("position", "fixed");
+  // 8px from both edges: the content column's left, and the screen's right (the column's own right gutter
+  // would otherwise make that side 16px).
+  var left = Math.round(c.left + 8), right = Math.round(Math.min(c.right, document.documentElement.clientWidth) - 8);
+  if (document.documentElement.clientWidth - c.right < 12) right = document.documentElement.clientWidth - 8;
+  set("left", left + "px");
+  set("right", "auto");
+  set("width", (right - left) + "px");
+  var foot = pop.closest(".rail-foot");
+  if (foot) {                                              // Appearance: above the rail's foot
+    var ft = foot.getBoundingClientRect().top;
+    set("top", "auto");
+    set("bottom", Math.max(8, Math.round(vh - ft + 6)) + "px");
+    set("max-height", Math.max(160, Math.round(ft - 14)) + "px");
+  } else {
+    var top = Math.round(o.bottom + 6);
+    set("top", top + "px");
+    set("bottom", "auto");
+    set("max-height", Math.max(160, vh - top - 8) + "px");
+  }
+  return true;
+}
+function fitPop(pop) {
+  pop.style.translate = "";
+  pop.style.maxWidth = "";
+  if (phonePop(pop)) return;
+  if (pop.hidden) return;
+  var dx = 0, room = popBounds(pop);
+  if (pop.getBoundingClientRect().width > room.right - room.left) pop.style.maxWidth = Math.max(160, room.right - room.left) + "px";
+  for (var pass = 0; pass < 3; pass++) {                  // its width can change once it moves, so look again
+    var r = pop.getBoundingClientRect(), step = 0;
+    if (r.right > room.right) step = room.right - r.right;
+    if (r.left + step < room.left) step = room.left - r.left;
+    if (Math.abs(step) < 1) break;
+    dx += step;
+    pop.style.translate = Math.round(dx) + "px 0";
+  }
+}
+function watchPops(root) {
+  if (!window.MutationObserver) return;
+  var seen = new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      var el = m.target;
+      if (el.nodeType === 1 && el.matches && el.matches(".pop, .tb-popover, .gset")) {
+        fitPop(el);
+        requestAnimationFrame(function () { fitPop(el); });   // again once its rows are filled in
+      }
+    });
+  });
+  seen.observe(root, {attributes: true, attributeFilter: ["hidden"], subtree: true});
+  window.addEventListener("resize", function () { root.querySelectorAll(".pop:not([hidden]), .tb-popover:not([hidden]), .gset:not([hidden]), .tb-filtermenu").forEach(fitPop); });
+}
+watchPops(document.body);
+
 /* toolbar menus (View options): one open at a time, close on outside click or Esc */
 function closeMenus(except) {
-  [["viewPop", "viewBtn"], ["mdViewPop", "mdViewBtn"], ["rpViewPop", "rpViewBtn"], ["hvViewPop", "hvViewBtn"], ["scopePop", "scopeBtn"]].forEach(function (m) {
+  if (except !== "appearPop" && !$("appearPop").hidden) openAppearance(false);
+  [["viewPop", "viewBtn"], ["mdViewPop", "mdViewBtn"], ["mdSortPop", "mdSortBtn"], ["rpViewPop", "rpViewBtn"], ["hvViewPop", "hvViewBtn"], ["scopePop", "scopeBtn"]].forEach(function (m) {
     if (m[0] === except || $(m[0]).hidden) return;
     $(m[0]).hidden = true;
     $(m[1]).setAttribute("aria-expanded", "false");
@@ -152,7 +242,8 @@ document.addEventListener("click", function () { closeMenus(); });
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
   var open = !$("viewPop").hidden ? "viewBtn" : !$("mdViewPop").hidden ? "mdViewBtn" : !$("rpViewPop").hidden ? "rpViewBtn" :
-             !$("hvViewPop").hidden ? "hvViewBtn" : !$("scopePop").hidden ? "scopeBtn" : null;
+             !$("hvViewPop").hidden ? "hvViewBtn" : !$("scopePop").hidden ? "scopeBtn" :
+             !$("mdSortPop").hidden ? "mdSortBtn" : null;
   if (open) { closeMenus(); $(open).focus(); return; }
   var t = e.target;
   if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;

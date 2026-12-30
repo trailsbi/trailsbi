@@ -2,12 +2,12 @@
    Cleanup turns the Reports view into a place to mark what is real and what is
    test work. "Leave out marked" leaves the marked items out; "Keep only marked"
    keeps them and leaves out everything else. The marks only live in the page:
-   Save Filters downloads them, and the next `trailsbi ... --filter FILE` run
+   Save filters downloads them, and the next `trailsbi ... --filter FILE` run
    analyses what is left. Items are named the way the file names them: report
    names, page display names and visual labels.
    The page loads this file before 14-filter.js, so FILTER is read only inside
    functions, never at load. */
-var CLEAN = {on: false, mode: "exclude", marks: new Set(), loaded: false, open: new Set(), find: ""};
+var CLEAN = {on: false, mode: "exclude", marks: new Set(), loaded: false, open: new Set(), shut: new Set(), find: ""};
 var CSEP = "␟";
 var CLEAN_IDX = {inR: new Set(), inP: new Set()};
 var CLEAN_CAT = null;
@@ -25,11 +25,29 @@ var CLEAN_SCOPE_START = cleanScopeSig();
 function cleanKey(kind, rkey, page, visual) {
   return [kind, rkey].concat(kind === "r" ? [] : kind === "p" ? [page] : [page, visual]).join(CSEP);
 }
-/* The toggle beside a report, page or visual; cleanPaint() sets its state and text. */
+/* The checkbox beside a report, page or visual; cleanPaint() sets its state. A marked box shows
+   a red cross under "Leave out marked" and a green tick under "Keep only marked". */
 function cleanMark(kind, rkey, page, visual) {
   var what = kind === "r" ? "report" : kind === "p" ? "page " + page : visual;
-  return h("button", {"class": "cmark", type: "button", "data-mk": cleanKey(kind, rkey, page, visual),
-                      "aria-pressed": "false", "aria-label": "Mark " + what});
+  return h("button", {"class": "cmark" + (kind === "r" ? " cmark-r" : ""), type: "button",
+                      "data-mk": cleanKey(kind, rkey, page, visual), "aria-pressed": "false", "aria-label": "Mark " + what}, [
+    h("span", {"class": "cm-box", "aria-hidden": "true"}, [icon("ui_check", 12, "cm-tick"), icon("ui_close", 12, "cm-cross")]),
+    kind === "r" ? h("span", {"class": "cm-l"}) : null
+  ]);
+}
+/* The same checkbox on a visual's box in the page layout, drawn in page units and sized to real
+   pixels like the layout's other corner actions. A click on the box marks the visual. */
+function cleanMarkSvg(b) {
+  return sg("g", {"class": "pv-cmark", "aria-hidden": "true", transform: "translate(" + (b.x + b.w) + "," + b.y + ")"},
+    sg("g", {"class": "fit"}, [
+      sg("rect", {"class": "cm-bg", x: -21, y: 5, width: 16, height: 16, rx: 4}),
+      sg("path", {"class": "cm-tick", d: "M-17.2 13.4l2.8 2.8 5.6-6"}),
+      sg("path", {"class": "cm-cross", d: "M-16.5 9.5l7 7M-9.5 9.5l-7 7"})
+    ]));
+}
+function cleanOutLabel(b) {
+  return sg("g", {"class": "pv-outl", transform: "translate(" + b.x + "," + (b.y + b.h) + ")"},
+    sg("g", {"class": "fit"}, sg("text", {x: 6, y: -6, "font-size": 10.5}, "Left out")));
 }
 function cleanAvailable() {
   return typeof CAN_DOWNLOAD !== "undefined" && CAN_DOWNLOAD && cleanCatalog().length > 0;
@@ -247,6 +265,10 @@ function cleanPaint() {
   doc.classList.toggle("cleaning", CLEAN.on);
   doc.classList.toggle("c-in", CLEAN.mode === "include");
   $("cleanBar").classList.toggle("c-in", CLEAN.mode === "include");
+  $("cleanPop").classList.toggle("c-in", CLEAN.mode === "include");   // List view's boxes follow the mode too
+  $("cleanPopEx").setAttribute("aria-pressed", String(CLEAN.mode === "exclude"));
+  $("cleanPopIn").setAttribute("aria-pressed", String(CLEAN.mode === "include"));
+  if ($("cleanPop").open) cleanTree();                                // a switch inverts the marks it shows
   if (!CLEAN.on) return;
   cleanIndex();
   $("cleanModeEx").setAttribute("aria-pressed", String(CLEAN.mode === "exclude"));
@@ -256,8 +278,9 @@ function cleanPaint() {
     b.setAttribute("aria-pressed", String(on));
     b.classList.toggle("inherited", inh);
     b.disabled = inh;
-    b.textContent = cleanMarkText(on);
-    b.title = inh ? "Marked with its " + (k.charAt(0) === "p" ? "report" : "report or page") : "";
+    var l = b.querySelector(".cm-l");
+    if (l) l.textContent = CLEAN.mode === "include" ? "Keep" : "Leave";   // the design system's report mark
+    b.title = inh ? "Marked with its " + (k.charAt(0) === "p" ? "report" : "report or page") : cleanMarkText(on);
   });
   doc.querySelectorAll("section.rep[data-rkey]").forEach(function (sec) {
     var rk = sec.getAttribute("data-rkey");
@@ -267,7 +290,10 @@ function cleanPaint() {
     });
     sec.querySelectorAll("[data-cvis]").forEach(function (el) {
       var holder = el.closest("[data-cpn]");
-      if (holder) el.classList.toggle("is-out", cleanLeftOut("v", rk, holder.getAttribute("data-cpn"), el.getAttribute("data-cvis")));
+      if (!holder) return;
+      var vk = cleanKey("v", rk, holder.getAttribute("data-cpn"), el.getAttribute("data-cvis"));
+      el.classList.toggle("is-out", cleanLeftOut("v", rk, holder.getAttribute("data-cpn"), el.getAttribute("data-cvis")));
+      if (el.classList.contains("pv-box")) el.classList.toggle("is-marked", cleanInherited(vk) || CLEAN.marks.has(vk));
     });
   });
   var t = cleanTally(), n = CLEAN.marks.size;
@@ -302,7 +328,8 @@ function setCleanup(on) {
 function syncCleanBtn(onReports) {
   var b = $("cleanBtn");
   b.hidden = !(onReports && cleanAvailable());
-  if (!b.firstChild) addKids(b, [icon("filter", 15), h("span", null, "Cleanup")]);
+  if (!b.firstChild) addKids(b, [icon("ui_cleanup", 15), h("span", {"class": "vlabel"}, "Cleanup")]);
+  b.setAttribute("aria-label", "Cleanup");
 }
 
 /* ---------- the List: reports > pages > visuals ---------- */
@@ -331,15 +358,15 @@ function cleanTree() {
       var vis = p.visuals.filter(function (v) { return pHit || hit(v.label); });
       if (!pHit && !vis.length) return;
       var pk = r.key + CSEP + p.name, open = !!q || CLEAN.open.has(pk);
-      var tw = p.visuals.length ? h("button", {"class": "ct-tw", type: "button", "data-open": pk,
-        "aria-expanded": String(open), "aria-label": (open ? "Hide" : "Show") + " the visuals of " + p.name}, open ? "▾" : "▸")
-        : null;
+      var tw = p.visuals.length ? treeToggle("data-open", pk, open, p.name) : null;
       list.push(row(1, "p", r.key, p.name, null, p.name, plural(p.visuals.length, "visual", "visuals"), tw));
       if (open) vis.forEach(function (v) { list.push(row(2, "v", r.key, p.name, v.label, v.label, null)); });
     });
     if (!rHit && !list.length) return [];
     shown++;
-    return [row(0, "r", r.key, null, null, r.name, plural(r.pages.length, "page", "pages"))].concat(list);
+    var rOpen = !!q || !CLEAN.shut.has(r.key);               // reports start open, pages start closed
+    return [row(0, "r", r.key, null, null, r.name, plural(r.pages.length, "page", "pages"),
+                r.pages.length ? treeToggle("data-shut", r.key, rOpen, r.name) : null)].concat(rOpen ? list : []);
   }
   var cat = cleanCatalog();
   if (WORKSPACE) {                              // grouped under their semantic models, as Scope does
@@ -357,8 +384,13 @@ function cleanTree() {
     });
   } else cat.forEach(function (r) { rows = rows.concat(reportRows(r)); });
   fill($("cleanTree"), rows.length ? rows : h("p", {"class": "pop-none"}, "Nothing matches “" + CLEAN.find + "”."));
-  $("cleanPopCount").textContent = q ? plural(shown, "report matches", "reports match")
-    : plural(CLEAN.marks.size, "mark", "marks");
+}
+/* Expand and collapse use the design system's chevron (tb-tree__toggle), turned by its aria-expanded. */
+function treeToggle(attr, key, open, name) {
+  var a = {"class": "ct-tw tb-tree__toggle", type: "button", "aria-expanded": String(open),
+           "aria-label": (open ? "Collapse " : "Expand ") + name, title: open ? "Collapse" : "Expand"};
+  a[attr] = key;
+  return h("button", a, icon("ui_chev", 14, "tb-icon"));
 }
 function openCleanList() {
   CLEAN.find = "";
@@ -373,8 +405,56 @@ function openCleanList() {
 fill($("cleanFindIc"), icon("ui_search", 14, "is-muted"));
 $("cleanBtn").addEventListener("click", function () { setCleanup(!CLEAN.on); });
 $("cleanDone").addEventListener("click", function () { setCleanup(false); });
-$("cleanModeEx").addEventListener("click", function () { CLEAN.mode = "exclude"; cleanPaint(); });
-$("cleanModeIn").addEventListener("click", function () { CLEAN.mode = "include"; cleanPaint(); });
+/* Switching between Leave out marked and Keep only marked inverts the marks, so the same reports,
+   pages and visuals stay left out: what was left out is now what isn't kept, and the other way
+   round. Each is marked at the highest level that says it: a whole report, else a whole page,
+   else its visuals. With nothing marked there is nothing to invert. Switching straight back, with no
+   mark changed in between, gives the marks as they were: when everything was left out, Keep only marked
+   has nothing to mark, and the marks must not be lost on the way back. */
+function cleanInvertTo(mode) {
+  if (mode === CLEAN.mode) return;
+  function marksKey(set) { return Array.from(set).sort().join("\n"); }
+  var back = CLEAN.flip;
+  CLEAN.flip = null;
+  if (back && back.mode === mode && back.after === marksKey(CLEAN.marks)) {
+    CLEAN.mode = mode;
+    CLEAN.marks = new Set(back.marks);
+    cleanPaint();
+    return;
+  }
+  if (!CLEAN.marks.size) { CLEAN.mode = mode; cleanPaint(); return; }
+  cleanIndex();
+  var next = new Set();
+  cleanCatalog().forEach(function (r) {
+    var rOut = cleanLeftOut("r", r.key);
+    var pages = r.pages.map(function (p) {
+      return {p: p, out: cleanLeftOut("p", r.key, p.name),
+              vis: p.visuals.map(function (v) { return {v: v, out: cleanLeftOut("v", r.key, p.name, v.label)}; })};
+    });
+    if (mode === "include") {                      // keep what wasn't left out
+      if (rOut) return;
+      var none = pages.every(function (x) { return !x.out && x.vis.every(function (y) { return !y.out; }); });
+      if (none) { next.add(cleanKey("r", r.key)); return; }
+      pages.forEach(function (x) {
+        if (x.out) return;
+        if (x.vis.every(function (y) { return !y.out; })) { next.add(cleanKey("p", r.key, x.p.name)); return; }
+        x.vis.forEach(function (y) { if (!y.out) next.add(cleanKey("v", r.key, x.p.name, y.v.label)); });
+      });
+    } else {                                       // leave out what wasn't kept
+      if (rOut) { next.add(cleanKey("r", r.key)); return; }
+      pages.forEach(function (x) {
+        if (x.out) { next.add(cleanKey("p", r.key, x.p.name)); return; }
+        x.vis.forEach(function (y) { if (y.out) next.add(cleanKey("v", r.key, x.p.name, y.v.label)); });
+      });
+    }
+  });
+  CLEAN.flip = {mode: CLEAN.mode, marks: Array.from(CLEAN.marks), after: marksKey(next)};
+  CLEAN.mode = mode;
+  CLEAN.marks = next;
+  cleanPaint();
+}
+$("cleanModeEx").addEventListener("click", function () { cleanInvertTo("exclude"); });
+$("cleanModeIn").addEventListener("click", function () { cleanInvertTo("include"); });
 $("cleanClear").addEventListener("click", function () { CLEAN.marks.clear(); cleanPaint(); });
 $("cleanSave").addEventListener("click", cleanSave);
 $("cleanSaved").addEventListener("click", function (e) {
@@ -385,11 +465,15 @@ $("cleanList").addEventListener("click", openCleanList);
 $("cleanPopClose").addEventListener("click", function () { $("cleanPop").close(); });
 $("cleanPop").addEventListener("click", function (e) {
   if (e.target === this) { this.close(); return; }
-  var tw = e.target.closest && e.target.closest("[data-open]");
+  if (e.target.closest && e.target.closest("#cleanPopEx")) { cleanInvertTo("exclude"); return; }
+  if (e.target.closest && e.target.closest("#cleanPopIn")) { cleanInvertTo("include"); return; }
+  var tw = e.target.closest && e.target.closest("[data-open], [data-shut]");
   if (!tw) return;
-  var k = tw.getAttribute("data-open");
-  if (CLEAN.open.has(k)) CLEAN.open.delete(k); else CLEAN.open.add(k);
+  var set = tw.hasAttribute("data-shut") ? CLEAN.shut : CLEAN.open, k = tw.getAttribute(tw.hasAttribute("data-shut") ? "data-shut" : "data-open");
+  if (set.has(k)) set.delete(k); else set.add(k);
   cleanTree();
+  var attr = set === CLEAN.shut ? "data-shut" : "data-open";      // keep the keyboard on the toggle that was pressed
+  if (!e.detail) Array.prototype.forEach.call($("cleanTree").querySelectorAll("[" + attr + "]"), function (b) { if (b.getAttribute(attr) === k) b.focus(); });
 });
 $("cleanPop").addEventListener("change", function (e) {
   var k = e.target.getAttribute && e.target.getAttribute("data-mk");

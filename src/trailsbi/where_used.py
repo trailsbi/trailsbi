@@ -372,7 +372,7 @@ def _text(result: WhereUsed, reports: list) -> str:
     checked = ", ".join(reports) if reports else "none"
     parts.append(
         "Roles say how it is used: Values, Y, Category and so on are fields of the visual; Filter is a "
-        "filter; Sort sorts by it; Formatting is conditional formatting (colours, titles); DAX is a "
+        "filter; Sort sorts by it; Formatting is conditional formatting (colors, titles); DAX is a "
         f"formula that names it. Reports read: {checked}."
     )
     return "\n\n".join(parts)

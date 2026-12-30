@@ -31,7 +31,7 @@ ROWS = [
 STEPS = {"few": 2, "many": 5}
 
 
-def order(tmp_path, by):
+def order(tmp_path, by, way="desc"):
     """The rows after sorting: [(name, label)]."""
     node = shutil.which("node")
     if not node:
@@ -47,7 +47,7 @@ def order(tmp_path, by):
         "var byId = new Map(Object.keys(steps).map(function (k) {"
         " return [k, {detail: {steps: new Array(steps[k]).fill({})}}]; }));\n"
         f"{code}\n"
-        f"var out = mSortTables(mArrange({json.dumps(ROWS)}), {json.dumps(by)});\n"
+        f"var out = mSortTables(mArrange({json.dumps(ROWS)}), {json.dumps(by)}, {json.dumps(way)});\n"
         "console.log(JSON.stringify(out.map(function (it) { return [it.n, it.t]; })));\n",
         encoding="utf-8",
     )
@@ -82,5 +82,37 @@ def test_a_table_says_the_number_it_is_sorted_by(tmp_path):
 
 def test_the_views_have_the_options(fixtures, build):
     page = build(fixtures / "Shop")[0].read_text(encoding="utf-8")
-    assert all(f'<option value="{v}"' in page for v in ("", "steps", "columns", "calculated", "measures"))
+    # Sort by is its own menu like View options, never the native picker (the user, 28 Dec 2026).
+    assert '<select id="mdSort"' not in page and 'id="mdSortPop"' in page
+    for value, label in (
+        ("", "Model order"),
+        ("steps", "Applied M steps"),
+        ("columns", "Columns"),
+        ("calculated", "Calculated columns"),
+        ("measures", "Measures"),
+    ):
+        assert f'["{value}", "{label}"]' in page
     assert '<input type="checkbox" id="rpOther" checked>' in page  # non-data visuals show at first
+
+
+def test_sorting_by_calculated_columns_keeps_each_table_a_table(tmp_path):
+    # The user, 28 Dec 2026: Most calculated columns turned every table's icon into a calculated table's,
+    # because the icon read "calculated" in the count that Sort by adds to the line. The kind is the line's
+    # first part.
+    rows = dict(order(tmp_path, "calculated"))
+    assert rows["Few"].endswith(" · 2 calculated columns")
+    assert rows["Few"].split(" · ")[0] == "table"
+
+
+@pytest.mark.parametrize(
+    "by, tables",
+    [
+        ("", ["Same", "Measures", "Many", "Few"]),  # Model order, reversed
+        ("columns", ["Measures", "Same", "Few", "Many"]),  # fewest first; the same count: as in the model
+        ("measures", ["Few", "Many", "Same", "Measures"]),
+    ],
+)
+def test_picking_the_same_option_again_puts_the_fewest_first(tmp_path, by, tables):
+    names = [n for n, _ in order(tmp_path, by, "asc")]
+    assert [n for n in names if n in tables] == tables
+    assert names[0] == "Model" and names[-1] == "r"
