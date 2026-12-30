@@ -2,7 +2,7 @@
 
 All notable changes to TrailsBI.
 
-## 2.0.0 - 2026-12-27
+## 2.0.0 - 2026-12-30
 
 - **New design system**
 
