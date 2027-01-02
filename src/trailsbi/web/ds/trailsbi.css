@@ -1088,6 +1088,11 @@
 .tb-table--doc td{ padding: 10px 14px; font-size: var(--tb-ui-size); line-height: 1.55; color: var(--tb-text); vertical-align: top }
 .tb-table-wrap--doc{ padding: 0; overflow: hidden }
 
+/* The base rule row comes before its narrow and phone rules, so those win on small pages (fixed 2 Jan 2027). */
+.tb-rule{ overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg) }
+.tb-rule__head{ display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; font-size: var(--tb-ui-size); color: var(--tb-text-emphasis) }
+.tb-rule__name{ font-weight: 500 }
+.tb-rule__count{ margin-left: auto; font-size: var(--tb-ui-s-size); font-weight: 500; color: var(--tb-text-subtle); font-variant-numeric: tabular-nums }
 /* A rule row on a narrow page: the badge, count and wrench stay on the first line, the rule's name goes under
    them and wraps. On a touch screen the row's actions always show. */
 .tb-rule{ container-type: inline-size }
@@ -1101,10 +1106,6 @@
   .tb-rule__head{ flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px }
   .tb-rule__head > .tb-rule__name{ order: 0; flex: 1 1 auto; min-width: 0; padding-left: 0; line-height: 1.35 }
 }
-.tb-rule{ overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg) }
-.tb-rule__head{ display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; font-size: var(--tb-ui-size); color: var(--tb-text-emphasis) }
-.tb-rule__name{ font-weight: 500 }
-.tb-rule__count{ margin-left: auto; font-size: var(--tb-ui-s-size); font-weight: 500; color: var(--tb-text-subtle); font-variant-numeric: tabular-nums }
 /* Row actions: icon buttons and a rule's count at a row's right end, like the wrench (How to fix it). They show
    when the row is pointed at or has focus, always on a touch screen, and on every row when View options'
    "Show actions on hover only" is off (tb-show-actions on any ancestor). They stay in the tab order. */
@@ -1116,6 +1117,8 @@
 :is(.tb-rule__head, .tb-row):is(:hover, :focus-within) > :is(.tb-act, .tb-rule__count, .tb-actions), :is(.tb-node, .tb-dtable):is(:hover, :focus-within) :is(.tb-node__foot, .tb-dtable__head) > :is(.tb-act, .tb-actions, .tb-node__open), .tb-show-actions :is(.tb-act, .tb-rule__count, .tb-actions, .tb-node__open){ opacity: 1 }
 .tb-row .tb-badge{ height: var(--tb-act-size); box-sizing: border-box }
 @media (hover: none){ :is(.tb-rule__head, .tb-row, .tb-node__foot, .tb-dtable__head) > :is(.tb-act, .tb-rule__count, .tb-actions, .tb-node__open){ opacity: 1 } }
+/* A rule row's finding count always shows (design decision, 1 Jan 2027); only the wrench waits for hover. */
+.tb-rule__head > .tb-rule__count{ opacity: 1 }
 /* Model diagram: a table header holds Show in Lineage (tb-act) at its right end, shown on hover; column rows have no side stripe. */
 .tb-dtable__head{ display: flex; align-items: center; gap: 8px }
 .tb-dtable__head > .tb-act{ margin-left: auto }
@@ -1397,3 +1400,67 @@
 .tb-promptbox__foot{ display: flex; align-items: center; gap: 12px; padding: 8px; border-top: 1px solid var(--tb-border-subtle) }
 .tb-promptbox__foot a{ font-size: 13px; font-weight: 500; color: var(--tb-text-subtle) }
 .tb-promptbox__note{ margin: 0; font-size: 14px; line-height: 1.5; color: var(--tb-text-subtle) }
+
+/* Health parts from the Health pilot (2 Jan 2027): what the approved Health boards draw that had no class yet. */
+/* View header in one row: title, purpose, actions, and a hairline under it. */
+.tb-main--view > .tb-viewhead-slot{ flex: none }
+.tb-viewhead--row{ flex-wrap: nowrap; align-items: center; gap: 12px; min-height: 59px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--tb-border) }
+.tb-viewhead--row .tb-viewhead__text{ flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 10px }
+.tb-viewhead--row .tb-viewhead__title{ flex: none; font-size: var(--tb-heading-section-size); line-height: var(--tb-heading-section-line) }
+.tb-viewhead--row .tb-viewhead__desc{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tb-viewhead--row .tb-viewhead__info{ display: none; align-self: center; width: 24px; height: 24px }
+.tb-btn--square{ width: var(--tb-control-height); padding: 0; box-shadow: var(--tb-shadow-segment) }
+@media (max-width: 860px){
+  .tb-viewhead--row .tb-viewhead__desc{ display: none }
+  .tb-viewhead--row .tb-viewhead__info{ display: inline-flex }
+  .tb-viewhead--row .tb-viewhead__text{ gap: 4px }
+  .tb-viewhead--row .tb-segment > button{ padding: 0 9px }
+  .tb-viewhead--row .tb-segment__label{ display: none }
+}
+@media (max-width: 600px){ .tb-viewhead--row{ flex-direction: row; align-items: center; padding: 10px 12px } }
+
+/* Scope button at the top of the sidebar. */
+.tb-scope{ flex: none; display: flex; align-items: center; gap: 8px; width: 100%; height: var(--tb-control-height); padding: 0 12px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md); background: var(--tb-surface); color: var(--tb-text-emphasis); font-size: var(--tb-ui-size); font-weight: 500; cursor: pointer }
+.tb-scope:hover{ border-color: var(--tb-border-control) }
+.tb-scope__counts{ flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 12px; text-align: left; font-variant-numeric: tabular-nums }
+.tb-scope__counts > span{ display: inline-flex; align-items: center; gap: 5px }
+.tb-scope__counts > span:first-child{ margin-right: -4px }
+@media (max-width: 860px){
+  .tb-shell .tb-scope{ justify-content: center; height: 40px; padding: 0 }
+  .tb-shell .tb-scope > :not(:first-child){ display: none }
+}
+
+/* A rule group's heading and its "rules passed" line. */
+.tb-rulegroup{ margin-top: 18px }
+.tb-rulegroup__head{ display: flex; align-items: center; gap: 10px; padding: 4px 0 14px }
+.tb-rulegroup__list{ display: flex; flex-direction: column; gap: 6px }
+.tb-rulegroup__passed{ display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-left: 2px; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.tb-chev--closed{ transform: rotate(-90deg) }
+
+/* Rule row: a small outlined tag says where a rule comes from; the name and its tag wrap together. */
+.tb-tag{ flex: none; padding: 0 6px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-sm); font-size: var(--tb-caption-size); line-height: 18px; color: var(--tb-text-subtle); white-space: nowrap }
+.tb-rule__label{ min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px }
+.tb-rule__head > :is(.tb-icon, .tb-badge, .tb-rule__count, .tb-act){ flex: none }
+.tb-rule__desc{ margin: 0 0 10px }
+/* A rule row can be a <details>: its head is the <summary>, the chevron (tb-chev--auto) turns with it, and a
+   search hit marks the row's border (design decision, 2 Jan 2027). */
+summary.tb-rule__head{ list-style: none; cursor: pointer }
+summary.tb-rule__head::-webkit-details-marker{ display: none }
+details.tb-rule:not([open]) > .tb-rule__head > .tb-chev--auto{ transform: rotate(-90deg) }
+.tb-rule:has(> .tb-rule__head.tb-hit){ border-color: var(--tb-border-control) }
+/* The severity badge sits 16px from the rule's name on laptop and narrow pages; phones keep the tight row (design decision, 2 Jan 2027). */
+@media (min-width: 601px){ .tb-rule__head > .tb-badge--severity + .tb-rule__label{ margin-left: calc(var(--tb-space-4) - 10px) } }
+@media (max-width: 600px){ .tb-rule__label{ flex: 1 1 0; line-height: 1.35 } .tb-rule__body{ padding: 0 12px 12px } }
+
+/* A finding's row: the table it is in, and a code note. */
+.tb-row__where{ flex: none; font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
+.tb-codenote{ padding: 1px 6px; border-radius: var(--tb-radius-xs); background: var(--tb-surface-subtle); color: var(--tb-text-emphasis); font-size: var(--tb-caption-size) }
+.tb-codenote--danger{ background: var(--tb-danger-subtle); color: var(--tb-danger) }
+@media (max-width: 600px){
+  .tb-rule__body .tb-row{ flex-wrap: wrap; gap: 2px 8px; padding: 6px 10px }
+  .tb-rule__body .tb-codenote{ flex: none; margin-left: 24px }
+}
+
+/* Content width and tile gap as the boards draw them: a 1040px column inside the 20px sides, tiles 12px apart. */
+.tb-main--view .tb-view > .tb-content > .tb-content__inner{ max-width: calc(var(--tb-content-max) + 40px) }
+@media (min-width: 601px){ .tb-kpis{ gap: 12px } }

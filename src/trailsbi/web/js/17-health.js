@@ -98,26 +98,35 @@ function fixIcon(r) {
   a.title = "How to fix it (opens this rule's page on trailsbi.com)";
   return h("span", {"class": "macts"}, a);
 }
+/* A rule row: the design system's rule row part (board P05), as a <details> so it opens without script. */
 function healthRule(r) {
   var sev = HSEV[r.severity], n = r.items.length, LIMIT = 100;
-  return h("details", {"class": "hrule sev-" + sev.k, "data-sev": r.severity}, [
-    h("summary", {"class": "card", style: "--c:" + sev.c}, [
-      h("span", {"class": "bar"}), sevBadge(sev),
+  return h("details", {"class": "tb-rule sev-" + sev.k, "data-sev": r.severity}, [
+    h("summary", {"class": "tb-rule__head"}, [
+      icon("ui_chev", 14, "tb-icon tb-subtle tb-chev--auto"),
+      h("span", {"class": "tb-badge tb-badge--severity tb-badge--" + sev.tone, title: sev.label},
+        [icon(sev.ic, 14, "tb-icon"), h("span", {"class": "tb-sev__word"}, sev.label)]),
       // The name and its "lineage check" tag go together, so on a phone the tag sits under the name and the
       // row keeps one line of controls: chevron, icon, name, count and wrench.
-      h("span", {"class": "hname-w"}, [h("span", {"class": "hname"}, r.name),
-        r.source === "lineage" ? h("span", {"class": "hsrc", title: "Check from this tool, not the BPA rule set"}, "lineage check") : null]),
-      h("span", {"class": "hcnt"}, n),
-      fixIcon(r)
+      h("span", {"class": "tb-rule__label"}, [h("span", {"class": "tb-rule__name"}, r.name),
+        r.source === "lineage" ? h("span", {"class": "tb-tag", title: "Check from this tool, not the BPA rule set"}, "lineage check") : null]),
+      h("span", {"class": "tb-rule__count"}, n),
+      fixLink(r)
     ]),
-    h("div", {"class": "hbody"}, [
-      h("p", {"class": "muted"}, r.desc),
+    h("div", {"class": "tb-rule__body"}, [
+      h("p", {"class": "tb-subtle tb-rule__desc"}, r.desc),
       h("div", {"class": "pcards"}, [
         r.items.slice(0, LIMIT).map(function (it) { return healthCard(it); }),
         n > LIMIT ? h("p", {"class": "muted"}, "… and " + (n - LIMIT) + " more.") : null
       ])
     ])
   ]);
+}
+/* The rule row's wrench: the design system's row action (tb-act), shown on hover or when View options says so. */
+function fixLink(r) {
+  var a = ruleLink(r, "tb-act", icon("ui_fix", 14, "tb-icon"), "How to fix it: " + r.name);
+  a.title = "How to fix it (opens this rule's page on trailsbi.com)";
+  return a;
 }
 function syncFilterBar() {
   var bar = $("filterBar"), e = state.issueEntity, tab = openTab();
@@ -252,13 +261,13 @@ $("rvRule").addEventListener("click", function () { setRuleView("rule"); });
 $("rvItem").addEventListener("click", function () { setRuleView("item"); });
 /* Enter in the search box: the next rule or table that has a match. */
 function nextRuleHit() {
-  var rows = document.querySelectorAll("#tab-" + openTab() + " details.hrule");
+  var rows = document.querySelectorAll("#tab-" + openTab() + " details.hrule, #tab-" + openTab() + " details.tb-rule");
   if (!rows.length || !state.query) return;
   state.hitIdx = (state.hitIdx + 1) % rows.length;
   var head = rows[state.hitIdx].querySelector("summary");   // not the whole row: an open one can be longer than the screen
   head.scrollIntoView({block: "center"});
-  head.classList.add("hit");
-  setTimeout(function () { head.classList.remove("hit"); }, 1200);
+  head.classList.add("hit", "tb-hit");
+  setTimeout(function () { head.classList.remove("hit", "tb-hit"); }, 1200);
 }
 function ruleItemsInView(r) {
   return r.items.filter(function (it) {

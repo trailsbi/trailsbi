@@ -86,6 +86,7 @@ pre.mcode{ border: 0; border-radius: 10px; background: var(--tb-code-surface); c
 .hcat-hint{ color: var(--tb-text-subtle) } .hcat-hint .tb-icon{ color: inherit }
 .hcat .hcat-note{ margin: 0 0 10px; max-width: none }
 .hcat .hbodywrap{ padding: 0 0 8px }
+.hbodywrap > .tb-rule + .tb-rule{ margin-top: 6px }   /* rule rows 6px apart, as the rule group part (board P06) */
 .hrule{ margin-bottom: 8px }
 .hrule > summary{ min-height: 44px; padding: 0 14px 0 12px; border-radius: 10px; gap: 12px }
 .hrule > summary .bar{ display: none }

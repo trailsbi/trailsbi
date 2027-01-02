@@ -377,6 +377,7 @@ function syncMdView() {
   $("mdShowRoles").checked = state.mdShowRoles;
   $("mdHoverActions").checked = state.mdHoverActions;   // Settings > Row actions: one setting for Model, Health and AI readiness
   document.body.classList.toggle("show-actions", !state.mdHoverActions);
+  document.body.classList.toggle("tb-show-actions", !state.mdHoverActions);   // the design system's name for it
 }
 /* Auto date tables change the outline itself, so the page is rebuilt rather
    than just re-filtered: the header counts and the tree have to follow. */

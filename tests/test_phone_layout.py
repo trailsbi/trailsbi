@@ -131,11 +131,10 @@ def test_phones_drop_the_passed_tile_and_keep_rule_rows_on_one_line():
     css = (WEB / "views.css").read_text(encoding="utf-8")
     assert '#healthDoc .hstat[data-k="pass"], #aiDoc .hstat[data-k="pass"]{ display: none }' in css
     assert "#aiDoc .hscore{ grid-column: 1 / -1;" in css
-    assert (
-        ".hrule > summary{ flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px 12px 10px 10px }"
-        in css
-    )
-    assert '"class": "hname-w"' in _js("17-health.js")
+    # Rule rows are the design system's rule row part (board P05): its phone rule keeps one line of controls.
+    ds = (WEB / "ds" / "trailsbi.css").read_text(encoding="utf-8")
+    assert ".tb-rule__head{ flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px }" in ds
+    assert '"class": "tb-rule__label"' in _js("17-health.js")
 
 
 def test_a_collapsed_report_folds_on_phones_too():
