@@ -53,7 +53,8 @@ def _bar(html: str) -> str:
 @pytest.mark.parametrize("command, short", [("lineage", "Lineage"), ("diff", "Diff"), ("scan", "Scan")])
 def test_every_page_opens_with_the_app_bar(fixtures, tmp_path, capsys, command, short):
     # One app bar on all three pages, as the 2.0 tool boards draw it (26 Dec 2026): the logo and the tool's
-    # name, the project, then at the right when it was made, Appearance and About.
+    # name, the project, then at the right when it was made, Appearance and About. Lineage's Appearance is in
+    # Settings since 30 Dec (the design system's Settings), so its bar ends with the date and About.
     html = _page(fixtures, tmp_path, command)
     bar = _bar(html)
     brand = re.search(
@@ -66,11 +67,15 @@ def test_every_page_opens_with_the_app_bar(fixtures, tmp_path, capsys, command, 
     assert brand, "the bar is not the logo, the tool's name and the project"
     end = bar[bar.index('class="tb-appbar__end"') :]
     assert bar.index("<h1") < bar.index('class="tb-appbar__end"')
-    assert (
-        end.index('class="tb-appbar__meta"')
-        < end.index("Appearance")
-        < end.index('aria-label="About TrailsBI')
-    )
+    if command == "lineage":
+        assert "Appearance" not in end
+        assert end.index('class="tb-appbar__meta"') < end.index('aria-label="About TrailsBI')
+    else:
+        assert (
+            end.index('class="tb-appbar__meta"')
+            < end.index("Appearance")
+            < end.index('aria-label="About TrailsBI')
+        )
     assert VERSION not in bar, "the version is in About, not in the bar (the user, 8 Dec 2026)"
     if command != "lineage":  # Lineage's page fills the date in from its data
         meta = re.search(r'<span class="tb-appbar__meta">([^<]*)</span>', end).group(1)
@@ -145,35 +150,47 @@ def test_own_pages_are_skipped_old_and_new(tmp_path, title):
     assert "page.html" not in files_of(root, "semanticModel")
 
 
-def test_lineage_has_appearance_and_about_in_the_bar_and_the_views_in_the_sidebar(fixtures, tmp_path, capsys):
-    # The 2.0 tool boards (26 Dec 2026): Appearance and About in the app bar; the views down the sidebar, with
-    # Summary at its foot.
+def test_lineage_has_about_in_the_bar_and_settings_under_summary(fixtures, tmp_path, capsys):
+    # The 2.0 tool boards (26 Dec 2026): About in the app bar; the views down the sidebar, with Summary at its
+    # foot. Settings (30 Dec) sits under Summary, and its own nav waits in the sidebar until it opens.
     html = _page(fixtures, tmp_path, "lineage")
     bar = _bar(html)
     body = html[html.index("<body") :]
     side = body[body.index('<aside class="tb-sidebar rail">') : body.index("</aside>")]
-    assert 'id="themeBtn"' in bar and 'id="aboutBtn"' in bar
-    assert 'id="themeBtn"' not in side and 'id="aboutBtn"' not in side
+    assert 'id="aboutBtn"' in bar and 'id="aboutBtn"' not in side
+    assert 'id="themeBtn"' not in html and 'id="appearPop"' not in html
     tabs = re.findall(r'data-tab="(\w+)"', side)
     assert tabs == ["ws", "graph", "model", "report", "health", "ai", "sum"]
-    assert side.index("tb-sidebar__spacer") < side.index('data-tab="sum"')
+    assert side.index("tb-sidebar__spacer") < side.index('data-tab="sum"') < side.index('id="setOpen"')
+    assert side.index('id="setOpen"') < side.index('id="setNav" aria-label="Settings" hidden')
+    nav = side[side.index('id="setNav"') :]
+    assert re.findall(r'data-set="(\w+)"', nav) == [
+        "overview",
+        "appearance",
+        "rows",
+        "lineage",
+        "model",
+        "reports",
+    ]
     js = (Path(trailsbi.__file__).parent / "web" / "js" / "01-header.js").read_text(encoding="utf-8")
     assert 'querySelectorAll(".rail button")' not in js, "buttons that are not views would switch tabs"
 
 
 def test_appearance_picks_the_theme_and_the_icons_and_remembers_both(fixtures, tmp_path, capsys):
-    # The Appearance board (L13): Theme, Light or Dark, and Icons, Color or Mono, under the button, whose
-    # words say what is on ("Light · Color").
+    # Settings > Appearance (the Settings boards, 30 Dec): Theme is System, Light or Dark, and Icons is Color
+    # or Mono, each a preview with a radio under it. The choices are kept as before.
     html = _page(fixtures, tmp_path, "lineage")
-    bar = _bar(html)
-    assert 'aria-controls="appearPop"' in bar
-    pop = bar[bar.index('id="appearPop"') : bar.index('id="aboutBtn"')]
-    for words in ("Theme", "Light", "Dark", "Icons", "Color", "Mono"):
-        assert words in re.sub(r"<[^>]+>", " ", pop), f"Appearance has no {words}"
+    body = html[html.index("<body") :]
+    page = body[body.index('data-page="appearance"') : body.index('data-page="rows"')]
+    assert re.findall(r'name="setTheme" value="(\w+)"', page) == ["system", "light", "dark"]
+    assert re.findall(r'name="setIcons" value="(\w+)"', page) == ["colour", "mono"]
+    for words in ("Theme", "System", "Light", "Dark", "Icons", "Color", "Mono"):
+        assert words in re.sub(r"<[^>]+>", " ", page), f"Appearance has no {words}"
     js = (Path(trailsbi.__file__).parent / "web" / "js" / "01-header.js").read_text(encoding="utf-8")
     assert '"trailsbi.theme"' in js and '"trailsbi.icons"' in js
     assert 'setAttribute("data-icons", "mono")' in js
-    assert '(dark ? "Dark" : "Light") + " · " + (mono ? "Mono" : "Color")' in js
+    settings = (Path(trailsbi.__file__).parent / "web" / "js" / "22-settings.js").read_text(encoding="utf-8")
+    assert 'setTheme(r.value === "system" ? null : r.value, true)' in settings
 
 
 @pytest.mark.parametrize("command", ["diff", "scan"])
@@ -253,8 +270,9 @@ def test_on_a_phone_the_bar_gives_up_the_date_first():
     # The design system hides the date under 1100px, where the toolbar's switches drop to icons (the user, 28 Dec).
     assert "@media (max-width: 1100px){ .tb-appbar__meta{ display: none } }" in render.design_system()
     assert "#appearLabel{ display: none }" in shell
+    # Scan and Diff keep the date down to the phone width, as board N04 (2 Jan 2027).
     assert re.search(
-        r"@media screen and \(max-width:900px\)\{\.tb-appbar__meta\{display:none\}\}", pages._STYLES
+        r"@media screen and \(max-width:600px\)\{\.tb-appbar__meta\{display:none\}\}", pages._STYLES
     )
     assert ".appear-btn .appear-label{display:none}" in pages._STYLES
     project = re.search(r"\.tb-appbar__project\{([^}]*)\}", render.design_system()).group(1)

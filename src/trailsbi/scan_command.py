@@ -160,8 +160,35 @@ col.c-what{width:190px} col.c-where{width:250px} col.c-found{width:190px} col.c-
 /* Below the board's width the fixed columns would leave File almost no room, so they share it by percent;
    on a phone each row stacks (pages.py). */
 @media screen and (max-width:1000px){col.c-what{width:20%} col.c-where{width:28%} col.c-found{width:16%}}
-@media screen and (max-width:640px){.tb-kpis.scan-tiles{flex-wrap:wrap} .scan-tiles > .tb-kpi{flex-basis:140px}
+@media screen and (max-width:640px){.tb-kpis.scan-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scan-tiles > .tb-kpi{min-width:0;padding:10px 12px} .scan-tiles .tb-kpi__value{font-size:22px}
 col.c-what,col.c-where,col.c-found{width:auto}}
+/* Phones, as board VH19 (1 Jan 2027): each table keeps its "Secrets 2" heading, with the section's line
+   behind an info button beside it; a finding is its kind with what was found at the right, then where, then
+   the file. */
+.sec-info{display:none;width:22px;height:22px;margin:-3px 0 -3px 4px;vertical-align:middle;color:var(--tb-text-subtle)}
+.sec-pop{position:fixed;inset:auto 12px 12px 12px;width:auto;margin:0;padding:10px 12px;font-size:13px;font-weight:400;
+  line-height:1.45;color:var(--tb-text);background:var(--tb-surface);border:1px solid var(--tb-border);border-radius:10px;
+  box-shadow:var(--tb-shadow-menu);white-space:normal}
+@media screen and (max-width:640px){
+.scan-section > .about{display:none} .sec-info{display:inline-flex} .scan-section .tb-table-wrap{padding:0}
+.scan-section thead{display:block} .scan-section thead tr{display:block;padding:0}
+.scan-section thead th{display:none} .scan-section thead th.tb-table__title{display:block;width:auto;padding:10px 12px}
+.scan-section .tb-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px}
+.scan-section .tb-table tbody td{padding:0;border:0}
+.scan-section .tb-table tbody td:first-child{grid-column:1;font-size:13px;font-weight:600;color:var(--tb-text-emphasis)}
+.scan-section .tb-table.has-found tbody td.c-found{grid-column:2;grid-row:1;text-align:right}
+.scan-section .tb-table tbody td:nth-child(2),.scan-section .tb-table tbody td.tb-path{grid-column:1 / -1}
+.scan-section .tb-table tbody td.tb-path{font-size:12px;overflow-wrap:anywhere}
+.scan-section .tb-table tbody td:only-child{grid-column:1 / -1;font-weight:400}}
+/* Between a phone and a laptop, as board N04 (2 Jan 2027): the file goes under where it was found, in the Where
+   column, and the File column goes. */
+.where-file{display:none}
+@media screen and (min-width:641px) and (max-width:860px){
+.scan-section .where-file{display:block;margin-top:2px;font-family:var(--tb-font-mono);font-size:12px;
+  color:var(--tb-text-subtle);overflow-wrap:anywhere}
+.scan-section thead th:nth-child(3),.scan-section .tb-table tbody td.tb-path{display:none}
+col.c-what{width:30%} col.c-where{width:auto} col.c-file{width:25%} col.c-found,col.c-file-wide{width:0}}
 @media print{.tb-kpi{break-inside:avoid-page}}
 """
 
@@ -176,15 +203,20 @@ def page(doc: dict) -> str:
         shown = any(f["shown"] for f in found)
         found_cls = "c-found tb-secret" if section == "secret" else "c-found"
         rows = "".join(
-            f"<tr><td>{e(f['kind'])}</td><td>{where(f['object'])}</td><td class=tb-path>{e(_where(f))}</td>"
+            f"<tr><td>{e(f['kind'])}</td><td>{where(f['object'])}<span class=where-file>{e(_where(f))}</span></td>"
+            f"<td class=tb-path>{e(_where(f))}</td>"
             + (f'<td class="{found_cls}">{e(f["shown"])}</td></tr>' if shown else "</tr>")
             for f in found
         )
         parts.append(
-            f'<section class="scan-section"><p class=about>{e(about)}</p><div class="tb-table-wrap"><table class="tb-table">'
+            f'<section class="scan-section"><p class=about>{e(about)}</p><div class="tb-table-wrap"><table class="tb-table{" has-found" if shown else ""}">'
             '<colgroup><col class="c-what"><col class="c-where">'
             + ('<col class="c-file"><col class="c-found">' if shown else '<col class="c-file-wide">')
-            + f'</colgroup><thead><tr><th scope="col" class="tb-table__title">{e(title)} <span>{len(found)}</span></th>'
+            + f'</colgroup><thead><tr><th scope="col" class="tb-table__title">{e(title)} <span>{len(found)}</span>'
+            # on a phone the section's line is behind this button, a popover (the page has no script)
+            f'<button class="tb-btn tb-btn--icon sec-info" type="button" popovertarget="about-{section}" '
+            f'title="{e(about)}" aria-label="About {e(title)}: {e(about)}">{icon("ui_info", 14)}</button>'
+            f'<span class="sec-pop" id="about-{section}" popover>{e(about)}</span></th>'
             '<th scope="col">Where</th><th scope="col">File</th>'
             f"{'<th scope=col>Found</th>' if shown else ''}</tr></thead>"
             f"<tbody>{rows}</tbody></table></div></section>"

@@ -98,14 +98,36 @@ function sizePreviewActions(root) {
     pv.querySelectorAll("g.fit").forEach(function (g) {
       g.setAttribute("transform", "scale(" + u + ")");
     });
+    // The hatching keeps 5px stripes on screen at any size, so a small phone layout shows it too (board N09).
+    pv.querySelectorAll("pattern").forEach(function (pt) {
+      if (!pt.querySelector(".pv-hatch-line")) return;
+      pt.setAttribute("width", 10 * u); pt.setAttribute("height", 10 * u);
+      var ln = pt.querySelector(".pv-hatch-line");
+      ln.setAttribute("width", 5 * u); ln.setAttribute("height", 10 * u);
+    });
   });
 }
-function filterCard(id) {
+/* A filter in the Filters pane, as board R01 (1 Jan 2027): the field, its table and what the filter
+   keeps ("Store · is New Store", or "All"), and at the right a dot when it filters, and icons when report
+   readers can't see it or can't change it. `note` is [what it keeps, locked, hidden]. */
+function filterCard(id, note) {
   var n = byId.get(id);
   if (!n) return null;
-  return h("a", {"class": "card fcard " + typeCls(n), "data-go": id, title: n.broken ? "Missing from its semantic model" : null}, [
+  var cond = note ? note[0] : "", on = !!cond && cond !== "All";
+  var tip = n.broken ? "Missing from its semantic model" : n.label + (cond ? ": " + (on ? cond : "not filtering") : "");
+  return h("a", {"class": "card fcard fpcard " + typeCls(n) + (on ? " is-on" : "") + (note && note[2] ? " is-hid" : ""),
+                 "data-go": id, title: tip}, [
     h("span", {"class": "bar"}), icon(iconName(n), 16, typeCls(n)),
-    h("span", {"class": "fname"}, n.label), n.table ? h("small", null, n.table) : null
+    h("span", {"class": "fpc-t"}, [
+      h("span", {"class": "fname"}, n.label),
+      h("small", null, [n.table ? n.table : "", n.table && cond ? " \u00b7 " : "",
+        cond ? h("span", {"class": on ? "fpc-c" : "fpc-all"}, cond) : null])
+    ]),
+    h("span", {"class": "fpc-marks"}, [
+      on ? h("span", {"class": "fpc-dot", title: "Filtering"}) : null,
+      note && note[2] ? h("span", {"class": "fpc-m", title: "Hidden: report readers do not see this filter"}, icon("hidden", 13)) : null,
+      note && note[1] ? h("span", {"class": "fpc-m", title: "Locked: report readers can not change it"}, icon("ui_lock", 13)) : null
+    ])
   ]);
 }
 /* A field on a visual: the chip itself just belongs to the row; its two small
@@ -146,9 +168,8 @@ function pageWrap(p, on, rkey) {
 function goneRow(v, rkey, pname) {
   return h("div", {"class": "vrow card gone", "data-cvis": v.label}, [
     h("span", {"class": "bar"}),
-    h("div", {"class": "vname"}, [icon("v_generic", 18, "t-visual"), h("b", null, v.label), cleanMark("v", rkey, pname, v.label)]),
-    h("div", {"class": "vtype"}, v.type),
-    h("div", {"class": "vfields"}, h("span", {"class": "muted"}, "Left out by the filter"))
+    h("div", {"class": "vname"}, [icon("v_generic", 18, "t-visual"), h("b", null, v.label),
+      v.type ? h("span", {"class": "vtype"}, v.type) : null, cleanMark("v", rkey, pname, v.label)])
   ]);
 }
 /* Pages and visuals the filter left out of this report, shaped like page rows, so
@@ -171,24 +192,33 @@ function gonePages(rkey) {
   });
   return {pages: extra, visuals: visuals, boxes: byName};
 }
+/* A visual on the page, as board R01 (1 Jan 2027): its name with its type and how many fields in how
+   many wells beside it, then its wells under it, the data wells first and Formatting, Sort and Filter after.
+   Show in lineage shows on hover, as the row's other actions do. */
+var VROLE_LAST = ["Formatting", "Sort", "Filter"];
 function visualRow(vid, rkey, pname) {
   var v = byId.get(vid), d = v.detail, byRole = {};
   d.fields.forEach(function (f) { (byRole[f.role] = byRole[f.role] || []).push(f.id); });
   var vtype = (d.props.filter(function (x) { return x[0] === "Visual type"; })[0] || ["", ""])[1];
+  var roles = Object.keys(byRole), wells = roles.filter(function (r) { return VROLE_LAST.indexOf(r) < 0; })
+    .concat(VROLE_LAST.filter(function (r) { return byRole[r]; }));
+  var nf = d.fields.length;
+  var meta = [vtype, nf ? plural(nf, "field", "fields") + " in " + plural(wells.length, "well", "wells") : ""]
+    .filter(Boolean).join(" \u00b7 ");
   return h("div", {"class": "vrow card", "data-vid": vid, "data-cvis": v.label, tabindex: 0, role: "button"}, [
     h("span", {"class": "bar"}),
     h("div", {"class": "vname"}, [
       icon(iconName(v), 18, "t-visual"), h("b", null, v.label),
+      meta ? h("span", {"class": "vtype"}, meta) : null,
       v.hidden ? h("span", {"class": "vhid", title: "Hidden visual"}, icon("hidden", 15)) : null,
       cleanMark("v", rkey, pname, v.label),
       h("button", {"class": "rowact", "data-go-vid": vid, title: "Show in lineage",
                    "aria-label": "Show " + v.label + " in the lineage map"}, icon("nav_lineage", 14))
     ]),
-    h("div", {"class": "vtype"}, vtype),
-    h("div", {"class": "vfields"}, Object.keys(byRole).map(function (r) {
-      return h("div", {"class": "roleline"}, [h("span", {"class": "role tb-wells__label"}, r),
-        h("div", {"class": "fchips tb-wells__fields"}, byRole[r].map(fieldChip))]);
-    }))
+    wells.length ? h("div", {"class": "vfields tb-wells"}, wells.map(function (r) {
+      return [h("span", {"class": "role tb-wells__label"}, r),
+              h("div", {"class": "fchips tb-wells__fields"}, byRole[r].map(fieldChip))];
+    })) : null
   ]);
 }
 function fempty(text) { return h("p", {"class": "fempty"}, text); }
@@ -209,7 +239,12 @@ function reportBlock(r, pages) {
   var sec = h("section", {"class": "rep" + (r.gone ? " gone" : ""), id: "rep-" + rk, "data-rkey": rk}, [
     h("button", {"class": "rep-h", "aria-expanded": "true", title: "Click to collapse this report"}, [
       icon("nav_report", 20, "k-report"), r.name,
-      uses ? h("span", {"class": "muted"}, "uses " + uses) : null,
+      // "uses Store Sales · 3 pages · 13 visuals", as board R01.
+      (function () {
+        var nv = kept.reduce(function (n, p) { return n + p.visuals.length; }, 0);
+        var bits = (uses ? ["uses " + uses] : []).concat(r.gone ? [] : [plural(kept.length, "page", "pages"), plural(nv, "visual", "visuals")]);
+        return bits.length ? h("span", {"class": "muted rep-meta"}, bits.join(" \u00b7 ")) : null;
+      })(),
       r.gone ? h("span", {"class": "muted"}, "left out by the filter") : null,
       h("span", {"class": "rep-chev"})
     ]),
@@ -219,6 +254,7 @@ function reportBlock(r, pages) {
   if (!pages.length) return addKids(sec, h("p", {"class": "muted rep-empty"}, "This report has no pages."));
   var rfid = "pg:" + (r.key || "") + "\u241f__report__";
   var reportFilters = byId.has(rfid) ? (IN.get(rfid) || []) : [];
+  var rfNotes = byId.has(rfid) ? ((byId.get(rfid).detail || {}).fnotes || {}) : {};
   var row1 = h("div", {"class": "row1"}, [
     h("div", {"class": "rside"}, [
       h("div", {"class": "pgroup"}, [
@@ -231,33 +267,37 @@ function reportBlock(r, pages) {
       h("div", {"class": "fgroup narrow-only"})
     ]),
     h("div", {"class": "rcanvas"}, pages.map(function (p, i) {
-      return h("div", {"class": "pv-slot", "data-p": p.id, "data-cpn": p.name, hidden: i > 0}, pagePreview(p));
+      return h("div", {"class": "pv-slot", "data-p": p.id, "data-cpn": p.name, hidden: i > 0},
+               // the label over the canvas box, not inside it (boards R01 and N09, 2 Jan 2027)
+               [h("div", {"class": "pv-label"}, p.name + " \u00b7 layout"), h("div", {"class": "pv-frame"}, pagePreview(p))]);
     })),
     h("div", {"class": "rfilters"}, [
       h("div", {"class": "fhead"}, [h("span", null, "Filters"), h("button", {"class": "fbtn", "aria-label": "Hide filters", title: "Hide filters"})]),
       h("button", {"class": "frail", "aria-label": "Show filters", title: "Show filters"},
         [h("span", {"class": "frail-ic"}), h("span", {"class": "rail-label"}, "Filters")]),
       h("div", {"class": "fsec"}, [
-        h("h5", null, ["Visual level filters ", h("span", {"class": "vfcount"}, "—")]),
+        h("h5", null, ["Visual level ", h("span", {"class": "vfcount"}, "—")]),
         fempty("Select a visual on the canvas to see its filters."),
         pages.map(function (p) {
           return p.visuals.map(function (vid) {
-            var f = (byId.get(vid).detail.fields || []).filter(function (x) { return x.role === "Filter"; });
+            var vd = byId.get(vid).detail, vn = vd.fnotes || {};
+            var f = (vd.fields || []).filter(function (x) { return x.role === "Filter"; });
             return h("div", {"class": "vfilters", "data-vid": vid, hidden: true},
-              f.length ? f.map(function (x) { return filterCard(x.id); }) : fempty("This visual has no filters of its own."));
+              f.length ? f.map(function (x) { return filterCard(x.id, vn[x.id]); }) : fempty("This visual has no filters of its own."));
           });
         })
       ]),
       h("div", {"class": "fsec"}, [
-        h("h5", null, ["Page level filters ", h("span", {"class": "pfcount"}, 0)]),
+        h("h5", null, ["Page level ", h("span", {"class": "pfcount"}, 0)]),
         pages.map(function (p, i) {
           return h("div", {"class": "pfilters", "data-p": p.id, hidden: i > 0},
-            p.filters.length ? p.filters.map(filterCard) : fempty("No page level filters."));
+            p.filters.length ? p.filters.map(function (fid) { return filterCard(fid, (p.fnotes || {})[fid]); })
+                             : fempty("No page level filters."));
         })
       ]),
       h("div", {"class": "fsec"}, [
-        h("h5", null, ["Report level filters ", h("span", null, reportFilters.length)]),
-        reportFilters.length ? reportFilters.map(filterCard) : fempty("No report level filters.")
+        h("h5", null, ["Report level ", h("span", null, reportFilters.length)]),
+        reportFilters.length ? reportFilters.map(function (fid) { return filterCard(fid, rfNotes[fid]); }) : fempty("No report level filters.")
       ])
     ])
   ]);
@@ -265,7 +305,8 @@ function reportBlock(r, pages) {
     var goneVis = p.gone ? p.goneVisuals : (gone.visuals[p.name] || []);
     return h("div", {"class": "vrows", "data-p": p.id, "data-cpn": p.name, hidden: i > 0}, [
       h("div", {"class": "tbar tb-sectionhead"}, [
-        h("h5", {"class": "phead"}, ["Visuals on this page ", h("span", {"class": "cnt"}, p.visuals.length)]),
+        h("h5", {"class": "phead vhead"}, [icon("v_generic", 18, "t-visual"), "Visuals ",
+          h("span", {"class": "cnt"}, p.visuals.length + " on this page")]),
         h("span", {"class": "tsearch tb-sectionhead__search"}, [icon("ui_search", 14),
           h("input", {type: "search", "class": "rowq", placeholder: "Search visuals and fields", "aria-label": "Search visuals and fields"})]),
         // On phones the search folds into this button, like the app bar's.
@@ -300,28 +341,19 @@ function buildReport() {
   reportSearch(state.query || "");
   if (typeof applyFilterPane === "function") {
     var saved = "expanded";
-    try { saved = localStorage.getItem(FILTERS_KEY) || "expanded"; } catch (e) {}
+    try { saved = localStorage.getItem(FILTERS_KEY) || filterPaneDefault(); } catch (e) {}
     applyFilterPane(saved === "collapsed");
   }
   sizePreviewActions();
 }
 
-/* View options: shapes, images, buttons and text boxes on the canvas. Not what a filter left out,
+/* Settings > Reports: shapes, images, buttons and text boxes on the canvas. Not what a filter left out,
    which has no fields here either. */
-state.rpOther = true;
+state.rpOther = savedSetting("rpOther", true);
 function syncRpView() {
   $("rpOther").checked = state.rpOther;
   $("reportDoc").classList.toggle("data-only", !state.rpOther);
-  fill($("rpViewBtn"), viewButtonKids(state.rpOther ? 0 : 1));
 }
-$("rpViewBtn").addEventListener("click", function (e) {
-  e.stopPropagation();
-  var open = $("rpViewPop").hidden;
-  closeMenus("rpViewPop");
-  $("rpViewPop").hidden = !open;
-  $("rpViewBtn").setAttribute("aria-expanded", String(open));
-});
-$("rpViewPop").addEventListener("click", function (e) { e.stopPropagation(); });
 $("rpOther").addEventListener("change", function (e) { state.rpOther = e.target.checked; syncRpView(); });
 syncRpView();
 
@@ -422,6 +454,10 @@ function openPage(pid) {
   showPage(n.rkey || "", pid, true);
 }
 var FILTERS_KEY = "trailsbi.filtersPane";
+// Phones start with Filters folded to its header row, as board VH15 (1 Jan 2027).
+function filterPaneDefault() {
+  return window.matchMedia && window.matchMedia("(max-width: 600px)").matches ? "collapsed" : "expanded";
+}
 function applyFilterPane(collapsed) {
   $("reportDoc").querySelectorAll("section.rep").forEach(function (sec) {
     sec.classList.toggle("fcollapsed", collapsed);
@@ -440,7 +476,7 @@ function applyFilterPane(collapsed) {
 }
 (function () {
   var saved = "expanded";
-  try { saved = localStorage.getItem(FILTERS_KEY) || "expanded"; } catch (e) {}
+  try { saved = localStorage.getItem(FILTERS_KEY) || filterPaneDefault(); } catch (e) {}
   applyFilterPane(saved === "collapsed");
 })();
 var PAGES_KEY = "trailsbi.pagesPane";

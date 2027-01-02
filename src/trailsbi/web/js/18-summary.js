@@ -66,12 +66,12 @@ function summaryOf(d) {
     visuals: onPages(function (p) { return p.visuals; }), other: onPages(function (p) { return p.other; }), autoDate: inModels("autoDate")
   }};
 }
-// [what it counts, one, more, colour, icon]
+// [what it counts, one, more, colour, icon]. Calculated columns amber and relationships gray, as board S01 (2 Jan 2027).
 var SUM_TILES = [
   ["workspaces", "workspace", "workspaces", "page", "nav_workspace"], ["models", "semantic model", "semantic models", "table", "ws_model"],
   ["tables", "table", "tables", "table", "table"], ["columns", "data column", "data columns", "column", "column"],
-  ["calculated", "calculated column", "calculated columns", "column", "calccolumn"], ["measures", "measure", "measures", "measure", "measure"],
-  ["relationships", "relationship", "relationships", "table", "relationship"], ["sources", "data source", "data sources", "source", "db"],
+  ["calculated", "calculated column", "calculated columns", "calc", "calccolumn"], ["measures", "measure", "measures", "measure", "measure"],
+  ["relationships", "relationship", "relationships", "muted", "relationship"], ["sources", "data source", "data sources", "source", "db"],
   ["queries", "Power Query query", "Power Query queries", "query", "query"], ["reports", "report", "reports", "page", "nav_report"],
   ["pages", "page", "pages", "page", "page"], ["visuals", "data visual", "data visuals", "visual", "v_column"]
 ];
@@ -146,17 +146,27 @@ function buildSummary() {
         return h("td", i ? {"data-label": head[i - 1]} : null, typeof x === "number" ? x.toLocaleString("en-US") : x); })); }))]);
   };
   var section = function (body) { return h("section", {"class": "rep sum-body"}, body); };
-  var button = function (label, title, act, primary) {
-    var b = h("button", {"class": "tbtn" + (primary ? " tbtn-primary" : ""), type: "button", title: title}, [icon("ui_copy", 14), h("span", null, label)]);
-    b.addEventListener("click", function () { copySummary(b, label, act()); });
-    return b;
-  };
+  // View headers (approved 1 Jan 2027): one Copy summary split button at the right of the title row; its arrow
+  // opens one item, Anonymized summary, with a copy icon.
+  var main = h("button", {"class": "tb-btn tb-btn--primary sum-copy", type: "button",
+                          title: "Copies the figures as text, with the names of the semantic models and reports"},
+               [icon("ui_copy", 14), h("span", null, "Copy summary")]);
+  main.addEventListener("click", function () { copySummary(main, "Copy summary", summaryText(S, false)); });
+  var arrow = h("button", {"class": "tb-btn tb-btn--primary sum-more", type: "button", "aria-haspopup": "menu", "aria-expanded": "false",
+                           "aria-controls": "sumMenu", "aria-label": "More ways to copy", title: "More ways to copy"}, icon("ui_chev", 14));
+  var anon = h("button", {"class": "tb-menu__item", role: "menuitem", type: "button",
+                          title: "The same figures, with Model 1 and Report 1 instead of names"}, [icon("ui_copy", 14), h("span", null, "Anonymized summary")]);
+  var menu = h("div", {"class": "pop tb-menu sum-menu", id: "sumMenu", role: "menu", "aria-label": "Copy", hidden: true}, anon);
+  function openMenu(yes) { menu.hidden = !yes; arrow.setAttribute("aria-expanded", String(yes)); if (yes) anon.focus(); }
+  arrow.addEventListener("click", function (e) { e.stopPropagation(); openMenu(menu.hidden); });
+  anon.addEventListener("click", function (e) { e.stopPropagation(); openMenu(false); copySummary(main, "Copy summary", summaryText(S, true)); });
+  menu.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); openMenu(false); arrow.focus(); } });
+  sumMenuClose = function () { openMenu(false); };
+  fill($("sumActs"), h("div", {"class": "tb-split sum-split"}, [main, h("span", {"class": "tb-split__div", "aria-hidden": "true"}), arrow, menu]));
   fill($("sumDoc"), [
     h("div", {"class": "sum-top"}, [
-      h("p", {"class": "muted"}, "The size and shape of what was analysed." + (S.total.autoDate ? " " + plural(S.total.autoDate, "automatic date table is", "automatic date tables are") + " left out." : "")),
-      // The Summary board: the anonymized copy first, then Copy summary as the one primary button.
-      button("Copy anonymized summary", "The same figures, with Model 1 and Report 1 instead of names", function () { return summaryText(S, true); }),
-      button("Copy summary", "Copies the figures as text, with the names of the semantic models and reports", function () { return summaryText(S, false); }, true)
+      // The view header says what Summary is for; only the automatic date tables' note stays here.
+      S.total.autoDate ? h("p", {"class": "muted"}, plural(S.total.autoDate, "automatic date table is", "automatic date tables are") + " left out.") : null,
     ]),
     h("div", {"class": "hstats"}, SUM_TILES.filter(function (t) { return S.total[t[0]] !== null; }).map(function (t) {
       var n = S.total[t[0]];
@@ -166,6 +176,9 @@ function buildSummary() {
     section([table("How it is spread", SPREAD_HEAD, sumSpread(S)), depth ? h("p", {"class": "muted"}, depth) : null])
   ]);
 }
+/* A click anywhere else closes Summary's copy menu (one listener, whichever summary was built last). */
+var sumMenuClose = null;
+document.addEventListener("click", function () { if (sumMenuClose) sumMenuClose(); });
 function copySummary(b, label, text) {
   var done = function () {
     fill(b, [icon("ui_check", 14), h("span", null, "Copied")]);

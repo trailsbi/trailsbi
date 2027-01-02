@@ -4,8 +4,7 @@
    map's left-to-right flow bent into circles. Global by default; "Local" keeps
    only what is within 1-3 steps of the selected item. Items rest on springs, so
    one dragged away comes back. As in Obsidian's graph view, names fade in as you
-   zoom (the text fade threshold), and Display has node size, link thickness and
-   arrows. */
+   zoom, and an Arrows box shows which way each link goes. */
 var LN_MODE_KEY = "trailsbi.lineageMode";
 state.lnMode = (function () {
   try { return localStorage.getItem(LN_MODE_KEY) === "graph" ? "graph" : "map"; } catch (e) { return "map"; }
@@ -87,76 +86,32 @@ function graphRebuild() {
   graphRun();
 }
 
-/* ----- settings: Display, as in Obsidian ----- */
-var GS_KEY = "trailsbi.graphSettings", GS_V = 2;
-var GS_SPEC = [
-  ["Display", [
-    ["textFade", "Text fade threshold", -3, 3, 0.1, 0],
-    ["nodeSize", "Node size", 0.2, 3, 0.1, 1],
-    ["linkWidth", "Link thickness", 0.2, 3, 0.1, 1],
-    ["arrows", "Arrows", 0, 1, 1, 0]]]
-];
+/* ----- display: fixed, with one Arrows box (the Graph boards, 1 Jan 2027) -----
+   The Graph always draws at its default text fade, node size and link thickness; the only choice is whether
+   the links carry arrows: the Arrows toggle at the top of the map tools, off until pressed, kept in this browser. */
+var GS_KEY = "trailsbi.graphSettings", GS_V = 3;
+var GS = {textFade: 0, nodeSize: 1, linkWidth: 1, arrows: 0};
 // The gaps between the queries and the tables' circles, and between those and the first
 // circle of pages and visuals.
 var RING_TABLES = 30, RING_PAGES = 30;
-var GS = {};
-function gsDefaults() { GS_SPEC.forEach(function (g) { g[1].forEach(function (x) { GS[x[0]] = x[5]; }); }); }
-gsDefaults();
 (function () {
-  try {
-    var saved = JSON.parse(localStorage.getItem(GS_KEY) || "{}");
-    Object.keys(GS).forEach(function (k) {
-      if (typeof saved[k] !== "number") return;
-      GS[k] = saved[k];
-    });
-  } catch (e) { /* no storage: the defaults */ }
+  try { GS.arrows = JSON.parse(localStorage.getItem(GS_KEY) || "{}").arrows === 1 ? 1 : 0; }
+  catch (e) { /* no storage: no arrows */ }
 })();
-function gsSave() { try { localStorage.setItem(GS_KEY, JSON.stringify(Object.assign({v: GS_V}, GS))); } catch (e) { /* not kept */ } }
+function gsSave() { try { localStorage.setItem(GS_KEY, JSON.stringify({v: GS_V, arrows: GS.arrows})); } catch (e) { /* not kept */ } }
 function graphSizes() {
   GV.nodes.forEach(function (nd) { nd.r = Math.min(14, 3.5 + Math.sqrt(nd.deg) * 1.5) * GS.nodeSize; });
 }
-function gsFmt(x, v) { return (Math.round(v * 100) / 100).toString(); }
-function buildGraphSettings() {
-  var box = $("gSet");
-  fill(box, GS_SPEC.map(function (g) {
-    return h("details", {open: true}, [h("summary", null, g[0]), g[1].map(function (x) {
-      if (x[0] === "arrows")
-        return h("label", {"class": "gchk"}, [h("input", {type: "checkbox", "data-gs": x[0], checked: !!GS.arrows}), x[1]]);
-      return [
-        h("label", {"for": "gs-" + x[0]}, [x[1], h("span", {"class": "gval"}, gsFmt(x, GS[x[0]]))]),
-        h("input", {type: "range", id: "gs-" + x[0], "data-gs": x[0], min: x[2], max: x[3], step: x[4], value: GS[x[0]]})
-      ];
-    })]);
-  }).concat(h("button", {"class": "greset", type: "button"}, "Restore defaults")));
+function syncArrows() {
+  $("gArrows").setAttribute("aria-pressed", String(!!GS.arrows));
+  $("gArrows").title = "Arrows: " + (GS.arrows ? "on" : "off");
 }
-function onGraphSetting(e) {
-  var inp = e.target.closest && e.target.closest("input[data-gs]");
-  if (!inp) return;
-  var k = inp.getAttribute("data-gs");
-  GS[k] = inp.type === "checkbox" ? (inp.checked ? 1 : 0) : Number(inp.value);
-  var spec = null;
-  GS_SPEC.forEach(function (g) { g[1].forEach(function (x) { if (x[0] === k) spec = x; }); });
-  var out = inp.previousElementSibling && inp.previousElementSibling.querySelector(".gval");
-  if (out && spec) out.textContent = gsFmt(spec, GS[k]);
-  if (k === "nodeSize") graphSizes();
-  if (k === "nodeSize") ringLayout(true);
+syncArrows();
+$("gArrows").addEventListener("click", function () {
+  GS.arrows = GS.arrows ? 0 : 1;
+  syncArrows();
   gsSave();
   graphRun();
-}
-$("gSet").addEventListener("input", onGraphSetting);
-$("gSet").addEventListener("change", onGraphSetting);
-$("gSet").addEventListener("click", function (e) {
-  if (!(e.target.closest && e.target.closest(".greset"))) return;
-  gsDefaults(); gsSave(); buildGraphSettings(); graphSizes();
-  ringLayout(true);
-  graphRun();
-});
-fill($("gSetBtn"), icon("ui_gear", 16));
-$("gSetBtn").addEventListener("click", function () {
-  var open = $("gSet").hidden;
-  if (open) buildGraphSettings();
-  $("gSet").hidden = !open;
-  $("gSetBtn").setAttribute("aria-expanded", String(open));
 });
 
 /* ----- rings: the lineage from the middle out ----------
@@ -559,7 +514,7 @@ function graphFit() {
   graphZoomLabel();
   GV.dirty = true;
 }
-function graphZoomLabel() { if (graphOn()) $("zLevel").textContent = Math.round(GV.k * 100) + "%"; }
+function graphZoomLabel() { if (graphOn()) zoomUi("z", GV.k); }
 /* What stands out right now: the item under the pointer and its neighbours, or
    the selected item's whole chain (navy upstream, teal downstream). */
 function graphHighlight() {
@@ -838,10 +793,10 @@ function syncLineageUi() {
   $("lnModeSeg").hidden = !onLin;
   $("canvas").hidden = graph;
   GV.wrap.hidden = !graph;
-  $("gLocalBox").hidden = !(onLin && graph);
-  $("gLocalBox").classList.toggle("off", !state.gLocal);
-  $("gLocal").checked = state.gLocal;
-  if (onLin) $("densitySeg").hidden = graph;
+  $("gLocalBox").hidden = $("gLocalDiv").hidden = !(onLin && graph);
+  $("gLocal").setAttribute("aria-pressed", String(state.gLocal));
+  $("gLocal").classList.toggle("on", state.gLocal);
+  if (onLin) { $("densitySeg").hidden = graph; $("arrowSeg").hidden = !graph; }
   [["lnMap", !graph], ["lnGraph", graph]].forEach(function (b) {
     $(b[0]).classList.toggle("on", b[1]);
     $(b[0]).setAttribute("aria-pressed", String(b[1]));
@@ -850,8 +805,9 @@ function syncLineageUi() {
     var on = Number(b.getAttribute("data-depth")) === state.gDepth;
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", String(on));
+    b.disabled = !state.gLocal;                              // dimmed until Local is on
   });
-  $("zLevel").textContent = Math.round((graph ? GV.k : state.zoom) * 100) + "%";
+  zoomUi("z", graph ? GV.k : state.zoom);
   $("zFit").title = graph ? "Fit the graph to the window" : "Fit to screen";
 }
 function setLnMode(mode) {
@@ -868,7 +824,7 @@ function setGraphLocal(on) {
 }
 $("lnMap").addEventListener("click", function () { setLnMode("map"); });
 $("lnGraph").addEventListener("click", function () { setLnMode("graph"); });
-$("gLocal").addEventListener("change", function (e) { setGraphLocal(e.target.checked); });
+$("gLocal").addEventListener("click", function () { setGraphLocal(!state.gLocal); });
 $("gDepthSeg").addEventListener("click", function (e) {
   var b = e.target.closest("button[data-depth]");
   if (!b) return;

@@ -50,25 +50,31 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 .tb-appbar > .tb-search{ flex: 0 1 520px; min-width: 160px; margin: 0 auto }
 .tb-appbar__project{ flex: 0 1 auto; max-width: 28%; }
 .tb-appbar__end{ margin-left: 0; flex: none }
-.view-title{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
+/* The view header (design system tb-viewhead): the view's name and one gray line of purpose, above the toolbar,
+   inside the view container (its padding is the design system's). */
+.tb-main > .tb-viewhead{ margin: 0 }
 .gsearch > #gIcon{ display: flex; flex: none }
 .gsearch > #hits:empty{ display: none }
 .gsearch > input:not(:placeholder-shown) ~ .tb-kbd{ display: none }
-/* The toolbar is a ribbon above the view's panel (tb-main--ribbon, tb-ribbon, tb-panel in ds/trailsbi.css): a
-   holder for the view's controls: in light a strip in the map's background, in dark nothing of its own
-   (--tb-ribbon-* in ds/trailsbi.css). */
-.toolbar.tb-toolbar{ flex: none; gap: 8px 10px; padding: var(--tb-ribbon-pad, 0); border: 1px solid var(--tb-ribbon-border, transparent); border-radius: var(--tb-radius-xl); background: var(--tb-ribbon-bg, transparent) }
+/* The view container (design system tb-main--view, 30 Dec, after Cal.com): every view's header, toolbar and
+   content sit in one rounded, bordered container beside the sidebar, on the shell's gray. The toolbar draws
+   nothing of its own but a hairline under it. */
+.toolbar.tb-toolbar{ flex: none; gap: 8px 10px; padding: 4px 16px 12px; border: 0; border-bottom: 1px solid var(--tb-border); border-radius: 0; background: transparent }
 .tb-panel > .tab{ min-width: 0 }
 .pop, .tb-popover{ max-width: calc(100vw - 16px); box-sizing: border-box }   /* menus fit a phone; 05-controls.js keeps them on screen */
-/* Under the ribbon, 8px apart (the design system's ribbon layout). Lineage and Workspace draw a map: the map is a
-   card of its own, and the Details pane beside it is a separate card, like the Filters panel in Reports (collapsed,
-   a narrow card). The list views (Model, Reports, Health, AI readiness, Summary) have no card around them: their
-   own cards sit on the page, lined up with the toolbar. Model's Details pane is a card of its own too. */
-.tb-main--ribbon .split{ gap: 8px }
-#tab-graph .canvas-wrap, #tab-ws .canvas-wrap{ overflow: hidden; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); background: var(--tb-surface-muted) }
-.tb-main--ribbon .side{ overflow: hidden; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl) }
+/* Under the toolbar, inside the container. Lineage and Workspace: the map fills the container on light gray, with
+   no border of its own, and the Details pane sits against its right edge with a hairline on its left (collapsed,
+   the narrow side tab). The list views (Model, Reports, Health, AI readiness, Summary) sit on the container's
+   white with 20px around them; their cards keep their own borders. */
+.tb-main--ribbon .split{ gap: 0 }
+#tab-graph .canvas-wrap, #tab-ws .canvas-wrap{ overflow: hidden; border: 0; border-radius: 0; background: var(--tb-surface-muted) }
+.tb-main--ribbon .side{ overflow: hidden; border: 0; border-left: 1px solid var(--tb-border); border-radius: 0; background: var(--tb-surface) }
 #tab-model .canvas-wrap{ background: transparent }
-.tb-main--ribbon .doc, .tb-main--ribbon #tab-model .doc, .tb-main--ribbon #tab-report .doc{ padding: 0 0 48px; background: transparent }
+.tb-main--ribbon .doc, .tb-main--ribbon #tab-model .doc, .tb-main--ribbon #tab-report .doc{ padding: 20px 20px 48px; background: var(--tb-surface) }
+@media (max-width: 600px){
+  .tb-main--ribbon .doc, .tb-main--ribbon #tab-model .doc, .tb-main--ribbon #tab-report .doc{ padding: 12px 10px 32px }
+  .toolbar.tb-toolbar{ padding: 4px 12px 10px }
+}
 /* Switches: each option has its icon and its name. In the toolbar on narrow pages only the icon shows; the
    name stays for screen readers, and the title names it on hover (from 1100px down, with the date). */
 .seg button:has(> .seg-ic){ display: inline-flex; align-items: center; gap: 6px }
@@ -97,6 +103,11 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .tb-sidebar .tb-nav__item .rail-filter{ top: auto; bottom: 6px; right: 5px }
   .tb-appbar__product{ display: none }
   #appearLabel{ display: none }
+  /* As boards VH10 and VH13 (2 Jan 2027): 14px between the logo, the project and the search box, which takes
+     the rest of the bar. */
+  .tb-appbar{ gap: 14px }
+  h1.tb-appbar__project{ margin-left: 0 }
+  .tb-appbar > .tb-search{ flex: 1 1 auto; margin: 0 }
 }
 @media (max-width: 640px){
   .tb-shell, .tb-shell:not(.tb-shell--bare){ grid-template-columns: 48px minmax(0, 1fr) }
@@ -106,12 +117,9 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .tb-appbar > .tb-search{ min-width: 0 }
   .gsearch > .tb-kbd{ display: none }
 }
-/* Phones: the type chips fold into one filter button with a list, and search folds into a button at the bar's
-   right end that opens the field across the bar (21-phone.js, the design system's tb-filterbtn and
-   tb-appbar__searchbtn). */
+/* Phones: search folds into a button at the bar's right end that opens the field across the bar (21-phone.js,
+   the design system's tb-appbar__searchbtn). */
 @media (max-width: 600px){
-  .toolbar .types{ display: none }
-  .toolbar .types-phone:not([hidden]){ display: inline-flex }
   .tb-appbar:not(.tb-appbar--search-open) > .tb-search{ display: none }
   .tb-appbar--search-open > .tb-search{ flex: 1 1 auto; min-width: 0; margin: 0 }
 }
@@ -122,6 +130,7 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   .toolbar .tb-sort__btn{ justify-content: center; width: var(--tb-control-height, 36px); padding: 0 }
   .dexport .tb-btn--phone-icon{ justify-content: center; width: var(--tb-control-height, 36px); padding: 0 }
   .dexport .tb-btn--phone-icon > .tb-btn__label, .dexport .tb-btn--phone-icon > .tb-chev{ display: none }
+  .dexport .tb-btn--phone-icon, .dexport .tb-btn--phone-icon .ic{ color: var(--tb-text-emphasis) }   /* board VH23 */
   /* The pages, the layout and Filters stack in the page flow (nothing slides under anything), and Pages and
      Filters are tb-collapse panels: collapsed, each is just its header row. */
   #reportDoc .row1, #reportDoc .rep.fcollapsed .row1{ display: flex; flex-direction: column; gap: 14px; height: auto }
@@ -143,6 +152,15 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
   #reportDoc .rep-h{ flex-wrap: wrap; row-gap: 2px; padding-right: 88px }
   #reportDoc .rep-h > .muted{ flex-basis: 100%; padding-left: 52px }
   .cbar{ position: static }   /* in the page flow on phones, so it never covers the report */
+  /* Cleanup's buttons are square icons on phones, their names in the label and tooltip (1 Jan 2027). */
+  .cbar .tbtn.cb-act{ width: var(--tb-control-height, 36px); min-width: 0; height: var(--tb-control-height, 36px); padding: 0; justify-content: center }
+  .cbar .tbtn.cb-act > .seg-ic{ display: inline-flex }
+  .cbar .cb-act > .cb-l{ display: none }
+  .cbar > .seg{ display: flex; width: 100%; box-sizing: border-box }
+  .cbar > .seg > button{ flex: 1; justify-content: center }
+  .cbar{ gap: 10px 8px }
+  .cbar > .cb-count{ flex-basis: 100% }     /* the count on its own line, the four buttons under it (VH15) */
+  .cbar > .spacer{ display: none }
   /* Visuals on this page: the search folds into an icon, and each field well's label sits above its fields. */
   .tbar.tb-sectionhead{ flex-wrap: wrap }
   .tbar > .tsearch.tb-sectionhead__search{ display: none }
@@ -160,11 +178,6 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 .pbtn{ display: none; border: 0; background: transparent; color: var(--tb-text-subtle); border-radius: 6px; cursor: pointer }
 .tb-summary__icons .tb-count{ display: inline-flex; align-items: center; gap: 4px }
 .tb-summary__icons .ic{ stroke-width: var(--tb-icon-stroke); color: var(--tb-text-subtle) }
-.types-phone .tb-filtermenu{ display: none }
-.types-phone .tb-filterbtn[aria-expanded="true"] + .tb-filtermenu{ display: block }
-.types-phone .tb-menu__item{ display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer }
-.types-phone .tf-ic{ display: flex; flex: none }
-.types-phone .tf-ic .ic{ stroke-width: var(--tb-icon-stroke) }
 .tb-appbar__searchbtn .ic{ stroke-width: var(--tb-icon-stroke) }
 @media (max-width: 560px){
   .tb-appbar__brand .logo{ display: none }
@@ -180,12 +193,253 @@ h1.tb-appbar__project{ margin: 0 0 0 10px; line-height: 1.3; letter-spacing: 0 }
 /* Phones: View options, Scope and Cleanup are icons alone in square buttons (the design system's tb-btn--phone-icon);
    their aria-label keeps the name, Scope's with its state. */
 @media (max-width: 600px){
-  .toolbar :is(#viewBtn, #rpViewBtn, #mdViewBtn, #hvViewBtn, #scopeBtn, #cleanBtn){ position: relative; justify-content: center; width: var(--tb-control-height, 36px); padding: 0; gap: 0 }
-  .toolbar :is(#viewBtn, #rpViewBtn, #mdViewBtn, #hvViewBtn, #scopeBtn, #cleanBtn) > :is(.vlabel, .chev){ display: none }
-  .toolbar :is(#viewBtn, #rpViewBtn, #mdViewBtn, #hvViewBtn, #scopeBtn, #cleanBtn) > .vcount:not(:empty){ position: absolute; top: -5px; right: -5px }
+  .toolbar :is(#scopeBtn, #cleanBtn){ position: relative; justify-content: center; width: var(--tb-control-height, 36px); padding: 0; gap: 0 }
+  .toolbar :is(#scopeBtn, #cleanBtn) > :is(.vlabel, .chev){ display: none }
 }
 
 /* Phones: the project or workspace name takes all the room the app bar has left. */
 @media (max-width: 600px){
   .tb-appbar > .tb-appbar__project{ flex: 1 1 auto; max-width: none; min-width: 0 }
+}
+
+/* ---------- Settings (the design system's Settings, 30 Dec; 22-settings.js) ----------
+   A view of its own in the container: its header has a hairline under it, and the page scrolls under that. */
+.set-open > .tb-viewhead{ padding-bottom: 12px; border-bottom: 1px solid var(--tb-border) }
+#tab-set .tb-settings{ background: var(--tb-surface) }
+.tb-settings__inner[hidden]{ display: none }
+/* The boards' Settings column: 760px of content, its padding outside it (ST01 to ST08, 1 Jan 2027). */
+.tb-settings__inner{ box-sizing: content-box }
+/* The gear in a view's toolbar: 36px, like the toolbar's other controls. */
+/* View options (31 Dec): a square default button with the eye alone, at every width. */
+.toolbar .viewopts{ width: var(--tb-control-height); height: var(--tb-control-height); padding: 0; box-shadow: 0 1px 2px rgba(0,0,0,.05) }
+.toolbar .viewopts .ic{ stroke-width: var(--tb-icon-stroke) }
+/* While Settings is open, the sidebar is its nav on wide screens: "Back to" the view, Overview and the groups.
+   With the icons-only rail (860px and under) the rail keeps the views, with Settings marked current. */
+.rail.setting > .tb-nav:not(.tb-setnav), .rail.setting > .tb-sidebar__spacer{ display: none }
+.tb-setnav{ display: flex; flex-direction: column; gap: 2px }
+.tb-setnav .tb-setnav__group .rail-ic{ display: flex; color: var(--tb-text-subtle) }
+.tb-setnav .setnav-back{ margin-bottom: 8px; color: var(--tb-text-subtle) }
+.tb-setnav .setnav-back:hover{ color: var(--tb-text-emphasis) }
+.tb-setnav .tb-nav__item .rail-ic{ display: flex }
+#setOpen.on{ background: var(--tb-surface); color: var(--tb-text-emphasis); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 0 0 1px var(--tb-border) }
+@media (max-width: 860px){
+  .rail.setting > .tb-nav:not(.tb-setnav), .rail.setting > .tb-sidebar__spacer{ display: flex }
+  .rail.setting > .tb-sidebar__spacer{ display: block }
+  .tb-setnav{ display: none !important }
+}
+/* "← Settings" above a page's title, on narrow screens, where the sidebar shows no settings nav. */
+.setback{ display: none; align-items: center; gap: 6px; margin: 0 0 6px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: var(--tb-ui-s-size); color: var(--tb-text-subtle) }
+.setback:hover{ color: var(--tb-text-emphasis) }
+.setback .ic{ stroke-width: var(--tb-icon-stroke) }
+@media (max-width: 860px){
+  .setback:not([hidden]){ display: flex; width: 100% }
+}
+/* Overview tiles are buttons. */
+button.tb-settile{ width: 100%; border: 0; background: none; text-align: left; font: inherit; cursor: pointer }
+.tb-settile__icon .appear-ic{ display: flex }
+.tb-settile__icon .ic{ stroke-width: var(--tb-icon-stroke) }
+.tb-settile__title, .tb-settile__desc{ display: block }
+.setnote{ margin: 4px 0 0; font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
+/* A setting: the switch is a checkbox with role switch, drawn as the design system's tb-switch beside it. */
+.tb-setrow{ cursor: pointer }
+.tb-setrow__text{ flex: 1 1 auto; min-width: 0 }
+.tb-setrow__name, .tb-setrow__desc{ display: block }
+.setsw, .pv-radio{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
+.setsw:checked + .tb-switch{ background: var(--tb-text-emphasis) }
+.setsw:checked + .tb-switch::after{ left: 18px; box-shadow: none }
+.setsw:focus-visible + .tb-switch{ outline: 2px solid var(--tb-focus-ring); outline-offset: 2px }
+/* Theme and icon pickers. Theme previews are drawn in fixed light and dark colors, since each shows a theme
+   that may not be the current one; the Color preview keeps its colors when Mono is on, and the other way round. */
+.tb-pick__item{ position: relative }
+.tb-pick__preview{ display: block; position: relative }
+.pv-radio:focus-visible ~ .tb-pick__preview{ outline: 2px solid var(--tb-focus-ring); outline-offset: 3px }
+.pv-dot{ flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 1px solid var(--tb-border-control); background: var(--tb-surface) }
+.tb-pick__item:has(input:checked) .pv-dot{ border: 5px solid var(--tb-text-emphasis) }
+.pv-th{ position: absolute; inset: 0; display: flex; background: #F3F4F6 }
+.pv-system > .pv-th--light{ clip-path: inset(0 50% 0 0) }
+.pv-system > .pv-th--dark{ clip-path: inset(0 0 0 50%) }
+.pv-th--dark{ background: #0F1012 }
+.pv-side{ width: 30%; padding: 14px 8px; box-sizing: border-box }
+.pv-main{ flex: 1; margin: 8px 8px 0 0; padding: 12px 10px; border: 1px solid #E5E7EB; border-bottom: 0; border-radius: 8px 8px 0 0; background: #FFFFFF }
+.pv-th--dark .pv-main{ border-color: #2A2C31; background: #17181B }
+.pv-th i{ display: block; height: 6px; margin: 0 0 7px; border-radius: 3px; background: #D1D5DB }
+.pv-side i{ height: 5px }
+.pv-th--dark i{ background: #3A3D44 }
+.pv-side i:nth-child(1){ width: 80% } .pv-side i:nth-child(2){ width: 60% } .pv-side i:nth-child(3){ width: 70% }
+.pv-main i:nth-child(1){ width: 70% } .pv-main i:nth-child(2){ width: 90% } .pv-main i:nth-child(3){ width: 55% } .pv-main i:nth-child(4){ width: 80% }
+.pv-icons{ display: flex; flex-direction: column; gap: 6px; height: auto; padding: 14px; background: var(--tb-surface-muted) }
+.pv-card{ display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md);
+  background: var(--tb-surface); font-size: var(--tb-caption-size); color: var(--tb-text-emphasis); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pv-ic{ display: flex; flex: none }
+.pv-ic .ic{ stroke-width: var(--tb-icon-stroke) }
+:root{ --pv-source: #2F8A71; --pv-table: #2F74C8; --pv-measure: #C2427F }
+[data-theme="dark"]{ --pv-source: #5DB39B; --pv-table: #64A0E6; --pv-measure: #E27CB1 }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --pv-source: #5DB39B; --pv-table: #64A0E6; --pv-measure: #E27CB1 } }
+.pv-icons--colour .pv-source{ color: var(--pv-source) }
+.pv-icons--colour .pv-table{ color: var(--pv-table) }
+.pv-icons--colour .pv-measure{ color: var(--pv-measure) }
+.pv-icons--mono .pv-ic{ color: var(--tb-text-subtle) }
+@media (max-width: 600px){
+  .pv-icons{ height: auto }
+}
+
+/* ---------- View headers (the design system's View headers, approved 1 Jan 2027; 23-viewhead.js) ----------
+   One title row per view: the title and its line of purpose on the left, every action on the right (View options,
+   Filters, then the view's own), with a hairline under it. Filters shows or hides the filter line under the row.
+   On narrow pages and phones the line of purpose moves into an info icon after the title. */
+:is(.tb-main--view, .tb-main--ribbon) > .tb-viewhead.vh-row{ flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 12px;
+  min-height: 60px; box-sizing: border-box; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--tb-border) }
+.vh-row > .setback{ flex: none }
+.vh-text{ position: relative; display: flex; align-items: baseline; gap: 10px; flex: 1 1 auto; min-width: 0 }
+.vh-text > .tb-viewhead__title{ flex: none; font-size: 17px; white-space: nowrap }   /* 17px, as on every board */
+.vh-text > .tb-viewhead__desc{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.vh-info{ display: none; align-self: center; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 6px; background: transparent; color: var(--tb-text-subtle); cursor: pointer }
+.vh-info:hover, .vh-info[aria-expanded="true"]{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.vh-info .ic{ stroke-width: var(--tb-icon-stroke) }
+.tb-viewhead .toolbar.vh-actions{ flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-left: auto;
+  padding: 0; border: 0; border-radius: 0; background: transparent }
+.tb-viewhead .toolbar.vh-actions[hidden]{ display: none }
+.toolbar .fltbtn{ gap: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.05) }
+.toolbar .fltbtn .ic{ stroke-width: var(--tb-icon-stroke) }
+.toolbar .fltbtn.on{ background: var(--tb-surface-emphasis); border-color: var(--tb-border) }
+.flt-count{ display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box;
+  border-radius: 6px; background: var(--tb-brand); color: var(--tb-brand-text); font-size: var(--tb-caption-size); font-weight: 600; font-variant-numeric: tabular-nums }
+.flt-count[hidden]{ display: none }
+.fline{ flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--tb-border) }
+.fline[hidden], .fline > [hidden]{ display: none }
+.fline .types{ display: inline-flex; height: auto; gap: 2px; padding: 2px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-track, var(--tb-surface-subtle)) }
+/* Summary: one Copy summary split button. */
+.sum-acts[hidden]{ display: none }
+.tb-split{ position: relative; display: inline-flex; align-items: stretch; border-radius: var(--tb-radius-md); background: var(--tb-brand) }
+.tb-split > .tb-btn{ border-radius: 0; box-shadow: none }
+.tb-split > .tb-btn:first-child{ border-radius: var(--tb-radius-md) 0 0 var(--tb-radius-md) }
+.tb-split > .sum-more{ width: 36px; padding: 0; border-radius: 0 var(--tb-radius-md) var(--tb-radius-md) 0 }
+.tb-split__div{ align-self: center; width: 1px; height: 20px; background: color-mix(in srgb, var(--tb-brand-text) 30%, transparent) }
+.tb-split .ic{ stroke-width: var(--tb-icon-stroke) }
+.sum-menu{ position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 220px; padding: 4px }
+.sum-menu .tb-menu__item{ display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; white-space: nowrap }
+/* Scope: a page-wide setting at the top of the sidebar, its top level with the top of the view; on narrow pages
+   the rail's first icon. Its menu reaches over the view. */
+.tb-sidebar .side-scope{ position: relative; flex: none; margin-top: 0 }
+.tb-sidebar.scope-open{ overflow: visible; z-index: 40 }
+.side-scope > #scopeBtn{ display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 12px; box-sizing: border-box;
+  border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-surface); box-shadow: 0 1px 2px rgba(0,0,0,.05);
+  color: var(--tb-text-emphasis); font-size: var(--tb-ui-size); cursor: pointer }
+.side-scope > #scopeBtn .vlabel{ flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left }
+.side-scope > #scopeBtn .chev{ flex: none; color: var(--tb-text-subtle) }
+.side-scope > #scopeBtn .ic{ stroke-width: var(--tb-icon-stroke) }
+.side-scope > #scopeBtn:hover{ border-color: var(--tb-border-control) }
+.side-scope > #scopeBtn .scope-counts{ display: inline-flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums }
+.side-scope > #scopeBtn .scope-n{ display: inline-flex; align-items: center; gap: 5px }
+.side-scope > #scopeBtn .scope-word{ margin-right: -4px }
+.side-scope > #scopeBtn .scope-dot{ flex: none; width: 6px; height: 6px; margin-left: -4px; border-radius: 50%; background: var(--tb-accent) }
+.side-scope > #scopeBtn.narrowed{ background: color-mix(in srgb, var(--tb-accent) 8%, var(--tb-surface)); border-color: var(--tb-text-emphasis); box-shadow: 0 1px 2px rgba(0,0,0,.05) }
+.side-scope .scope-pop{ top: calc(100% + 6px); left: 0; z-index: 40 }
+.set-open .side-scope{ display: none }
+/* Map tools: one vertical toolbar inside the map, centered on its right edge, icons only with their names on hover.
+   Compact and Detailed, a divider, Zoom in, the zoom slider and Zoom out on one track, then Fit to screen. */
+/* It rests see-through at 30% and shows in full on hover, on keyboard focus, on a tap (touch screens) or while its
+   Dock menu is open (2 Jan 2027). Centered with auto margins, not a transform, so a phone's full-width Dock menu
+   is fixed to the screen. Dock moves it to the top right or the bottom right. */
+.maptools{ position: absolute; top: 0; bottom: 0; right: 12px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  height: max-content; margin: auto 0; padding: 4px; border: 1px solid var(--tb-border); border-radius: 12px; background: var(--tb-surface);
+  box-shadow: 0 2px 6px rgba(0,0,0,.06); opacity: .3; transition: opacity .15s }
+.maptools:hover, .maptools:focus-within, .maptools.awake, .maptools.dock-open{ opacity: 1 }
+.maptools.dock-top{ top: 12px; bottom: auto; margin: 0 }
+.maptools.dock-bottom{ top: auto; bottom: 12px; margin: 0 }
+/* Local and its steps (the Graph toolbar): 32 by 26 steps in 12px, dimmed until Local is on; laptops only. */
+.maptools .mt-local[hidden]{ display: none }
+.maptools .mt-steps{ display: flex; flex-direction: column; gap: 2px }
+.maptools .mt-steps button{ display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 26px; padding: 0;
+  border: 0; border-radius: 7px; background: transparent; color: var(--tb-text-subtle); font: 500 12px/1 var(--tb-font-sans, Inter, sans-serif); cursor: pointer }
+.maptools .mt-steps button[aria-pressed="true"]{ background: var(--tb-surface); color: var(--tb-text-emphasis); box-shadow: 0 1px 2px rgba(0,0,0,.08) }
+.maptools .mt-steps button:disabled{ opacity: .45; cursor: default }
+@media (max-width: 600px){ .maptools .mt-local{ display: none !important } }
+/* Dock: last, borderless like a menu button, with its menu to the left of the toolbar. */
+.mt-dockwrap{ position: relative; display: inline-flex }
+.mt-dock{ display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0;
+  border-radius: 8px; background: transparent; color: var(--tb-text-subtle); cursor: pointer }
+.mt-dock:hover, .mt-dock[aria-expanded="true"]{ background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis) }
+.mt-dock .ic{ stroke-width: var(--tb-icon-stroke) }
+/* The Dock column: three icon buttons on the gray track, opening to the left of Dock, the pick raised in white;
+   each name shows in a dark tooltip to its left on hover or keyboard focus (2 Jan 2027). */
+.dock-pop{ position: absolute; right: calc(100% + 8px); bottom: 0; z-index: 4; display: flex; flex-direction: column; gap: 2px; padding: 2px;
+  border: 1px solid var(--tb-border); border-radius: 10px; background: var(--tb-surface-subtle); box-shadow: 0 12px 32px rgba(0,0,0,.14) }
+.dock-pop[hidden]{ display: none }
+.dock-top .dock-pop{ top: 0; bottom: auto }
+.dock-opt{ position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--tb-text-subtle); cursor: pointer }
+.dock-opt .ic{ stroke-width: var(--tb-icon-stroke) }
+.dock-opt:hover{ color: var(--tb-text-emphasis) }
+.dock-opt[aria-checked="true"]{ background: var(--tb-surface); color: var(--tb-text-emphasis); box-shadow: 0 1px 2px rgba(0,0,0,.08) }
+.dock-opt::after{ content: attr(data-tip); position: absolute; right: calc(100% + 8px); top: 50%; translate: 0 -50%; padding: 4px 8px; border-radius: 6px;
+  background: var(--tb-text-emphasis); color: var(--tb-surface); font: 500 12px var(--tb-font-sans); white-space: nowrap; pointer-events: none; visibility: hidden }
+.dock-opt:hover::after, .dock-opt:focus-visible::after{ visibility: visible }
+.maptools .seg.seg-v{ flex-direction: column; gap: 2px; padding: 2px; border: 0; border-radius: 10px; background: var(--tb-surface-subtle) }
+.maptools .seg.seg-v[hidden]{ display: none }
+.maptools .seg.seg-v button{ display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 8px }
+.mt-div{ width: 24px; height: 1px; margin: 4px 0; background: var(--tb-border) }
+.mt-zoom{ display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px; border-radius: 10px; background: var(--tb-surface-subtle) }
+.mt-btn{ display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; box-sizing: border-box;
+  border: 1px solid var(--tb-border); border-radius: 8px; background: var(--tb-surface); box-shadow: 0 1px 2px rgba(0,0,0,.05);
+  color: var(--tb-text-emphasis); cursor: pointer }
+.mt-btn:hover{ border-color: var(--tb-border-control) }
+.maptools .ic{ stroke-width: var(--tb-icon-stroke) }
+/* The zoom slider as on the boards: a thin gray track, filled below the handle, and a ring handle. */
+.mt-slider{ --pct: 50%; width: 32px; height: 96px; margin: 0; padding: 0; writing-mode: vertical-lr; direction: rtl; cursor: pointer;
+  -webkit-appearance: none; appearance: none; border-radius: 2px;
+  background: linear-gradient(to top, var(--tb-text-emphasis) var(--pct), var(--tb-surface-emphasis) var(--pct)) center 7px / 4px calc(100% - 14px) no-repeat }
+.mt-slider::-webkit-slider-runnable-track{ width: 14px; background: transparent }
+.mt-slider::-moz-range-track{ background: transparent }
+.mt-slider::-webkit-slider-thumb{ -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin: 0; box-sizing: border-box;
+  border: 2px solid var(--tb-text-emphasis); border-radius: 50%; background: var(--tb-surface) }
+.mt-slider::-moz-range-thumb{ width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--tb-text-emphasis); border-radius: 50%; background: var(--tb-surface) }
+.mt-slider:focus-visible{ outline: 2px solid var(--tb-focus, var(--tb-text-emphasis)); outline-offset: 2px; border-radius: 6px }
+/* Narrow pages: the switches show their icons alone (from 1100px down, above); the line of purpose goes behind the
+   info icon; Scope is the rail's first icon. */
+@media (max-width: 860px){
+  .vh-info{ display: inline-flex }
+  .vh-text > .tb-viewhead__desc{ position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; display: none; width: max-content;
+    max-width: min(320px, calc(100vw - 96px)); padding: 8px 10px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md);
+    background: var(--tb-surface); box-shadow: var(--tb-shadow-menu); color: var(--tb-text); white-space: normal; line-height: 1.45 }
+  .tb-viewhead.desc-open .vh-text > .tb-viewhead__desc, .vh-text:has(> .vh-info:hover) > .tb-viewhead__desc{ display: block }
+  .side-scope > #scopeBtn{ justify-content: center; width: 100%; padding: 0; gap: 0 }
+  .side-scope > #scopeBtn > :is(.vlabel, .chev, .scope-dot){ display: none }
+  .side-scope .scope-pop{ top: 0; left: calc(100% + 8px) }
+}
+/* Phones: Filters is its icon with its count, and every action is a square button. */
+@media (max-width: 600px){
+  :is(.tb-main--view, .tb-main--ribbon) > .tb-viewhead.vh-row{ flex-wrap: wrap; min-height: 56px; padding: 8px 8px 8px 12px; gap: 8px 6px }
+  /* Settings has no actions in its title row, so the row is as low as board ST09 draws it (2 Jan 2027). */
+  :is(.tb-main--view, .tb-main--ribbon).set-open > .tb-viewhead.vh-row{ min-height: 44px; padding-top: 6px; padding-bottom: 6px }
+  /* The title keeps its width; when the actions don't fit beside it (Graph's Local and depth), they take a row of their own. */
+  .vh-text{ flex: 1 0 auto }
+  .tb-viewhead .toolbar.vh-actions{ flex-wrap: wrap; justify-content: flex-end; max-width: 100%; gap: 6px }
+  .toolbar .fltbtn{ gap: 4px; min-width: var(--tb-control-height, 36px); padding: 0 6px }
+  .vh-text{ gap: 6px }
+  .toolbar .fltbtn > .tb-btn__label{ display: none }
+  .fline{ padding: 8px 12px; overflow-x: auto }
+  .tb-split > .sum-copy > span{ display: none }
+}
+@media print{
+  .tb-viewhead .toolbar.vh-actions, .fline, .maptools, .vh-info{ display: none }
+}
+/* Cleanup's buttons: the icon, then the words on wider pages (design system, 1 Jan 2027); phones show the icon alone. */
+/* The board's 36px buttons (R02, 1 Jan 2027): 14px words, an 8px gap, 8px corners. */
+.cbar .tbtn.cb-act{ display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px;
+  font-size: 14px; font-weight: 500; box-sizing: border-box; white-space: nowrap }
+.cbar .cb-act > .seg-ic{ display: inline-flex }
+.cbar .cb-act .ic{ stroke-width: var(--tb-icon-stroke) }
+
+/* The narrow rail's dividers, as the boards draw them (VH10, 1 Jan 2027): one under Scope and one
+   between Summary and Settings; Settings and About sit together. */
+@media (max-width: 860px){
+  .tb-sidebar > #scopeBox::after{ content: ""; display: block; height: 1px; margin: 4px 6px 0; background: var(--tb-border) }
+  .tb-sidebar #setOpen{ position: relative; margin-top: 13px }
+  .tb-sidebar #setOpen::before{ content: ""; position: absolute; left: 6px; right: 6px; top: -7px; height: 1px; background: var(--tb-border) }
+  .rail-foot{ margin-top: 0; padding-top: 0; border-top: 0 }
+  /* Phones and narrow pages reach the Settings overview from the rail's gear: no back link over the title (ST10). */
+  #setBack{ display: none }
 }

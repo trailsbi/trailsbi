@@ -292,7 +292,9 @@ def test_a_list_ends_and_says_so(tmp_path):
 def test_phone_styles_put_cells_under_each_other(tmp_path):
     text = page(Compare(tmp_path, {"pages": edited(lambda p: None)}).doc)
     phone = text[text.index("@media screen and (max-width:640px)") :].split("@media print")[0]
-    assert "table,tbody,tr,td{display:block}" in phone and "thead{display:none}" in phone
+    assert "table,tbody,tr,td{display:block}" in phone
+    # each table keeps its heading, "What changed 5", as board VH21; the column names go
+    assert "thead th{display:none} thead th.tb-table__title{display:block" in phone
 
 
 # ---------------------------------------------------------------- what a second round of breaks showed

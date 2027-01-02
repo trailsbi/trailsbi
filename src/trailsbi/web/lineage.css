@@ -25,7 +25,7 @@
 #about a{ color: var(--tb-accent); text-decoration: none } #about a:hover{ text-decoration: underline }
 
 /* Toolbar: the type chips and every switch are the design system's segment; buttons and menus its own. */
-.toolbar .types{ height: auto; gap: 2px; padding: 2px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-track, var(--tb-surface-subtle)) }
+.fline .types{ height: auto; gap: 2px; padding: 2px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg); background: var(--tb-track, var(--tb-surface-subtle)) }
 .types button{
   width: auto; min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--tb-radius-md);
   background: transparent; color: var(--tb-text-subtle); font-size: var(--tb-ui-s-size); font-weight: 500;
@@ -56,11 +56,10 @@
 .toolbar.tb-toolbar{ flex-wrap: wrap }
 .toolbar .tbtn:hover{ border-color: var(--tb-border-control) }
 .toolbar .tbtn[aria-expanded="true"]{ border-color: var(--tb-text-emphasis) }
-/* A toggle that is on (Cleanup): wash background, accent border and icon, the label in the emphasis text color,
-   so it reads at 4.5 to 1 or better in both themes (design check, 29 Dec). */
-.toolbar .tbtn.on{ border-color: var(--tb-accent); background: color-mix(in srgb, var(--tb-accent) 10%, var(--tb-surface));
-  color: var(--tb-text-emphasis); font-weight: 600 }
-.toolbar .tbtn.on .ic{ color: var(--tb-accent) }
+/* A toggle that is on (Cleanup, 2 Jan 2027): the same look as the Filters button while its line is open, the emphasis
+   gray background with the usual border, icon and label in the emphasis text color. No teal wash. */
+.toolbar .tbtn.on{ border-color: var(--tb-border); background: var(--tb-surface-emphasis); color: var(--tb-text-emphasis); font-weight: inherit }
+.toolbar .tbtn.on .ic{ color: var(--tb-text-emphasis) }
 .tbtn .chev{ color: var(--tb-text-subtle) }
 .vcount{ background: var(--tb-text-emphasis); color: var(--tb-surface) }
 .toolbar label{ gap: 8px; color: var(--tb-text-emphasis); font-size: var(--tb-ui-size) }
@@ -70,7 +69,6 @@
   top: 42px; padding: 10px 8px 8px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl);
   background: var(--tb-surface); box-shadow: var(--tb-shadow-menu);
 }
-#viewPop{ width: 300px }
 .pop h5{ margin: 0 8px 6px; font-size: var(--tb-caption-size); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--tb-text-subtle) }
 .menu .pop > label{
   gap: 10px; min-height: 36px; padding: 6px 8px; border-radius: var(--tb-radius-sm); white-space: normal; line-height: 1.3;
@@ -86,10 +84,10 @@ svg text{ font-family: var(--tb-font-sans) }
 .colhead .cnt{ fill: var(--tb-text-subtle); font-weight: 400 }
 .e{ stroke: var(--tb-edge-rest); stroke-width: 1; opacity: 1 }
 
-/* Cards: white, a hairline border rounded 10px, the 3px stripe of their kind. */
+/* Cards: white, a hairline border rounded 10px. No colored side bar (30 Dec): the entity icon names the kind. */
 .n .box{ fill: var(--tb-surface); stroke: var(--tb-border); stroke-width: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .04)) }
 .n:hover .box{ stroke: var(--tb-border-control); stroke-width: 1 }
-.n .t1{ font-size: var(--tb-ui-s-size); font-weight: 600; fill: var(--tb-text-emphasis) }
+.n .t1{ font-size: 14px; font-weight: 600; fill: var(--tb-text-emphasis) }
 svg:not(.detailed) .n .t1{ font-weight: 500 }
 .n .t2{ font-size: var(--tb-caption-size); fill: var(--tb-text-subtle) }
 .n .t1x{ font-size: 11px; fill: var(--tb-text-subtle) }
@@ -108,12 +106,13 @@ svg:not(.detailed) .n .t1{ font-weight: 500 }
 .n .nact .aic{ stroke: var(--tb-text-subtle); color: var(--tb-text-subtle); stroke-width: var(--tb-icon-stroke) }
 .n .nact:hover .aic{ stroke: var(--tb-text-emphasis); color: var(--tb-text-emphasis) }
 body.show-actions .n .nact{ opacity: 1 }                  /* hover only, on detailed cards too, unless View options says otherwise */
-svg.detailed.focusing .n:not(.up):not(.down):not(.focus) .nact, svg.detailed.searching .n:not(.match) .nact{ opacity: .38 }
+/* A dimmed card fades its action with it, and only where the action already shows: it stays hover only
+   while tracing or searching (1 Jan 2027: "The Go to Model icon should only appear on card hover"). */
+body.show-actions svg.detailed.focusing .n:not(.up):not(.down):not(.focus) .nact,
+body.show-actions svg.detailed.searching .n:not(.match) .nact{ opacity: .38 }
 .n.broken .box{ stroke: var(--tb-danger); stroke-dasharray: 4 3; fill: var(--tb-danger-subtle) }
 .n.s-report .box{ stroke: var(--c); stroke-dasharray: 5 3 }
 .n:focus-visible:not(.focus) .box{ stroke: var(--tb-text-emphasis); stroke-width: 2; stroke-dasharray: none }
-/* Mono: no colour stripe; the card's side is its plain border, like the other three. */
-[data-icons="mono"] .n rect.bar{ display: none }
 
 /* Selection: a dark ring on the card, the rest dimmed; what feeds it in the text colour, what uses it in teal.
    A dimmed card fades its inside to 38% and keeps an opaque face, so the lines behind it stay hidden. */
@@ -150,26 +149,9 @@ svg.focusing .n:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle); 
   left: 16px; bottom: 16px; padding: 5px 10px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md);
   background: var(--tb-surface); color: var(--tb-text-subtle); font-size: var(--tb-caption-size); opacity: 1;
 }
-#gwrap .gset-btn{
-  top: 12px; right: 12px; width: 32px; height: 32px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md);
-  background: var(--tb-surface); color: var(--tb-text-subtle);
-}
-#gwrap .gset-btn:hover, #gwrap .gset-btn[aria-expanded="true"]{ color: var(--tb-text-emphasis); border-color: var(--tb-text-emphasis) }
-#gwrap .gset{
-  top: 50px; right: 12px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl);
-  background: var(--tb-surface); box-shadow: var(--tb-shadow-menu); color: var(--tb-text-emphasis);
-}
-/* Display options is a map menu (tb-mapmenu): under the gear, inside the graph frame, never wider than the
-   frame less 8px each side; on phones it spans the frame with 8px each side. */
-#gwrap .gset.tb-mapmenu{ top: 52px; right: 8px; left: auto; box-sizing: border-box; width: 280px; max-width: calc(100% - 16px); max-height: calc(100% - 60px) }
-@media (max-width: 600px){ #gwrap .gset.tb-mapmenu{ left: 8px; right: 8px; width: auto; max-width: none } }
-#gwrap .gset details{ border-bottom-color: var(--tb-border-subtle) }
-#gwrap .gset input[type=range], #gwrap .gset input[type=checkbox]{ accent-color: var(--tb-brand) }
-.glocal{ gap: 8px }
-.glocal.off .seg{ opacity: .55 }
 
 /* The Details pane: 360px, a fixed header, then the item's kind, name, facts, code and what feeds it and what it
-   feeds, each list in rows with their kind's stripe. Restyled through the classes it already has. */
+   feeds, each list in rows. Restyled through the classes it already has. */
 .side{ width: var(--tb-pane-width); background: var(--tb-surface); border-left: 1px solid var(--tb-border-subtle) }
 .side-head{ padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
 .side-title{ font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis) }
@@ -188,10 +170,11 @@ svg.focusing .n:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle); 
 .pane h2 .ic{ width: 18px; height: 18px; margin-top: 0; stroke-width: var(--tb-icon-stroke) }
 .pane .pmarks{ display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: var(--tb-caption-size) }
 .pane table.kv{ margin-top: 14px; font-size: var(--tb-ui-s-size) }
-.pane table.kv th{ width: 84px; padding: 3px 12px 3px 0; font-weight: 400; color: var(--tb-text-subtle) }
+.pane table.kv th{ width: 96px; box-sizing: border-box; padding: 3px 12px 3px 0; font-weight: 400; color: var(--tb-text-subtle) }
 .pane table.kv td{ padding: 3px 0; color: var(--tb-text-emphasis) }
 .pane > details{ margin-top: 14px }
 .pane details > summary{ font-size: var(--tb-ui-s-size); color: var(--tb-text) }
+.pane details > summary .pcount{ color: var(--tb-text-subtle) }
 .pane pre{
   margin: 6px 0 0; padding: 12px 14px; border-radius: var(--tb-radius-md); background: var(--tb-code-surface); color: var(--tb-code-text);
   font: 12.5px/1.6 var(--tb-font-mono);
@@ -206,23 +189,23 @@ svg.focusing .n:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle); 
 .pane .pcards{ display: flex; flex-direction: column; gap: 6px; margin: 6px 0 4px }
 .pane .card.fcard{
   min-height: var(--tb-row-height); gap: 8px; margin: 0; padding: 0 10px; border: 1px solid var(--tb-border);
-  border-left: 3px solid var(--c); border-radius: var(--tb-radius-md); background: var(--tb-surface); box-shadow: none;
+  border-radius: var(--tb-radius-md); background: var(--tb-surface); box-shadow: none;
   color: var(--tb-text-emphasis); font-size: var(--tb-ui-s-size);
 }
 .pane .card.fcard > .bar{ display: none }
-.pane .card.fcard:hover{ border-color: var(--tb-border-control); border-left-color: var(--c); background: var(--tb-surface-muted) }
+.pane .card.fcard:hover{ border-color: var(--tb-border-control); background: var(--tb-surface-muted) }
 .pane .card.fcard > .ic{ width: 15px; height: 15px; stroke-width: var(--tb-icon-stroke) }
 .pane .fcard .fname{ font-size: var(--tb-ui-s-size); font-weight: 500; color: var(--tb-text-emphasis) }
 .pane .fcard .fname.hid{ font-style: italic; color: var(--tb-text-emphasis) }
 .pane .fcard small{ margin-left: auto; font-size: var(--tb-caption-size); color: var(--tb-text-subtle); white-space: nowrap }
 .pane .fcard .fnote + small{ margin-left: 8px }
 .pane .fcard .fnote{ font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
-[data-icons="mono"] .pane .card.fcard{ border-left-width: 1px; border-left-color: var(--tb-border); padding-left: 12px }
-[data-icons="mono"] .pane .card.fcard:hover{ border-left-color: var(--tb-border-control) }
 .pane .warn{ margin: 12px 0 0; padding: 10px 12px; border: 0; border-radius: var(--tb-radius-md); background: var(--tb-danger-subtle); color: var(--tb-danger) }
 .pane .note{ margin: 12px 0 0; padding: 10px 12px; border: 0; border-radius: var(--tb-radius-md); background: var(--tb-surface-subtle); color: var(--tb-text) }
+.pane .scope-note{ display: flex; align-items: flex-start; gap: 8px; margin: 0 0 14px; font-size: 13px; line-height: 1.45 }
+.pane .scope-note > .ic{ flex: none; margin-top: 2px }
 .pane .empty{ padding-top: 6px; color: var(--tb-text-subtle); font-size: var(--tb-ui-s-size) }
-.pane .empty b{ color: var(--tb-text-emphasis); font-size: var(--tb-ui-size); font-weight: 600 }
+.pane .empty b{ color: var(--tb-text-emphasis); font-size: 17px; line-height: 1.3; font-weight: 600 }   /* 17px, as boards W01 and M03 */
 .pane .legend{ font-size: var(--tb-ui-s-size); color: var(--tb-text) }
 .pane .legend h4{ font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
 .pane ol.steps{ font-size: var(--tb-ui-s-size) }
@@ -232,3 +215,8 @@ svg.focusing .n:is(.up, .down):not(.focus) .box{ stroke: var(--tb-text-subtle); 
 .pv-box > rect.pv-hatch{ display: none; pointer-events: none }
 #reportDoc.cleaning .pv-box.is-out > rect.pv-hatch{ display: inline }
 .pv-hatch-line{ fill: var(--tb-hatch) }
+
+/* The card's action shows on hover, or when the keyboard reaches the card, not on a picked card
+   (1 Jan 2027). */
+.n.focus .nact, .n:focus-within .nact{ opacity: 0 }
+.n:hover .nact, .n:focus-visible .nact, .n:has(:focus-visible) .nact, body.show-actions .n .nact{ opacity: 1 }

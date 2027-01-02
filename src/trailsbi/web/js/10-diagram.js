@@ -921,18 +921,24 @@ function buildDiagram() {
     var layer = dRelLayer(V, paths, slots, chips, segs, true, m.key);
     var keys = dRelKeys(V);
     out.push(h("section", {"class": "dsec", "data-mkey": m.key}, [
+      // Boards M03 and VH22/VH23: a chevron folds the card, then the model's name and counts (stacked on phones),
+      // and Export at the right.
       h("h3", {"class": "dtitle"}, [
-        icon("ws_model", 18, "k-model"), m.name,
-        summaryCounts([[V.tables.length, "table", "tables", "table"],
-                       [V.rels.length, "relationship", "relationships", "relationship"]]),
+        h("button", {"class": "dfold", type: "button", "aria-expanded": "true", title: "Hide this diagram",
+                     "aria-label": "Hide the diagram of " + m.name}, icon("ui_chev", 16)),
+        icon("ws_model", 18, "k-model"),
+        h("span", {"class": "dname"}, [h("span", {"class": "dname__t"}, m.name),
+          h("span", {"class": "muted dname__n"}, plural(V.tables.length, "table", "tables") + " · " +
+            plural(V.rels.length, "relationship", "relationships"))]),
         dExportMenu()
       ]),
-      // The card keeps the pane's width; a diagram wider than that scrolls inside it, header in view.
-      h("div", {"class": "dbody"}, h("div", {"class": "dwrap", "data-w": CW, "data-h": CH},
+      // The card spans the view up to Details and is as tall as the view (the design system's tb-diagramcard).
+      // Its body clips the diagram at its rounded edge, and the diagram pans both ways inside it (dpan).
+      h("div", {"class": "dbody"}, h("div", {"class": "dpan"}, h("div", {"class": "dwrap", "data-w": CW, "data-h": CH},
         h("div", {"class": "dcanvas", style: "width:" + CW + "px;height:" + CH + "px"}, [
           sg("svg", {"class": "dlines", width: CW, height: CH}, [layer.lines, sg("g", {"class": "dbars"}, layer.bars)]),
           V.tables.map(function (t) { var p = L.pos[t.n]; return p ? dTableCard(t, p, m.key, keys) : null; })
-        ])))
+        ]))))
     ]));
   });
   live.forEach(function (m) {
@@ -942,8 +948,23 @@ function buildDiagram() {
         (m.live.database || m.live.server) + ", so its tables and relationships are defined there rather than in the project.")
     ]));
   });
+  var zoom = $("mdZoom"), wrap = $("modelScroll").parentNode;
+  if (zoom.parentNode !== wrap) wrap.appendChild(zoom);   // out of the old cards before they go
   fill($("mdDiagram"), out);
-  if (WORKSPACE) applyScopeToDocs();
+  var body = $("mdDiagram").querySelector(".dbody");     // the zoom sits inside the (first) card's body
+  if (body) body.appendChild(zoom);
+  $("mdDiagram").querySelectorAll(".dfold").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var sec = b.closest(".dsec"), open = !sec.classList.toggle("folded");
+      b.setAttribute("aria-expanded", String(open));
+      b.title = open ? "Hide this diagram" : "Show this diagram";
+    });
+  });
+  if (body && !$("mdHint")) body.parentNode.parentNode.insertBefore(h("p", {"class": "dhint", id: "mdHint"},
+    "Tap a table or a relationship to see its details. Drag to move around the diagram."), null);
+  applyScopeToDocs();
   applyDiagramZoom();
   showDiagramSelection();
+  // The first time the diagram shows, it fits every table in its card (never above 100%), centred.
+  if (!state.dFitted && $("mdDiagram").offsetParent) { state.dFitted = true; requestAnimationFrame(fitDiagram); }
 }

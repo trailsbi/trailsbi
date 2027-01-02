@@ -8,7 +8,7 @@ trailsbi lineage "D:\Git\Sales workspace"
 
 The page gets a **Workspace** view: every data source, semantic model and report of the folder, with lines for what feeds what. A report that is connected live to a model the folder also holds is joined to it, so you see everything a change to the model touches, in every report.
 
-**Scope**, in the toolbar, picks the models and reports that the other views show. **Save Scope** saves the choice as a [filter file](filter-file.md), so you can build just that. A large workspace opens on one model: use Scope to pick others.
+**Scope**, at the top of the sidebar, picks the models and reports that the other views show. Its button counts the semantic models and the reports that the views cover now. **Save Scope** saves the choice as a [filter file](filter-file.md), so you can build just that. A large workspace opens on one model: use Scope to pick others.
 
 ## Build part of a folder
 

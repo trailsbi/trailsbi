@@ -746,6 +746,13 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
                 if c:
                     yield DATE_HIERARCHY, c[0], c[1] + ".Date Hierarchy", role
 
+    def note_of(notes, kind, ent, prop):
+        """[what the filter keeps, locked, hidden] for the Filters pane (board R01), or None."""
+        n = (notes or {}).get((kind, ent, prop))
+        if n is None and kind == DATE_HIERARCHY:
+            n = (notes or {}).get(("column", ent, str(prop).removesuffix(".Date Hierarchy")))
+        return [n["cond"], n["locked"], n["hidden"]] if n else None
+
     def field_node(kind, ent, prop, dax=False):
         """The node of a field. A visual stores the table a measure is in, and shows an error when the
         measure is somewhere else; DAX finds a measure by its name alone (`dax`)."""
@@ -893,10 +900,14 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             order=-1,
             sub="report",
             icon="allpages",
-            detail={"props": [["Kind", "Report-level filters"]]},
+            detail={"props": [["Kind", "Report-level filters"]], "fnotes": {}},
         )
         for kind, ent, prop, _role in asked(rep["filters"]):
-            G.edge(field_node(kind, ent, prop), rid, "Filter")
+            fid = field_node(kind, ent, prop)
+            G.edge(fid, rid, "Filter")
+            note = note_of(rep.get("filterNotes"), kind, ent, prop)
+            if note:
+                G.nodes[rid]["detail"]["fnotes"][fid] = note
     for page in sorted(rep["pages"], key=lambda p: p["order"]):
         pid = f"pg:{rkey}{SEP}{page['id']}"
         plabel = page["name"]
@@ -924,6 +935,7 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             "kind": page["kind"],
             "visuals": [],
             "filters": [],
+            "fnotes": {},
             "other": 0,
             "width": page["width"],
             "height": page["height"],
@@ -933,6 +945,9 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             fid = field_node(kind, ent, prop)
             G.edge(fid, pid, "Page filter")
             prow["filters"].append(fid)
+            note = note_of(page.get("filterNotes"), kind, ent, prop)
+            if note:
+                prow["fnotes"][fid] = note
         for kind, ent, prop, role in asked(page["uses"]):
             G.edge(field_node(kind, ent, prop), pid, role)
         names = visual_labels(page)
@@ -955,9 +970,12 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
             vtype = pretty_visual(v["type"])
             label = v.get("label") or names[v["id"]]  # a filtered page keeps its full-page names
             vid = f"v:{rkey}{SEP}{page['id']}{SEP}{v['id']}"
-            fields = []
+            fields, fnotes = [], {}
             for kind, ent, prop, role in asked(v["fields"]):
                 fields.append({"role": role, "id": field_node(kind, ent, prop)})
+                note = note_of(v.get("filterNotes"), kind, ent, prop) if role == "Filter" else None
+                if note:
+                    fnotes[fields[-1]["id"]] = note
             G.node(
                 vid,
                 "visual",
@@ -979,7 +997,8 @@ def _build_report_part(G, rep, model, R, page_rows, field_params):
                     ]
                     + ([["Hidden", "Yes"]] if v["hidden"] else []),
                     "fields": fields,
-                },
+                }
+                | ({"fnotes": fnotes} if fnotes else {}),
             )
             for f in fields:
                 G.edge(f["id"], vid, f["role"])

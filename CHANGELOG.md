@@ -2,6 +2,14 @@
 
 All notable changes to TrailsBI.
 
+## Unreleased
+
+- **Separate Settings** A Settings view holds Appearance and each view's options, every one on a page of its own. Each view's View options button opens its page.
+
+- **View headers** Every view has one title row: its name and what it shows on the left, and View options, Filters and the view's own controls on the right.
+
+- **Scope relocated** Scope is at the top of the sidebar on every page.
+
 ## 2.0.0 - 2026-12-30
 
 - **New design system**

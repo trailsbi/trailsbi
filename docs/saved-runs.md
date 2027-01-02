@@ -2,6 +2,10 @@
 
 Every run of TrailsBI saves a snapshot of the project on your machine, so you can [compare with it later](impact.md). The terminal says `Saved run 14`. Nothing is written into your project, and nothing leaves your machine.
 
+## On the page
+
+The Health and AI readiness tiles say how each count changed since the last saved run of the project with the same selection, such as "2 fewer than last run". Fewer errors or warnings show in green and more in orange; the readiness score counts points. Hover a line to see which run it compares with. There is no line on a project's first run, with `--no-save`, or while a scope, search or filter changes what a tile counts.
+
 ## Name a run
 
 A run that you want to find again, such as a release, gets a name:

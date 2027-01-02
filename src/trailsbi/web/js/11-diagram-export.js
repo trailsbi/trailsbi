@@ -13,7 +13,7 @@ function dExportMenu() {
     h("div", {"class": "pop dexp-pop", role: "dialog", "aria-label": "Export diagram", hidden: true}, [
       h("h5", null, "Export diagram"),
       h("label", null, [h("input", {type: "checkbox", "class": "dexp-mask"}), " Hide table and column names"]),
-      h("div", {"class": "pop-head"}, [h("button", {"class": "tbtn", "data-exp": "png"}, "PNG"),
+      h("div", {"class": "pop-head"}, [h("button", {"class": "tbtn primary", "data-exp": "png"}, "PNG"),   // dark, as board M06
                                        h("button", {"class": "tbtn", "data-exp": "svg"}, "SVG")])
     ])
   ]);
@@ -296,8 +296,8 @@ function showDiagramSelection() {
       var nid = fieldId(s.mkey, t.n, c.n);
       return h("div", {"class": "card fcard withacts " + (c.calc ? "t-column s-calculated" : "t-column"), title: c.n}, [
         h("span", {"class": "bar"}), icon(c.calc ? "calccolumn" : "column", 16),
-        h("span", {"class": "fname" + (c.h ? " hid" : "")}, c.n),
-        h("small", {"class": "inline"}, [dataTypeLabel(c.dt), c.key ? "Key" : ""].filter(Boolean).join(" · ")),
+        h("span", {"class": "fname"}, c.n),
+        h("small", {"class": "inline dtype"}, [dataTypeLabel(c.dt), c.key ? "Key" : ""].filter(Boolean).join(" · ")),
         h("span", {"class": "facts"}, [
           nid ? h("button", {"class": "fact-btn", "data-go-id": nid, title: "Show in lineage",
                              "aria-label": "Show " + c.n + " in the lineage map"}, icon("nav_lineage", 14)) : null,
@@ -311,14 +311,17 @@ function showDiagramSelection() {
       h("span", {"class": "badge " + (t.k === "calcgroup" ? "t-calcgroup" : "t-table")}, dTableKind(t)),
       h("h2", null, [icon(dTableIcon(t), 20, t.k === "calcgroup" ? "t-calcgroup" : "t-table"), t.n]),
       t.d ? h("p", {"class": "muted"}, t.d) : null,
-      paneHead("Columns", t.cols.length),
+      // As board M04 (2 Jan 2027): an icon on each heading, the data type at the row's right end, and
+      // relationship rows that wrap their names, with the cardinality on the right.
+      paneHead("Columns", t.cols.length, "nav_model"),
       h("div", {"class": "pcards"}, t.cols.map(colCard)),
-      paneHead("Relationships", rels.length),
+      paneHead("Relationships", rels.length, "relationship"),
       h("div", {"class": "pcards"}, rels.length ? rels.map(function (r) {
-        return h("div", {"class": "card fcard", style: "--c:var(--model)"}, [
-          h("span", {"class": "bar"}), icon("relationship", 16),
+        return h("div", {"class": "card fcard drelrow", style: "--c:var(--model)"}, [
+          h("span", {"class": "bar"}),
           h("span", {"class": "fname"}, r.f[0] + "[" + r.f[1] + "] → " + r.t[0] + "[" + r.t[1] + "]"),
-          h("small", null, (r.fc === "many" ? "many" : "one") + " → " + (r.tc === "many" ? "many" : "one"))
+          h("small", null, (r.fc === "many" ? "many" : "one") + " → " + (r.tc === "many" ? "many" : "one") +
+                           (r.active ? "" : " · inactive"))
         ]);
       }) : h("p", {"class": "muted"}, "This table has no relationships."))
     ]);
@@ -344,17 +347,30 @@ function showDiagramSelection() {
   };
   var cardinality = (r.fc === "many" ? "Many" : "One") + " to " + (r.tc === "many" ? "many" : "one");
   var cardSymbols = "(" + (r.fc === "many" ? "*" : "1") + ":" + (r.tc === "many" ? "*" : "1") + ")";
+  // Board M05 (2 Jan 2027): the two columns as cards, the cardinality and the filter direction as plain lines
+  // under them, and for an inactive relationship a note on how DAX uses it and which one is active.
+  var line = function (text) { return h("div", {"class": "rel-line"}, [h("span", {"class": "rel-tick", "aria-hidden": "true"}), text]); };
+  var note = null;
+  if (!r.active) {
+    var on = (mm.diagram.rels || []).filter(function (x) {
+      return x !== r && x.active && x.f[0] === r.f[0] && x.f[1] === r.f[1];
+    })[0];
+    note = h("div", {"class": "rel-note", role: "note"}, [icon("ui_info", 15),
+      h("span", null, "Inactive: DAX uses it only through USERELATIONSHIP." +
+        (on ? " " + on.f[0] + " \u2192 " + on.t[0] + " on the same column is the active one." : ""))]);
+  }
   fill($("mdPanel"), [
     h("span", {"class": "badge k-model"}, "Relationship"),
-    h("h2", null, [icon("relationship", 20, "k-model"), r.f[0] + " → " + r.t[0],
+    // the relationship icon in the text colour, as board M05 (2 Jan 2027)
+    h("h2", null, [icon("relationship", 20, "is-emph"), r.f[0] + " → " + r.t[0],
                    r.active ? null : h("span", {"class": "tag bad"}, "Inactive")]),
     h("div", {"class": "relform"}, [
       card(r.f[1], "column", "var(--column)", r.f[0]),
-      card(cardinality, "relationship", "var(--model)", cardSymbols, "Cardinality: " + cardinality + " " + cardSymbols),
+      line(cardinality + " " + cardSymbols),
       card(r.t[1], "column", "var(--column)", r.t[0]),
-      card((r.both ? "Both" : "Single") + " filter direction", r.both ? "arrow_both" : "arrow_one", "var(--page)", "",
-           "Filter direction: " + (r.both ? "Both" : "Single"))
-    ])
+      line((r.both ? "Both" : "Single") + " filter direction")
+    ]),
+    note
   ]);
 }
 var DTYPE_LABEL = {int64: "Int64", double: "Double", decimal: "Decimal", string: "String",
@@ -372,7 +388,7 @@ function fieldId(mkey, table, name) { return FIELD_ID[mkey + "\u241e" + table + 
 state.dZoom = 1;
 function applyDiagramZoom() {
   var z = state.dZoom;
-  $("mdZLevel").textContent = Math.round(z * 100) + "%";
+  zoomUi("md", z);
   $("mdDiagram").querySelectorAll(".dwrap").forEach(function (w) {
     var cv = w.querySelector(".dcanvas");
     cv.style.transform = "scale(" + z + ")";
@@ -386,23 +402,21 @@ function setDiagramZoom(z) {
 }
 $("mdZIn").addEventListener("click", function () { setDiagramZoom(state.dZoom * 1.25); });
 $("mdZOut").addEventListener("click", function () { setDiagramZoom(state.dZoom / 1.25); });
-$("mdZLevel").addEventListener("click", function () { setDiagramZoom(1); });
-/* Fit: every diagram as wide as the pane allows; a single diagram also fits the pane's height. */
+$("mdZSlider").addEventListener("input", function () { setDiagramZoom(+this.value / 100); });
+/* Fit: every model's diagram fits its card's width, at most 100%, centred; the card is as tall as what it holds.
+   On phones (board VH23) the diagram opens at 40% or more so its tables can be read, and you drag to move round it. */
 function fitDiagram() {
-  var sc = $("modelScroll"), r0 = sc.getBoundingClientRect(), z = 2;
+  var z = 1;
   var ws = Array.prototype.filter.call($("mdDiagram").querySelectorAll(".dwrap"), function (w) { return w.offsetParent; });
   if (!ws.length) return;
   ws.forEach(function (w) {
-    var left = w.getBoundingClientRect().left - r0.left + sc.scrollLeft;
-    z = Math.min(z, (sc.clientWidth - 2 * left - 4) / +w.getAttribute("data-w"));
+    var pan = w.parentNode, cs = getComputedStyle(pan);
+    var room = pan.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    z = Math.min(z, room / +w.getAttribute("data-w"));
   });
-  if (ws.length === 1) {
-    var w = ws[0], r = w.getBoundingClientRect(), left = r.left - r0.left + sc.scrollLeft;
-    var top = r.top - r0.top + sc.scrollTop;
-    z = Math.min(z, (sc.clientHeight - top - left - 4) / +w.getAttribute("data-h"));
-  }
+  if (window.matchMedia && window.matchMedia("(max-width: 600px)").matches) z = Math.max(z, 0.4);
   setDiagramZoom(Math.min(z, 1));
-  sc.scrollTo(0, 0);
+  ws.forEach(function (w) { w.parentNode.scrollTo(0, 0); });
 }
 $("mdZFit").addEventListener("click", fitDiagram);
 function cssq(v) { return (window.CSS && CSS.escape) ? CSS.escape(v) : String(v).replace(/"/g, '\\"'); }
@@ -413,11 +427,12 @@ function setModelMode(mode) {
   $("mdList").setAttribute("aria-pressed", String(mode === "list"));
   $("mdDiag").setAttribute("aria-pressed", String(mode === "diagram"));
   $("modelDoc").hidden = mode === "diagram";
+  $("modelScroll").classList.toggle("dmode", mode === "diagram");
   $("mdDiagram").hidden = mode !== "diagram";
   $("mdZoom").hidden = mode !== "diagram";
   $("mdSide").hidden = mode !== "diagram";
   $("mdTypes").hidden = mode === "diagram" || openTab() !== "model";
-  $("mdViewBox").hidden = openTab() !== "model";
+  if (typeof syncFilters === "function") syncFilters();
   syncMdView();
   if (mode === "diagram") buildDiagram();
 }

@@ -20,7 +20,12 @@ async function check(browser, file) {
   if (ws) {                                // a workspace opens on its overview
     await step("workspace card", () => page.click("#wsSvg g.wi.k-model"));
     await step("workspace search", async () => { await page.fill("#q", "a"); await page.press("#q", "Enter"); await page.press("#q", "Escape"); });
-    await step("item filter", async () => { await page.click('#wsTypes button[data-k="report"]'); await page.click("#wsTypes .t-all"); });
+    await step("item filter", async () => {           // the kinds sit in the Filters line under the title row
+      await page.click("#fltBtn");
+      await page.click('#wsTypes button[data-k="report"]');
+      await page.click("#wsTypes .t-all");
+      await page.click("#fltBtn");
+    });
     await step("scope menu", async () => {
       await page.click("#scopeBtn");
       await page.fill("#scopeFind", "a");
@@ -33,19 +38,47 @@ async function check(browser, file) {
     await step("select all again", async () => { await page.click("#scopeBtn"); await page.click("#scopeAll"); await page.click("body"); });
     await step("open lineage", () => page.click('.rail button[data-tab="graph"]'));
   }
-  await step("appearance", async () => {
-    await page.click("#themeBtn"); await page.click("#thDark"); await page.click("#icMono");
-    await page.click("#icColour"); await page.click("#thLight"); await page.keyboard.press("Escape");
+  // Settings (30 Dec): the view's gear opens its page; Appearance is a page of its own; back to the view.
+  await step("settings", async () => {
+    await page.click("#setBtn");
+    await page.click('label.tb-setrow:has(#optUnused)'); await page.click('label.tb-setrow:has(#optUnused)');
+    await page.click('#setNav [data-set="appearance"]');
+    for (const v of ["dark", "light", "system"]) await page.click(`label.tb-pick__item:has(input[name="setTheme"][value="${v}"])`);
+    for (const v of ["mono", "colour"]) await page.click(`label.tb-pick__item:has(input[name="setIcons"][value="${v}"])`);
+    await page.click("#setBackTo");
   });
   await step("select a card", () => page.click("#svg g.n"));
   await step("density", async () => { await page.click("#dDetailed"); await page.click("#dCompact"); });
   await step("fit", () => page.click("#zFit"));
+  // View headers (1 Jan 2027): Filters opens the line of kinds under the title row; the map's zoom is a slider.
+  await step("filters line", async () => {
+    await page.click("#fltBtn");
+    await page.click('#types button:not(.t-all)');
+    await page.click("#types .t-all");
+    await page.click("#fltBtn");
+  });
+  const slide = (sel, v) => page.$eval(sel, (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }, v);
+  await step("zoom slider", async () => { await slide("#zSlider", "60"); await page.click("#zIn"); await page.click("#zOut"); });
   await step("search", async () => { await page.fill("#q", "a"); await page.press("#q", "Enter"); await page.press("#q", "Escape"); });
   await step("graph view", async () => {
     await page.click("#lnGraph"); await page.waitForTimeout(800);
     await page.mouse.move(700, 500); await page.mouse.wheel(0, -300);
-    await page.check("#gLocal"); await page.click('#gDepthSeg button[data-depth="1"]'); await page.uncheck("#gLocal");
+    // Local is a toggle button in the Graph toolbar (2 Jan 2027); its steps work only while it is on.
+    await page.click("#gLocal"); await page.click('#gDepthSeg button[data-depth="1"]'); await page.click("#gLocal");
     await page.click("#zFit"); await page.click("#lnMap");
+  });
+  await step("dock toolbar", async () => {
+    await page.click("#mapTools .mt-dock");
+    await page.waitForSelector("#mapDockPop:not([hidden])");
+    await page.click('#mapDockPop [data-dock-at="bottom"]');
+    await page.click("#mapTools .mt-dock");
+    await page.click('#mapDockPop [data-dock-at="center"]');
+  });
+  await step("copy summary menu", async () => {
+    await page.click('.rail button[data-tab="sum"]');
+    await page.click("#sumActs .sum-more");
+    await page.waitForSelector("#sumMenu:not([hidden])");
+    await page.click("#viewTitle");
   });
   for (const tab of ["model", "report", "health", "ai", "sum", "graph"].concat(ws ? ["ws"] : [])) {
     await step(`open ${tab}`, () => page.click(`.rail button[data-tab="${tab}"]`));
@@ -126,13 +159,17 @@ async function check(browser, file) {
   await step("summary", async () => {
     await page.click('.rail button[data-tab="sum"]');
     if (!(await page.$("#sumDoc .hstat"))) throw new Error("no figures");
-    await page.click("#sumDoc .tbtn:nth-of-type(2)");
-    await page.waitForSelector("#sumDoc .tbtn:has-text('Copied'), #toast", { timeout: 3000 });
+    await page.click("#sumActs .sum-copy");             // one Copy summary split button in the title row
+    await page.waitForSelector("#sumActs .sum-copy:has-text('Copied'), #toast", { timeout: 3000 });
   });
   await step("model diagram", async () => {
     await page.click('.rail button[data-tab="model"]');
     await page.click("#mdDiag");
+    await page.click("#mdZIn");
+    await slide("#mdZSlider", "80");
+    await page.click("#mdZOut");
     await page.click("#mdZFit");
+    await page.click("#mdDiagram .dfold"); await page.click("#mdDiagram .dfold");
     await page.click("#mdList");
   });
   await step("about", async () => { await page.click("#aboutBtn"); await page.keyboard.press("Escape"); });

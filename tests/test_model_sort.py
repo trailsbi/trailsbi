@@ -82,7 +82,7 @@ def test_a_table_says_the_number_it_is_sorted_by(tmp_path):
 
 def test_the_views_have_the_options(fixtures, build):
     page = build(fixtures / "Shop")[0].read_text(encoding="utf-8")
-    # Sort by is its own menu like View options, never the native picker (the user, 28 Dec 2026).
+    # Sort by is its own menu, never the native picker (the user, 28 Dec 2026).
     assert '<select id="mdSort"' not in page and 'id="mdSortPop"' in page
     for value, label in (
         ("", "Model order"),
@@ -92,7 +92,8 @@ def test_the_views_have_the_options(fixtures, build):
         ("measures", "Measures"),
     ):
         assert f'["{value}", "{label}"]' in page
-    assert '<input type="checkbox" id="rpOther" checked>' in page  # non-data visuals show at first
+    # Settings > Reports (30 Dec): non-data visuals show at first.
+    assert '<input type="checkbox" role="switch" class="setsw" id="rpOther" checked>' in page
 
 
 def test_sorting_by_calculated_columns_keeps_each_table_a_table(tmp_path):

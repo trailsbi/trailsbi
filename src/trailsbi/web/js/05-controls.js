@@ -72,25 +72,16 @@ function syncControls() {
     b.setAttribute("aria-pressed", String(on));
     b.title = b.dataset.label;
   });
-  ["dCompact", "dDetailed"].forEach(function (id) {
-    var on = (id === "dCompact") === (state.dense === "compact");
-    $(id).classList.toggle("on", on);
-    $(id).setAttribute("aria-pressed", String(on));
+  // Compact and Detailed, in the map toolbar of Lineage and of Workspace.
+  document.querySelectorAll("[data-dense]").forEach(function (b) {
+    var on = b.getAttribute("data-dense") === state.dense;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
   });
   $("optUnused").checked = state.hideUnused;
   $("optAuto").checked = state.hideAuto;
   $("optHidden").checked = state.hideHidden;
   $("optHome").checked = !!state.showHome;
-  var changed = (state.hideUnused ? 1 : 0) + (state.hideAuto ? 0 : 1) + (state.hideHidden ? 1 : 0) + (state.showHome ? 1 : 0);
-  fill($("viewBtn"), viewButtonKids(changed));
-  $("viewBtn").title = changed ? changed + " view option" + (changed === 1 ? "" : "s") + " changed from the default" : "View options";
-}
-/* The "View options" button: eye, label, how many options differ from the default, chevron. */
-function viewButtonKids(changed) {
-  // On phones the label and chevron go and the eye stays, in a square button; aria-label keeps the name.
-  ["viewBtn", "rpViewBtn", "mdViewBtn", "hvViewBtn"].forEach(function (id) { if ($(id)) $(id).setAttribute("aria-label", "View options"); });
-  return [icon("ui_eye", 15), h("span", {"class": "vlabel"}, "View options"), h("span", {"class": "vcount"}, changed || ""),
-          icon("ui_chev", 14, "chev")];
 }
 function setDensity(mode) {
   if (state.dense === mode) return;
@@ -101,8 +92,9 @@ function setDensity(mode) {
   render();
   if (WORKSPACE) wsRender();
 }
-$("dCompact").addEventListener("click", function () { setDensity("compact"); });
-$("dDetailed").addEventListener("click", function () { setDensity("detailed"); });
+document.querySelectorAll("[data-dense]").forEach(function (b) {
+  b.addEventListener("click", function () { setDensity(b.getAttribute("data-dense")); });
+});
 $("optUnused").addEventListener("change", function (e) { state.hideUnused = e.target.checked; syncControls(); render(); });
 $("optAuto").addEventListener("change", function (e) { state.hideAuto = e.target.checked; syncControls(); render(); });
 $("optHidden").addEventListener("change", function (e) { state.hideHidden = e.target.checked; syncControls(); render(); });
@@ -112,16 +104,30 @@ $("about").addEventListener("click", function (e) { if (e.target === this) this.
 $("optHome").addEventListener("change", function (e) {
   state.showHome = e.target.checked; wireEdges(state.showHome); syncControls(); render();
 });
+/* The map toolbar's zoom slider (view headers, approved 1 Jan 2027): it shows the zoom as a percentage, and its
+   title says it. */
+function zoomUi(pre, k) {
+  var s = $(pre + "ZSlider");
+  if (!s) return;
+  var pct = Math.round(k * 100);
+  s.value = String(Math.max(+s.min, Math.min(+s.max, pct)));
+  s.title = "Zoom level, " + pct + "%";
+  s.setAttribute("aria-valuetext", pct + "%");
+  s.style.setProperty("--pct", Math.round((+s.value - +s.min) / (+s.max - +s.min) * 100) + "%");
+}
 function setZoom(z) {
   state.zoom = Math.max(0.2, Math.min(2, z));
-  $("zLevel").textContent = Math.round(state.zoom * 100) + "%";
+  zoomUi("z", state.zoom);
   sizeSvg();
 }
 /* The zoom buttons act on whichever lineage view is showing: the map or the graph. */
 function graphZoomBtn(f) { graphZoomAt(f, GV.w / 2, GV.h / 2); }
 $("zIn").addEventListener("click", function () { if (graphOn()) graphZoomBtn(1.25); else setZoom(state.zoom * 1.25); });
 $("zOut").addEventListener("click", function () { if (graphOn()) graphZoomBtn(1 / 1.25); else setZoom(state.zoom / 1.25); });
-$("zLevel").addEventListener("click", function () { if (graphOn()) graphZoomBtn(1 / GV.k); else setZoom(1); });
+$("zSlider").addEventListener("input", function () {
+  var k = +this.value / 100;
+  if (graphOn()) graphZoomBtn(k / GV.k); else setZoom(k);
+});
 /* Fit: the largest zoom at which the whole lineage is visible without scrolling. */
 function fitLineage() {
   var cv = $("canvas");
@@ -176,6 +182,10 @@ function phonePop(pop) {
     set("top", "auto");
     set("bottom", Math.max(8, Math.round(vh - ft + 6)) + "px");
     set("max-height", Math.max(160, Math.round(ft - 14)) + "px");
+  } else if (o.bottom > vh * 0.6 && o.top - 14 > vh - o.bottom) {   // low on the screen: open above the control
+    set("top", "auto");
+    set("bottom", Math.round(vh - o.top + 6) + "px");
+    set("max-height", Math.max(160, Math.round(o.top - 14)) + "px");
   } else {
     var top = Math.round(o.bottom + 6);
     set("top", top + "px");
@@ -216,13 +226,20 @@ function watchPops(root) {
 }
 watchPops(document.body);
 
-/* toolbar menus (View options): one open at a time, close on outside click or Esc */
+/* toolbar menus (Scope, Sort by): one open at a time, close on outside click or Esc */
 function closeMenus(except) {
-  if (except !== "appearPop" && !$("appearPop").hidden) openAppearance(false);
-  [["viewPop", "viewBtn"], ["mdViewPop", "mdViewBtn"], ["mdSortPop", "mdSortBtn"], ["rpViewPop", "rpViewBtn"], ["hvViewPop", "hvViewBtn"], ["scopePop", "scopeBtn"]].forEach(function (m) {
+  [["mdSortPop", "mdSortBtn"], ["scopePop", "scopeBtn"]].forEach(function (m) {
     if (m[0] === except || $(m[0]).hidden) return;
     $(m[0]).hidden = true;
     $(m[1]).setAttribute("aria-expanded", "false");
+    if (m[0] === "scopePop") document.querySelector(".tb-sidebar").classList.remove("scope-open");
+  });
+  document.querySelectorAll(".dock-pop").forEach(function (p) {     // Dock, at the end of each canvas toolbar
+    if (p.hidden || p.id === except) return;
+    p.hidden = true;
+    var b = document.querySelector('[aria-controls="' + p.id + '"]');
+    if (b) b.setAttribute("aria-expanded", "false");
+    if (p.closest(".maptools")) p.closest(".maptools").classList.remove("dock-open");
   });
   document.querySelectorAll(".dexp-pop").forEach(function (p) {     // one per diagram
     if (p.hidden) return;
@@ -230,20 +247,12 @@ function closeMenus(except) {
     p.parentNode.querySelector(".dexp-btn").setAttribute("aria-expanded", "false");
   });
 }
-$("viewBtn").addEventListener("click", function (e) {
-  e.stopPropagation();
-  var open = $("viewPop").hidden;
-  closeMenus("viewPop");
-  $("viewPop").hidden = !open;
-  $("viewBtn").setAttribute("aria-expanded", String(open));
-});
-$("viewPop").addEventListener("click", function (e) { e.stopPropagation(); });
 document.addEventListener("click", function () { closeMenus(); });
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
-  var open = !$("viewPop").hidden ? "viewBtn" : !$("mdViewPop").hidden ? "mdViewBtn" : !$("rpViewPop").hidden ? "rpViewBtn" :
-             !$("hvViewPop").hidden ? "hvViewBtn" : !$("scopePop").hidden ? "scopeBtn" :
-             !$("mdSortPop").hidden ? "mdSortBtn" : null;
+  var dock = document.querySelector(".dock-pop:not([hidden])");
+  var open = !$("scopePop").hidden ? "scopeBtn" : !$("mdSortPop").hidden ? "mdSortBtn" : null;
+  if (dock) { var db = document.querySelector('[aria-controls="' + dock.id + '"]'); closeMenus(); if (db) db.focus(); return; }
   if (open) { closeMenus(); $(open).focus(); return; }
   var t = e.target;
   if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;

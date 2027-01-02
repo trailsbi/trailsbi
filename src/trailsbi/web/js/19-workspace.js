@@ -74,11 +74,6 @@ function syncWsTypes() {
 }
 
 /* ----- scope picker ----- */
-function scopeShort() {
-  var nm = state.scopeModels.size, nr = state.scopeReports.size;
-  if (scopeIsAll()) return "all";
-  return plural(nm, "model", "models") + ", " + plural(nr, "report", "reports");
-}
 function scopeLabel() {
   var nm = state.scopeModels.size, nr = state.scopeReports.size;
   if (scopeIsAll()) return "all semantic models and reports";
@@ -129,6 +124,7 @@ function fillScopeList() {
         away ? h("span", {"class": "muted"}, hlKids(r.space, q)) : null]));
     });
   }
+  var away = 0;                                          // reports of a workspace with no models of its own
   if (SPACES.length > 1) {                               // one group per workspace
     SPACES.forEach(function (sp) {
       var ms = MODELS.filter(function (m) { return m.space === sp; });
@@ -136,10 +132,15 @@ function fillScopeList() {
       var spOk = !!q && hit(sp), rows = [];
       ms.forEach(function (m) { modelRows(m, rows, spOk); });
       var elsewhere = rs.filter(function (r) { var m = MODEL_BY_KEY.get(r.model); return m && m.space !== sp; });
+      // A workspace with no semantic models gets no row: its reports sit under their models, and the menu's
+      // foot says so (the Scope boards, 2 Jan 2027).
+      if (!ms.length) { away += elsewhere.length; return; }
       if (!rows.length && !spOk && !elsewhere.some(function (r) { return hit(r.name); })) return;
       if (spOk) rs.forEach(function (r) { if (SCOPE_SHOWN.reports.indexOf(r.key) < 0) SCOPE_SHOWN.reports.push(r.key); });
+      // The workspace box follows what is listed under it: its models and their reports.
       var keys = ms.map(function (m) { return state.scopeModels.has(m.key); })
-        .concat(rs.map(function (r) { return state.scopeReports.has(r.key); }));
+        .concat([].concat.apply([], ms.map(function (m) { return byModel[m.key] || []; }))
+          .map(function (r) { return state.scopeReports.has(r.key); }));
       var on = keys.filter(Boolean).length;
       var cb = box("data-s", sp, on > 0 && on === keys.length);
       spBoxes.push([cb, on > 0 && on < keys.length]);
@@ -168,6 +169,9 @@ function fillScopeList() {
   }
   $("scopeList").classList.toggle("by-space", SPACES.length > 1);
   fill($("scopeList"), out.length ? out : h("p", {"class": "pop-none"}, "Nothing matches “" + state.scopeFind + "”."));
+  $("scopeFoot").hidden = !away;
+  fill($("scopeFoot"), away ? plural(away, "report", "reports") + " here " + (away === 1 ? "is" : "are") + " listed under " +
+    (away === 1 ? "its semantic model" : "their semantic models") + " in another workspace." : null);
   spBoxes.forEach(function (x) { x[0].indeterminate = x[1]; });
   boxes.forEach(function (x) {                            // a model with only some of its reports
     var on = x[1].filter(function (r) { return state.scopeReports.has(r.key); }).length;
@@ -188,15 +192,19 @@ function buildScopePop() {
         h("div", {"class": "pop-find"}, [icon("ui_search", 14, "is-muted"),
           h("input", {id: "scopeFind", type: "text", placeholder: "Find a model or report",
                       "aria-label": "Find a semantic model or report", autocomplete: "off", spellcheck: "false"})]),
-        h("div", {"class": "pop-head"}, [
+        // Select all and Clear on the left, Save Scope the dark button at the row's right end, and the count on
+        // its own line under them (the Scope boards, 2 Jan 2027).
+        h("div", {"class": "pop-head sc-head"}, [
           h("button", {"class": "tbtn", id: "scopeAll", "data-sc": "all"}, "Select all"),
           h("button", {"class": "tbtn", id: "scopeNone", "data-sc": "none"}, "Clear"),
-          h("button", {"class": "tbtn", id: "scopeSave",
-                       title: "Save this scope as a filter file, to build just these with trailsbi --filter"}, "Save Scope"),
-          h("span", {"class": "muted", id: "scopeCount"})
-        ])
+          // A filter file's scope picks within a workspace folder, so a single project's run has no Save Scope.
+          WORKSPACE ? h("button", {"class": "tbtn primary", id: "scopeSave",
+                       title: "Save this scope as a filter file, to build just these with trailsbi --filter"}, "Save Scope") : null
+        ]),
+        h("p", {"class": "muted sc-count", id: "scopeCount"})
       ]),
-      h("div", {id: "scopeList"})
+      h("div", {id: "scopeList"}),
+      h("p", {id: "scopeFoot", "class": "sc-foot", hidden: true})
     ]);
   }
   $("scopeFind").value = state.scopeFind || "";
@@ -206,9 +214,17 @@ function buildScopePop() {
    build. The same file holds Cleanup's marks when there are any (see fileJson). */
 function scopeJson() { return fileJson(true); }
 function syncScope() {
-  if (!WORKSPACE) return;
-  fill($("scopeBtn"), [icon("ui_scope", 15), h("span", {"class": "vlabel"}, "Scope: " + scopeShort()), icon("ui_chev", 14, "chev")]);
-  $("scopeBtn").setAttribute("aria-label", "Scope: " + scopeShort());
+  // "Scope:" then the model and report icons with their counts, not words, so the sidebar keeps one width (the
+  // Scope boards, 1 Jan 2027); the words are in the tooltip and the label. A dot marks a narrowed scope.
+  var all = scopeIsAll(), nm = all ? MODELS.length : state.scopeModels.size, nr = all ? REPORTS.length : state.scopeReports.size;
+  var words = plural(nm, "semantic model", "semantic models") + " and " + plural(nr, "report", "reports");
+  fill($("scopeBtn"), [icon("ui_scope", 15), all ? null : h("span", {"class": "scope-dot", "aria-hidden": "true"}),
+    h("span", {"class": "vlabel scope-counts", title: "Scope: " + words}, [
+      h("span", {"class": "scope-word", "aria-hidden": "true"}, "Scope:"),
+      h("span", {"class": "scope-n"}, [icon("ws_model", 14, "k-model"), String(nm)]),
+      h("span", {"class": "scope-n"}, [icon("nav_report", 14, "k-report"), String(nr)])]),
+    icon("ui_chev", 14, "chev")]);
+  $("scopeBtn").setAttribute("aria-label", "Scope: " + (all ? "all, " : "") + words);
   $("scopeBtn").title = "Showing " + scopeLabel();
   $("scopeBtn").classList.toggle("narrowed", !scopeIsAll());
   if (!$("scopePop").hidden) buildScopePop();
@@ -230,6 +246,7 @@ function scopeChanged(quiet) {
   applyScopeToDocs();
   if (typeof buildHealth === "function") { buildHealth(); buildAI(); }
   wsRender();
+  if (!WSV.focus && typeof wsEmptyPanel === "function") wsEmptyPanel();   // the pane's scope note follows the scope
   if (quiet) return;
   if (state.focus && !inScope(byId.get(state.focus))) state.focus = null;
   render();
@@ -237,6 +254,9 @@ function scopeChanged(quiet) {
 }
 function setScopePop(open) {
   if (open) closeMenus("scopePop");
+  // Scope sits at the top of the sidebar (view headers, 1 Jan 2027): while its menu is open the sidebar lets it
+  // reach over the view.
+  document.querySelector(".tb-sidebar").classList.toggle("scope-open", open);
   $("scopePop").hidden = !open;
   $("scopeBtn").setAttribute("aria-expanded", String(open));
   if (!open) return;
@@ -275,16 +295,11 @@ $("scopePop").addEventListener("input", function (e) {
 });
 $("scopePop").addEventListener("change", function (e) {
   var cb = e.target, mk = cb.getAttribute("data-m"), rk = cb.getAttribute("data-r"), sk = cb.getAttribute("data-s");
-  if (sk !== null) {                                     // a whole workspace
+  if (sk !== null) {                                     // a whole workspace: its models and the reports under them
     MODELS.forEach(function (m) {
       if (m.space !== sk) return;
-      if (cb.checked) state.scopeModels.add(m.key);
+      if (cb.checked) { state.scopeModels.add(m.key); reportsOfModel(m.key).forEach(function (r) { state.scopeReports.add(r.key); }); }
       else { state.scopeModels.delete(m.key); reportsOfModel(m.key).forEach(function (r) { state.scopeReports.delete(r.key); }); }
-    });
-    REPORTS.forEach(function (r) {
-      if (r.space !== sk) return;
-      if (cb.checked) { state.scopeReports.add(r.key); if (r.model) state.scopeModels.add(r.model); }
-      else state.scopeReports.delete(r.key);
     });
   } else if (mk !== null) {
     var rs = reportsOfModel(mk);
@@ -327,7 +342,7 @@ function wsSizeSvg() {
   if (!WSV.w) return;
   svgEl.setAttribute("width", Math.round(WSV.w * WSV.zoom));
   svgEl.setAttribute("height", Math.round(WSV.h * WSV.zoom));
-  $("wsZLevel").textContent = Math.round(WSV.zoom * 100) + "%";
+  zoomUi("ws", WSV.zoom);
 }
 function wsSetZoom(z) { WSV.zoom = Math.max(0.2, Math.min(2, z)); wsSizeSvg(); }
 function wsFitZoom() {
@@ -338,9 +353,9 @@ function wsFitZoom() {
 }
 $("wsZIn").addEventListener("click", function () { wsSetZoom(WSV.zoom * 1.25); });
 $("wsZOut").addEventListener("click", function () { wsSetZoom(WSV.zoom / 1.25); });
-$("wsZLevel").addEventListener("click", function () { wsSetZoom(1); });
+$("wsZSlider").addEventListener("input", function () { wsSetZoom(+this.value / 100); });
 $("wsZFit").addEventListener("click", wsFitZoom);
-/* Rounded at every corner; the kind's 3px stripe is clipped to it (#wsClip). */
+/* Rounded at every corner. */
 function wsCardPath(w, hh, r) {
   return "M" + r + ",0H" + (w - r) + "A" + r + "," + r + " 0 0 1 " + w + "," + r +
          "V" + (hh - r) + "A" + r + "," + r + " 0 0 1 " + (w - r) + "," + hh +
@@ -472,19 +487,30 @@ function wsTip(it) {
 }
 function wsCard(it, p) {
   var name = it.name || it.label, kids = [], flag = [], flagW = 0;
-  kids.push(sg("path", {"class": "box", d: wsCardPath(WS_W, WS_H, WS_R)}),
-            sg("rect", {"class": "bar", width: 3, height: WS_H, "clip-path": "url(#wsClip)"}));
+  kids.push(sg("path", {"class": "box", d: wsCardPath(WS_W, WS_H, WS_R)}));   // no colored side bar (30 Dec)
   if (state.dense === "compact") {
-    var ca = wsActs(it, (WS_H - 24) / 2);
+    // Compact cards as board W03 (2 Jan 2027): the name in medium weight with the whole card's room, and the
+    // missing-field count on the same red pill as a detailed card. The hover buttons sit over the right end.
+    var ca = wsActs(it, (WS_H - 24) / 2), pillW = 0, pill = [];
+    if (it.missing) {
+      var mt = String(it.missing), py = (WS_H - 18) / 2;
+      pillW = 25 + mt.length * 7;
+      pill = [sg("g", {"class": "wflag"}, [
+        sg("rect", {"class": "wpill", x: WS_W - pillW - 8, y: py, width: pillW, height: 18, rx: 9}),
+        iconG("sev_error", {"class": "fic", transform: "translate(" + (WS_W - pillW - 4) + "," + (py + 2) + ") scale(" + (14 / 24) + ")"}),
+        sg("text", {"class": "flag", x: WS_W - pillW + 13, y: py + 13}, mt),
+        sg("title", null, plural(it.missing, "field", "fields") + " missing from its semantic model")])];
+    }
     kids.push(iconG(it.icon || "db", {"class": "ico", transform: "translate(13," + ((WS_H - 16) / 2) + ") scale(" + (16 / 24) + ")"}),
-              cardText("t1", 37, WS_H / 2 + 4.5, Math.max(40, ca.left - 37 - (it.missing ? 20 : 0)), name));
-    if (it.missing) kids.push(iconG("sev_error", {"class": "fic", transform: "translate(" + (ca.left - 16) + "," + ((WS_H - 14) / 2) + ") scale(" + (14 / 24) + ")"}));
+              cardText("t1 t1-c", 37, WS_H / 2 + 4.5, WS_W - 37 - 10 - (pillW ? pillW + 6 : 0), name), pill);
     kids.push(ca.els);
   } else {
     if (it.missing) {                                     // an error icon with the number of missing fields
       var txt = String(it.missing);
       flagW = 26 + txt.length * 7;
       flag = [sg("g", {"class": "wflag"}, [
+        // on a red pill, as board W01 (1 Jan 2027)
+        sg("rect", {"class": "wpill", x: WS_W - flagW - 4, y: 9, width: 25 + txt.length * 7, height: 18, rx: 9}),
         iconG("sev_error", {"class": "fic", transform: "translate(" + (WS_W - flagW) + ",11) scale(" + (14 / 24) + ")"}),
         sg("text", {"class": "flag", x: WS_W - flagW + 17, y: 22}, txt),
         sg("title", null, plural(it.missing, "field", "fields") + " missing from its semantic model")])];
@@ -501,7 +527,7 @@ function wsCard(it, p) {
               wsCountRow(it), acts.els);
   }
   kids.push(sg("title", null, wsTip(it)));
-  var g = sg("g", {"class": "wi k-" + it.kind, transform: "translate(" + p.x + "," + p.y + ")", tabindex: 0, role: "button",
+  var g = sg("g", {"class": "wi k-" + it.kind + (state.dense === "compact" ? " cmp" : ""), transform: "translate(" + p.x + "," + p.y + ")", tabindex: 0, role: "button",
                    "aria-label": KIND_NAME[it.kind] + ": " + name}, kids);
   g.__id = it.id;
   return g;
@@ -637,17 +663,19 @@ function openItem(id) {
 function itemCard(id) {
   var it = ITEM_BY_ID.get(id);
   if (!it) return null;
+  // In Details a report's row names just its workspace, as board W02 (2 Jan 2027): the list's heading says what it is.
+  var line = it.kind === "report" && it.space ? it.space : itemLine(it);
   return h("a", {"class": "card fcard k-" + it.kind, "data-item": id, href: "#", title: (it.name || it.label) + " · " + itemLine(it)}, [
     h("span", {"class": "bar"}), icon(it.icon || "db", 16, "k-" + it.kind),
-    h("span", {"class": "fname"}, it.name || it.label), h("small", null, itemLine(it))
+    h("span", {"class": "fname"}, it.name || it.label), h("small", null, line)
   ]);
 }
-function itemList(title, ids, hint) {
+function itemList(title, ids, hint, headIcon) {
   ids = (ids || []).slice().sort(function (a, b) {
     var x = ITEM_BY_ID.get(a), y = ITEM_BY_ID.get(b);
     return (x ? x.label : a).localeCompare(y ? y.label : b);
   });
-  return [paneHead(title, ids.length),
+  return [paneHead(title, ids.length, headIcon),
           ids.length ? h("div", {"class": "pcards"}, ids.map(itemCard)) : h("div", {"class": "muted"}, hint)];
 }
 function wsShowPanel(id) {
@@ -663,14 +691,15 @@ function wsShowPanel(id) {
   if (!itemInScope(it))
     out.push(h("div", {"class": "note"}, "Out of scope: the other views leave it out until you add it under Scope."));
   if (it.props && it.props.length)
-    out.push(h("table", {"class": "kv"}, it.props.map(function (p) { return h("tr", null, [h("th", null, p[0]), h("td", null, p[1])]); })));
-  if (it.kind === "source") out.push(itemList("Read by semantic models", IOUT.get(id), "None"));
+    out.push(h("table", {"class": "kv"}, it.props.map(function (p) {
+      return h("tr", null, [h("th", null, p[0]), h("td", null, p[0] === "Storage mode" ? caps(p[1]) : p[1])]); })));
+  if (it.kind === "source") out.push(itemList("Read by semantic models", IOUT.get(id), "None", "ui_down"));
   if (it.kind === "model" || it.kind === "external") {
     var up = IIN.get(id) || [];
-    if (it.kind === "model" || up.length) out.push(itemList("Reads from", up, it.live ? "A live connection: the data sources are in the published model." : "No data sources found in its Power Query code."));
-    out.push(itemList("Used by", IOUT.get(id), "No reports in this folder."));
+    if (it.kind === "model" || up.length) out.push(itemList("Reads from", up, it.live ? "A live connection: the data sources are in the published model." : "No data sources found in its Power Query code.", "ui_up"));
+    out.push(itemList("Used by", IOUT.get(id), "No reports in this folder.", "ui_down"));
   }
-  if (it.kind === "report") out.push(itemList("Semantic model", IIN.get(id), "Unknown"));
+  if (it.kind === "report") out.push(itemList("Semantic model", IIN.get(id), "Unknown", "ui_up"));
   fill($("wsPanel"), out);
   $("wsPanel").scrollTop = 0;
   $("wsRailItem").textContent = "· " + trunc(it.name || it.label, 40);
@@ -681,8 +710,8 @@ function wsEmptyPanel() {
   var missing = ITEMS.reduce(function (a, i) { return a + (i.missing || 0); }, 0);
   var unused = ITEMS.filter(function (i) { return i.kind === "model" && !(i.reports || []).length; }).length;
   var out = [];
-  if (!scopeIsAll()) out.push(h("div", {"class": "note"}, ["Showing " + scopeLabel() + ". Use ", h("b", null, "Scope"),
-    " above to add or remove semantic models and reports."]));
+  if (!scopeIsAll()) out.push(h("div", {"class": "note scope-note"}, [icon("ui_info", 14, "is-muted"),
+    h("span", null, ["Showing " + scopeLabel() + ". Use ", h("b", null, "Scope"), " above to add or remove them."])]));
   out.push(h("div", {"class": "empty"}, [h("b", null, "Select a data source, semantic model or report."),
     "Its connections light up and this pane lists its details. The buttons on each card open it in Lineage, Model or the report pages."]));
   out.push(h("table", {"class": "kv"}, [
@@ -773,5 +802,5 @@ function wsApplySearch() {
 if (WORKSPACE) {
   document.querySelector('.rail button[data-tab="ws"]').hidden = false;
   syncWsTypes();
-  syncScope();
 }
+syncScope();

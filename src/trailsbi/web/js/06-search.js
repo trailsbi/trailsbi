@@ -8,11 +8,15 @@ var PLACEHOLDER = {
   health: "Search rules, models, tables, columns and measures",
   ai: "Search rules, models, tables, columns and measures"
 };
-function openTab() { var b = document.querySelector(".rail button.on"); return b ? b.dataset.tab : "graph"; }
+function openTab() {
+  if ($("tab-set") && $("tab-set").classList.contains("on")) return "set";   // Settings (22-settings.js)
+  var b = document.querySelector(".rail button.on[data-tab]"); return b ? b.dataset.tab : "graph";
+}
 function updateSearchUi() {
   var tab = openTab();
   $("q").placeholder = PLACEHOLDER[tab] || "";
-  document.querySelector(".gsearch").style.visibility = PLACEHOLDER[tab] ? "" : "hidden";   // the Summary has no search
+  document.querySelector(".gsearch").style.visibility = PLACEHOLDER[tab] ? "" : "hidden";   // Summary and Settings have no search
+  if ($("qOpen")) $("qOpen").style.visibility = PLACEHOLDER[tab] ? "" : "hidden";        // nor its phone button (board ST10)
   var q = state.query, n = hits.length;
   if (tab === "report") { n = RHITS.length; }
   if (tab === "model") { n = MHITS.length; }

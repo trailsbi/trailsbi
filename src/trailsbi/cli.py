@@ -14,6 +14,7 @@ from dataclasses import replace
 from io import StringIO
 from pathlib import Path
 
+from . import last_run
 from .ai_readiness import ai_readiness
 from .brand import PARTNER_LINE, PRODUCT, VERSION
 from .diff_command import DiffError, diff_command
@@ -588,6 +589,12 @@ def _build(
     }
     if summary:
         meta["filter"] = summary
+    if (
+        rec.root and rec.fault is None
+    ):  # saved runs: the tiles say how their counts changed since the last one
+        last = last_run.compare(rec.root, rec.project, rec.doc)
+        if last:
+            meta["lastRun"] = last
     extra = None
     if workspace:
         meta["scope"] = default_scope(graph, models, reports, chosen or scope_all)

@@ -424,10 +424,9 @@ function nodeCard(n, p) {
             (n.sub === "report" ? "\nDefined in the report " + (n.reportname || "") + ", not the semantic model" : "") +
             (n.page ? "\nPage: " + n.page : "") +
             (mk.length ? "\n" + mk.map(function (x) { return x[1]; }).join(" · ") : "");
-  // The Cards board (26 Dec 2026): a white card with a hairline border, rounded 10px, and a 3px stripe of its
-  // kind's colour down the left, clipped to the card's corners.
-  var kids = [sg("path", {"class": "box", d: CARD_PATH}),
-              sg("rect", {"class": "bar", width: 3, height: NODE_H, "clip-path": "url(#cardClip)"})];
+  // The Cards board: a white card with a hairline border, rounded 10px. No colored side bar (30 Dec): the
+  // entity icon alone names the kind.
+  var kids = [sg("path", {"class": "box", d: CARD_PATH})];
   if (state.dense === "compact") {
     // One line: a 15px icon, the name, and a visual's type at the right end.
     var ca = cardActions(n, NODE_W - 6, (NODE_H - 22) / 2);
@@ -464,7 +463,6 @@ function nodeCard(n, p) {
 function render() {
   L = layout();
   var out = [];
-  out.push(sg("defs", null, sg("clipPath", {id: "cardClip"}, sg("path", {d: CARD_PATH}))));
   L.heads.forEach(function (hd) {
     out.push(sg("text", {"class": "colhead", x: hd.x, y: hd.y}, [hd.label + " ", sg("tspan", {"class": "cnt"}, hd.count)]));
   });

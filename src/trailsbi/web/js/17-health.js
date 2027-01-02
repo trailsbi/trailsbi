@@ -267,6 +267,23 @@ function ruleItemsInView(r) {
     return true;
   });
 }
+/* How a tile's count changed since the last saved run of this project and selection (the design system's
+   tb-kpi__change), or null: on a first run, with --no-save, or when a scope, search or filter narrows what the
+   tile counts (its number then differs from the whole run's). kind: "problem" (errors and warnings: up is worse),
+   "score" (readiness points: up is better), anything else stays gray. */
+function lastRunChange(group, key, shown, kind) {
+  var L = D.meta.lastRun;
+  if (!L || !L.then || !L.now || !L.then[group] || !L.now[group]) return null;
+  var was = L.then[group][key], now = L.now[group][key];
+  if (was == null || now == null || now !== shown) return null;
+  var d = now - was, n = Math.abs(d), txt, tone = "";
+  if (!d) txt = "Same as last run";
+  else if (kind === "score") txt = n + (n === 1 ? " point " : " points ") + (d > 0 ? "up" : "down") + " since last run";
+  else txt = n + (d > 0 ? " more" : " fewer") + " than last run";
+  if (d && kind === "problem") tone = d > 0 ? " tb-kpi__change--worse" : " tb-kpi__change--better";
+  if (d && kind === "score") tone = d > 0 ? " tb-kpi__change--better" : " tb-kpi__change--worse";
+  return h("span", {"class": "tb-kpi__change hchange" + tone, title: "Since run " + L.number + ", " + L.when}, txt);
+}
 function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
   syncRuleNav(docId, rules, withScore);
   rules = rules.filter(function (r) { return r.checked; }).map(function (r) {
@@ -274,6 +291,7 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
     return kept.length === r.items.length ? r : Object.assign({}, r, {items: kept});
   });
   var tally = {1: 0, 2: 0, 3: 0}, passed = 0, scored = 0, scoredPassed = 0, q = state.query;
+  var area = docId === "aiDoc" ? "ai" : "health";
   rules.forEach(function (r) {
     if (!r.items.length) passed++;
     if (r.scored === false) return;
@@ -300,7 +318,8 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
                     "stroke-dasharray": score + " 100", transform: "rotate(-90 28 28)"})]);
     stats.push(h("div", {"class": "hstat card plain hscore", "data-k": "score", style: "--c:" + sc,
                          title: "Share of scored rules with no findings. It checks how the model is set up, not whether Copilot answers correctly."},
-      [h("span", {"class": "bar"}), ring, h("span", {"class": "hstat-t"}, [h("b", null, score + "%"), h("small", null, "structural readiness")]),
+      [h("span", {"class": "bar"}), ring, h("span", {"class": "hstat-t"}, [h("b", null, score + "%"), h("small", null, "structural readiness"),
+        lastRunChange("ai", "score", score, "score")]),
        // Its help sits behind an info icon in the tile's corner (the design system's tb-kpi__hint), shown under the tiles.
        catNotes && catNotes[""] ? h("button", {"class": "tb-hint tb-kpi__hint hscore-hint", type: "button", "aria-expanded": String(!!state.aiHint),
          "aria-controls": "aiScoreHint", "aria-label": "About structural readiness", title: "About structural readiness"}, icon("ui_info", 14, "tb-icon")) : null]));
@@ -309,12 +328,14 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
     var sv = HSEV[x[0]], n = tally[x[0]];
     stats.push(h("button", {"class": "hstat card" + (sevSet.has(x[0]) ? " on" : "") + (n ? "" : " zero"), "data-sev": x[0], "data-k": x[1], style: "--c:" + sv.c},
       [h("span", {"class": "bar"}), h("b", null, n), h("small", {"class": "tb-kpi__label", title: plural(n, x[1], x[1] + (x[0] === 1 ? "" : "s"))},
-        [icon(sv.ic, 14, "tb-icon"), h("span", {"class": "tb-sev__word"}, x[1] + (x[0] === 1 || n === 1 ? "" : "s"))])]));
+        [icon(sv.ic, 14, "tb-icon"), h("span", {"class": "tb-sev__word"}, x[1] + (x[0] === 1 || n === 1 ? "" : "s"))]),
+       lastRunChange(area, x[1], n, x[0] === 1 ? "" : "problem")]));
   });
   if (!state.issueEntity)
     stats.push(h("div", {"class": "hstat card plain", "data-k": "pass", style: "--c:var(--column)"},
       [h("span", {"class": "bar"}), h("b", null, passed), h("small", {"class": "tb-kpi__label", title: plural(passed, "rule", "rules") + " passed"},
-        [icon("sev_pass", 14, "tb-icon"), h("span", {"class": "tb-sev__word"}, "rule" + (passed === 1 ? "" : "s") + " passed")])]));
+        [icon("sev_pass", 14, "tb-icon"), h("span", {"class": "tb-sev__word"}, "rule" + (passed === 1 ? "" : "s") + " passed")]),
+       lastRunChange(area, "pass", passed, "")]));
   var out = [h("div", {"class": "hstats", style: "grid-template-columns:repeat(" + cols + ",minmax(0,1fr))"}, stats)];
   if (withScore && catNotes && catNotes[""]) out.push(h("p", {"class": "tb-hint__text hscore-note", id: "aiScoreHint", hidden: !state.aiHint}, catNotes[""]));
   if (state.ruleView === "item") {
@@ -330,12 +351,14 @@ function buildRuleView(docId, rules, cats, sevSet, withScore, catNotes) {
     var counts = {1: 0, 2: 0, 3: 0};
     failing.forEach(function (r) { counts[r.severity] += r.items.length; });
     var noteId = "catHint-" + docId + "-" + cat.replace(/\W+/g, "-"), noteOpen = !!(state.catHints && state.catHints[noteId]);
-    var head = h("button", {"class": "rep-h", "aria-expanded": "true"}, [
+    // Areas keep their fixed order; an area with no findings starts folded (1 Jan 2027).
+    var fold = !failing.length && !q;
+    var head = h("button", {"class": "rep-h", "aria-expanded": String(!fold)}, [
       cat,
-      failing.length ? sevCounts(counts) : h("span", {"class": "muted"}, "no findings"),
+      failing.length ? sevCounts(counts) : h("span", {"class": "muted"}, "No findings"),
       h("span", {"class": "rep-chev"})
     ]);
-    out.push(h("section", {"class": "rep hcat"}, [
+    out.push(h("section", {"class": "rep hcat" + (fold ? " collapsed" : "")}, [
       // A category's own help (AI readiness's Descriptions) sits behind an info icon beside its heading
       // (the design system's tb-sechead with a tb-hint), shown under the heading on tap.
       catNotes && catNotes[cat] ? h("div", {"class": "tb-sechead hcat-head"}, [head,

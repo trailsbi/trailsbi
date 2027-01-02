@@ -84,6 +84,92 @@ def _role_from_path(path):
 DATE_HIERARCHY = "dateHierarchy"  # the kind of a use of a column's automatic date hierarchy
 
 
+# ---------------------------------------------------------------- what a filter keeps
+
+_CMP = {0: "is", 1: ">", 2: "\u2265", 3: "<", 4: "\u2264"}
+
+
+def _literal(x) -> str | None:
+    """A literal as the Filters pane shows it: 'New Store' as New Store, 12L as 12, a date as its day."""
+    if not isinstance(x, dict):
+        return None
+    lit = x.get("Literal")
+    if not isinstance(lit, dict):
+        return None
+    v = str(lit.get("Value"))
+    if v == "null":
+        return "(Blank)"
+    if v.startswith("datetime'") and v.endswith("'"):
+        return v[9:-1].split("T", maxsplit=1)[0]
+    if len(v) > 1 and v[0] == "'" and v[-1] == "'":
+        return v[1:-1].replace("''", "'")
+    if v[-1:] in ("L", "D", "M") and v[:-1].replace(".", "", 1).lstrip("-").isdigit():
+        return v[:-1]
+    return v
+
+
+def _values(rows, most: int = 2) -> str:
+    vals = [_literal(r[0]) if isinstance(r, list) and r else _literal(r) for r in rows or []]
+    vals = [v for v in vals if v is not None]
+    if len(vals) > most:
+        return ", ".join(vals[:most]) + f" and {len(vals) - most} more"
+    return " or ".join(vals)
+
+
+def _condition(c) -> str | None:
+    """A filter's condition in words, or None for a shape this doesn't know."""
+    if not isinstance(c, dict):
+        return None
+    if "In" in c:
+        return "is " + _values((c["In"] or {}).get("Values"))
+    if "Not" in c:
+        inner = _condition((c["Not"] or {}).get("Expression"))
+        return ("is not " + inner[3:]) if inner and inner.startswith("is ") else None
+    if "Comparison" in c:
+        k = c["Comparison"] or {}
+        right = _literal(k.get("Right"))
+        op = _CMP.get(k.get("ComparisonKind"))
+        return f"{op} {right}" if op and right is not None else None
+    for key, word in (("Contains", "contains"), ("StartsWith", "starts with"), ("EndsWith", "ends with")):
+        if key in c:
+            right = _literal((c[key] or {}).get("Right"))
+            return f"{word} {right}" if right is not None else None
+    for key, word in (("And", " and "), ("Or", " or ")):
+        if key in c:
+            left, right = _condition((c[key] or {}).get("Left")), _condition((c[key] or {}).get("Right"))
+            return word.join(x for x in (left, right) if x) or None
+    return None
+
+
+def filter_notes(config) -> dict:
+    """What each filter in a filter list keeps, and whether it is locked or hidden (the Filters pane on the
+    Reports board R01). Keyed by (kind, table, name), as walk_fields names a field."""
+    inside = config.get("filters") if isinstance(config, dict) else config
+    out = {}
+    for f in inside if isinstance(inside, list) else ():
+        if not isinstance(f, dict):
+            continue
+        found = set()
+        walk_fields(f.get("field") or f.get("expression"), found, role="Filter")
+        if not found:
+            continue
+        where = ((f.get("filter") or {}).get("Where") or []) if isinstance(f.get("filter"), dict) else []
+        conds = [_condition(w.get("Condition")) for w in where if isinstance(w, dict)]
+        conds = [x for x in conds if x]
+        kind = f.get("type")
+        cond = (
+            " and ".join(conds) if conds else ("Top N" if kind == "TopN" else "Filtered" if where else "All")
+        )
+        note = {
+            "cond": cond,
+            "locked": bool(f.get("isLockedInViewMode")),
+            "hidden": bool(f.get("isHiddenInViewMode")),
+        }
+        for k, ent, prop, _r in found:
+            out.setdefault((k, ent, prop), note)
+    return out
+
+
 def walk_fields(node, out, path=(), aliases=None, role=None):
     """Collects every column / measure / hierarchy-level reference in a JSON tree."""
     aliases = aliases or {}
@@ -245,10 +331,11 @@ def load_pbir(def_dir: Path, report_name: str) -> dict:
     pages_dir = def_dir / "pages"
     meta = read_json(pages_dir / "pages.json") if (pages_dir / "pages.json").exists() else {}
     order = (meta or {}).get("pageOrder") or []
-    report_filters = set()
+    report_filters, report_notes = set(), {}
     rj = def_dir / "report.json"
     if rj.exists():
         walk_fields((read_json(rj) or {}).get("filterConfig"), report_filters, role="Filter")
+        report_notes = filter_notes((read_json(rj) or {}).get("filterConfig"))
     pages = []
     for pdir in sorted(p for p in pages_dir.iterdir() if p.is_dir()) if pages_dir.is_dir() else []:
         pj = read_json(pdir / "page.json") if (pdir / "page.json").exists() else None
@@ -272,6 +359,7 @@ def load_pbir(def_dir: Path, report_name: str) -> dict:
             "width": _num(pj.get("width"), 1280.0),
             "height": _num(pj.get("height"), 720.0),
             "filters": filters,
+            "filterNotes": filter_notes(pj.get("filterConfig")),
             "uses": uses,  # fields the page itself uses, other than in its filters
             "visuals": [],
             "groups": [],
@@ -311,6 +399,7 @@ def load_pbir(def_dir: Path, report_name: str) -> dict:
                     "type": v.get("visualType"),
                     "title": _literal_title(v.get("visualContainerObjects") or {}),
                     "fields": fields,
+                    "filterNotes": filter_notes(vj.get("filterConfig")),
                     "hidden": bool(vj.get("isHidden")),
                     "parent": vj.get("parentGroupName"),
                     "named": bool(vj.get("name")),
@@ -328,6 +417,7 @@ def load_pbir(def_dir: Path, report_name: str) -> dict:
         "format": "PBIR",
         "pages": pages,
         "filters": report_filters,
+        "filterNotes": report_notes,
         "measures": measures,
     }
 
@@ -336,6 +426,7 @@ def load_legacy_report(path: Path, report_name: str) -> dict:
     rj = read_json(path) or {}
     report_filters = set()
     walk_fields(loads_maybe(rj.get("filters")), report_filters, role="Filter")
+    report_notes = filter_notes(loads_maybe(rj.get("filters")))
     pages = []
     for idx, sec in enumerate(rj.get("sections", [])):
         filters = set()
@@ -350,6 +441,7 @@ def load_legacy_report(path: Path, report_name: str) -> dict:
             "hidden": scfg.get("visibility") == 1,
             "kind": "",
             "filters": filters,
+            "filterNotes": filter_notes(loads_maybe(sec.get("filters"))),
             "uses": uses,
             "visuals": [],
             "groups": [],
@@ -395,6 +487,7 @@ def load_legacy_report(path: Path, report_name: str) -> dict:
                     "type": sv.get("visualType"),
                     "title": _literal_title(sv.get("vcObjects") or {}),
                     "fields": fields,
+                    "filterNotes": filter_notes(loads_maybe(vc.get("filters"))),
                     "hidden": ((sv.get("display") or {}).get("mode") == "hidden"),
                     "named": bool(cfg.get("name")),
                     "place": str(n),
@@ -411,6 +504,7 @@ def load_legacy_report(path: Path, report_name: str) -> dict:
         "json": rj,
         "pages": pages,
         "filters": report_filters,
+        "filterNotes": report_notes,
         "measures": measures,
     }
 

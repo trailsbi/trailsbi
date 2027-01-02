@@ -22,13 +22,18 @@ _STYLES = """
    each part. Names carry the icon of their kind, as Lineage draws them. */
 .headline{display:flex;align-items:center;gap:10px;margin:0;padding:14px 16px;border-radius:12px;
   background:var(--tb-surface);border:1px solid var(--tb-border);color:var(--tb-text-emphasis);
-  font:700 20px/1.3 var(--tb-font-display);letter-spacing:-0.02em}
+  font:700 20px/normal var(--tb-font-display);letter-spacing:-0.02em}
+@media screen and (max-width:640px){.headline{font-size:17px}}   /* 17px on a phone, as board N07 (2 Jan 2027) */
 .headline > .ic{flex:none;width:18px;height:18px}
 .headline.bad{background:var(--tb-danger-subtle);border:0;color:var(--tb-danger)}
 .headline.warn{background:var(--tb-warning-subtle);border:0;color:var(--tb-warning)}
 .headline.ok{background:var(--tb-success-subtle);border:0;color:var(--tb-success)}
 .sides{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;margin:12px 0 0;font-size:13px;line-height:16px}
 .sides dt{color:var(--tb-text-subtle)} .sides dd{margin:0;font-family:var(--tb-font-mono);font-size:12px;color:var(--tb-text-emphasis);overflow-wrap:anywhere}
+/* On a phone Before and After each sit over their run, as board VH21. */
+@media screen and (max-width:640px){.sides{grid-template-columns:minmax(0,1fr);gap:2px} .sides dd + dt{margin-top:6px}
+.changes .tb-table tbody td{padding:0} .changes .tb-table thead th.tb-table__title{width:auto}
+.changes .tb-table tbody td:first-child{font-size:12px;font-weight:600;color:var(--tb-text-subtle)}}
 .numbers{display:flex;flex-direction:column;gap:4px;margin:12px 0 0;padding-left:18px;font-size:14px;line-height:17px;color:var(--tb-text)}
 .numbers li{margin:0}
 section.part{margin-top:22px}

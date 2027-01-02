@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://trailsbi.com"><img src="docs/images/readme-hero.jpg" width="100%" alt="TrailsBI: your 10x productivity tools for accelerated end-to-end Power BI development. Scan finds passwords, keys and typed data, Lineage shows where every field comes from and goes, Diff tells you what a change breaks."></a>
+  <a href="https://trailsbi.com"><img src="docs/images/readme-hero.jpg" width="100%" alt="TrailsBI: tracing data back to its source used to take days, now it takes seconds. Scan, Lineage and Diff run on your machine and read only your project's metadata. Below, the Lineage view of the Store Sales sample."></a>
 </p>
 
 <p align="center">

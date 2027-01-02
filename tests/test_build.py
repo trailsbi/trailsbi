@@ -326,9 +326,16 @@ def test_filtered_page_has_the_chip_and_data(fixtures, tmp_path, build):
 def test_filter_chip_sits_in_the_toolbar(fixtures, build):
     out, _ = build(fixtures / "Shop")
     html = out.read_text(encoding="utf-8")
+    # The toolbar is the title row's actions: View options, Cleanup, then the chip (board R04, 2 Jan 2027).
     toolbar = html.index('id="toolbar"')
     chip = html.index('id="filterChip"')
-    assert html.index('id="cleanBtn"') < chip < html.index('class="spacer"', toolbar)
+    assert (
+        html.index('id="viewTitle"')
+        < toolbar
+        < html.index('id="setBtn"')
+        < html.index('id="cleanBtn"')
+        < chip
+    )
 
 
 def test_scope_comes_first_in_the_toolbar(fixtures, build):

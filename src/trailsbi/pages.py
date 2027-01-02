@@ -8,7 +8,7 @@ import datetime as _dt
 from functools import lru_cache
 from html import escape
 
-from .brand import FAVICON, LOGO_SVG, LOGO_VB, VERSION
+from .brand import FAVICON, LOGO_SVG, LOGO_VB, MARK_SVG, MARK_VB, VERSION
 from .icons import ICONS
 from .impact_text import one_line
 from .render import design_system, theme, web_text
@@ -17,7 +17,8 @@ from .render import design_system, theme, web_text
 _POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'"
 _STYLES = """
 *{box-sizing:border-box}
-body.tb-root{margin:0;font:14px/1.5 var(--tb-font-sans);color:var(--ink);background:var(--tb-surface-ground);overflow-wrap:break-word}
+/* The Scan and Diff boards set text at the font's own line height; only running text (.note) uses 1.5 (2 Jan 2027). */
+body.tb-root{margin:0;font:14px/normal var(--tb-font-sans);color:var(--ink);background:var(--tb-surface-ground);overflow-wrap:break-word}
 /* One app bar on all three pages, as the 2.0 tool boards draw it (26 Dec 2026): the logo, the tool's name
    ("Scan"), the project, and at the right when it was made, Appearance and About. Under it, one panel with the
    page in it (tb-shell--bare: Scan and Diff have no sidebar). The bar and the panel are the design system's. */
@@ -30,7 +31,7 @@ h1.tb-appbar__project{margin:0 0 0 10px;line-height:1.3}
 .tb-content__inner{max-width:1128px;padding:28px 24px 48px}
 /* About: a panel under the app bar, at the right, as the Scan and Diff boards draw it (26 Dec 2026). A popover
    the button opens, so the page needs no script. */
-#about{position:fixed;inset:52px 12px auto auto;width:min(380px,calc(100vw - 24px));margin:0;padding:16px 18px;
+#about{position:fixed;inset:52px 12px auto auto;width:min(420px,calc(100vw - 24px));margin:0;padding:16px 18px;
   background:var(--tb-surface);border:1px solid var(--tb-border);border-radius:14px;box-shadow:var(--tb-shadow-menu);color:var(--tb-text-emphasis)}
 #about .ab-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px;font-weight:600}
 #about .ab-x{width:28px;height:28px;margin:-4px -6px -4px 0;color:var(--tb-text-subtle)}
@@ -58,9 +59,36 @@ details[open]>summary::before{transform:translateY(-3px) rotate(45deg)}
 .note{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--tb-text-subtle)} a{color:var(--tb-accent)} a:hover{color:var(--tb-text-emphasis)}
 /* On a phone the date goes first, then Appearance's words; a row of a table is a block, with its cells under
    each other. */
-@media screen and (max-width:900px){.tb-appbar__meta{display:none}}
-@media screen and (max-width:640px){.tb-content__inner{padding:20px 14px 32px} .tb-appbar{gap:8px;padding:0 8px 0 14px}
-.appear-btn .appear-label{display:none} thead{display:none}
+/* The view's title row (the Scan and Diff boards): a band over the page with its name and its line; below
+   860px the line is behind the info button, and on a phone the app bar names only the project. */
+.tb-shell--bare > .tb-main{display:flex;flex-direction:column}
+.tb-shell--bare > .tb-main > .tb-content{flex:1 1 auto;min-height:0;background:var(--tb-surface-muted)}
+.vh-row{flex:none;display:flex;align-items:center;gap:4px 10px;min-height:57px;margin:0;padding:10px 12px 10px 16px;
+  border-bottom:1px solid var(--tb-border);background:var(--tb-surface)}
+.vh-row h2.tb-viewhead__title{margin:0;font-size:17px;line-height:24px}
+.vh-row .tb-viewhead__desc{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vh-row .vh-info{display:none;width:24px;height:24px;color:var(--tb-text-subtle)}
+.vh-pop{position:fixed;inset:104px 12px auto 12px;width:auto;max-width:420px;margin:0;padding:10px 12px;font-size:13px;
+  line-height:1.45;color:var(--tb-text);background:var(--tb-surface);border:1px solid var(--tb-border);border-radius:10px;
+  box-shadow:var(--tb-shadow-menu)}
+.tb-content__inner{margin:0 auto;max-width:1136px}   /* a 1080px column inside the 28px sides, as the boards */
+@media screen and (max-width:860px){.vh-row{min-height:45px;padding:10px 12px;gap:4px} .vh-row .tb-viewhead__desc{display:none}
+.vh-row .vh-info{display:inline-flex}}
+.tb-appbar__brand .logo-mark{display:none;height:20px;width:auto} .logo-mark [fill="#13203B"]{fill:var(--logo-ink)}
+@media screen and (max-width:860px){.vh-row{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left}}
+@media screen and (max-width:600px){.tb-appbar__product{display:none} .vh-pop{max-width:none}
+.tb-appbar__brand .logo{display:none} .tb-appbar__brand .logo-mark{display:block}
+h1.tb-appbar__project{margin-left:0}}
+/* The date stays in the app bar down to the phone width, as board N04 (2 Jan 2027). */
+@media screen and (min-width:601px){.tb-appbar__end .tb-appbar__meta{display:inline}}
+@media screen and (max-width:600px){.tb-appbar__meta{display:none}}
+@media screen and (max-width:640px){.tb-content__inner{padding:20px 12px 32px} .tb-shell--bare > .tb-main{margin-left:6px;margin-right:6px}
+.tb-appbar{gap:8px;padding:0 8px 0 14px}
+.appear-btn .appear-label{display:none}
+thead,thead tr{display:block} thead th{display:none} thead th.tb-table__title{display:block;width:auto;padding:10px 12px;
+border-bottom:1px solid var(--line)} .tb-table-wrap{padding:0}
+.tb-table tbody tr{display:grid;gap:4px;padding:10px 12px} .tb-table tbody td{padding:0;border:0}
+.tb-table tbody td:first-child:not(:only-child){font-size:12px;font-weight:600;color:var(--tb-text-subtle)}
 table,tbody,tr,td{display:block} tr{padding:8px 0} td{padding:1px 14px} tr+tr td,thead+tbody td{border:0}
 tr+tr{border-top:1px solid var(--line)} td:first-child{color:var(--muted)} td:only-child{color:inherit}}
 @media print{body{background:#fff} tr{break-inside:avoid-page} .tb-appbar__end{display:none}
@@ -216,7 +244,7 @@ def _appearance_pop() -> str:
         '<label class="ap-mono"><input type="radio" name="tb-icons" id="tbIconsMono">'
         '<span class="appear-sw" aria-hidden="true"></span>Mono</label>'
         "</div></fieldset>"
-        '<p class="tb-hint__text appear-note">Mono turns entity icons grey and removes the color stripe on cards.</p></div>'
+        '<p class="tb-hint__text appear-note">Mono turns entity icons gray.</p></div>'
     )
 
 
@@ -243,6 +271,30 @@ def _about(component: str, when: str) -> str:
     )
 
 
+_VIEW_DESC = {
+    "Scan": "Passwords, keys and typed data in this project, found before you share it.",
+    "Diff": "What changed since the saved run, and what it breaks.",
+}
+
+
+def _viewhead(short: str) -> str:
+    """The view's title row, as the Scan and Diff boards draw it (1 Jan 2027): its name and its line on
+    laptops; below 860px the line moves behind an info button, a popover, so the page still needs no script."""
+    desc = _VIEW_DESC.get(short, "")
+    info = (
+        f'<button class="tb-btn tb-btn--icon vh-info" type="button" popovertarget="viewDesc" '
+        f'title="{e(desc)}" aria-label="About this view: {e(desc)}">{_icon("ui_info", 16)}</button>'
+        f'<div id="viewDesc" class="vh-pop" popover>{e(desc)}</div>'
+        if desc
+        else ""
+    )
+    return (
+        f'<div class="tb-viewhead vh-row"><h2 class="tb-viewhead__title">{e(short)}</h2>'
+        + (f'<p class="tb-viewhead__desc">{e(desc)}</p>' if desc else "")
+        + f"{info}</div>\n"
+    )
+
+
 def page(title: str, sub: str, body: str, styles: str = "", *, component: str, heading: str = "") -> str:
     """A Diff or Scan page. It opens with the app bar all three pages share: the logo, the component's own
     name ("Diff") and the title, then when it was made, Appearance and About; the panel under it holds the
@@ -261,11 +313,14 @@ def page(title: str, sub: str, body: str, styles: str = "", *, component: str, h
         f'<link rel="icon" href="{FAVICON}">\n<style>{css}</style>\n'
         '</head>\n<body class="tb-root"><div class="tb-shell tb-shell--bare">\n'
         f'<header class="tb-appbar"><div class="tb-appbar__brand"><svg class="logo" viewBox="{LOGO_VB}" role="img" aria-label="TrailsBI">{LOGO_SVG}</svg>'
+        f'<svg class="logo-mark" viewBox="{MARK_VB}" aria-hidden="true">{MARK_SVG}</svg>'
         f'<span class="tb-appbar__product component">{e(short)}</span></div><h1 class="tb-appbar__project" title="{e(heading)}">{e(heading)}</h1>'
         f'<div class="tb-appbar__end"><span class="tb-appbar__meta">Generated {when}</span>{_appearance()}'
         f'<button class="tb-btn tb-btn--icon" type="button" popovertarget="about" title="About {component}" aria-label="About {component}">{_icon("ui_info", 17)}</button></div>'
         "</header>\n"
-        '<main class="tb-main"><div class="tb-content"><div class="tb-content__inner">\n'
+        '<main class="tb-main">'
+        + _viewhead(short)
+        + '<div class="tb-content"><div class="tb-content__inner">\n'
         + (f'<p class="sub">{e(sub)}</p>\n' if sub else "")
         + f"{body}\n</div></div></main>\n</div>\n{_about(component, when)}\n{_appearance_pop()}\n</body>\n</html>\n"
     )

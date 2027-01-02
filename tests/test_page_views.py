@@ -38,14 +38,12 @@ def run(tmp_path, first, last, js, before=""):
 # ---------------------------------------------------------------- graph
 
 
-def test_graph_settings_are_only_about_the_look(tmp_path):
-    """The layout works out its own spacing and circles, also for someone who had set them before."""
-    saved = json.dumps(json.dumps({"v": 2, "nodeSize": 2, "middle": 3, "circles": 8}))
-    js = "return [GS_SPEC.map(function (g) { return g[0]; }), GS];"
+def test_the_graph_keeps_its_default_look_and_only_the_arrows_choice(tmp_path):
+    """The Graph boards (1 Jan 2027): no display sliders, so sizes set before are not used; Arrows is kept."""
+    saved = json.dumps(json.dumps({"v": 2, "nodeSize": 2, "textFade": 1, "arrows": 1}))
     storage = f"var localStorage = {{getItem: function () {{ return {saved}; }}}};\n"
-    names, now = run(tmp_path, "var GS_KEY", "function gsSave", js, storage)
-    assert names == ["Display"]
-    assert now == {"textFade": 0, "nodeSize": 2, "linkWidth": 1, "arrows": 0}
+    now = run(tmp_path, "var GS_KEY", "function gsSave", "return GS;", storage)
+    assert now == {"textFade": 0, "nodeSize": 1, "linkWidth": 1, "arrows": 1}
 
 
 def pack(tmp_path, sizes, base=30):
@@ -243,11 +241,14 @@ def test_measure_depth_is_a_sentence(tmp_path, depths, says):
 def test_the_views_have_their_switches(fixtures, build):
     page = build(fixtures / "Shop")[0].read_text(encoding="utf-8")
     bar = page[page.index('id="toolbar"') : page.index('id="tab-graph"')]
-    assert bar.index('id="hvViewBox"') < bar.index('id="ruleModeSeg"')  # the switch is at the right end
-    assert bar.index('id="mdViewBox"') < bar.index('id="mdModeSeg"')
+    # One gear opens the view's Settings page (30 Dec), before the switches at the right end.
+    assert bar.index('id="setBtn"') < bar.index('id="ruleModeSeg"') and bar.index('id="setBtn"') < bar.index(
+        'id="mdModeSeg"'
+    )
+    assert 'id="hvViewBox"' not in page and 'id="mdViewBox"' not in page and 'id="viewPop"' not in page
     assert 'id="sumDoc"' in page
-    # 2.0 (the tool boards, 26 Dec 2026): Summary at the foot of the sidebar, after the views; Appearance and
-    # About at the right of the app bar.
+    # 2.0 (the tool boards, 26 Dec 2026): Summary at the foot of the sidebar, after the views; About at the
+    # right of the app bar (Appearance is in Settings since 30 Dec).
     body = page[page.index("<body") :]  # the design system's comments in <style> show the markup too
     side = body[body.index('<aside class="tb-sidebar') : body.index("</aside>")]
     order = [
@@ -255,7 +256,7 @@ def test_the_views_have_their_switches(fixtures, build):
     ]
     assert order == sorted(order)
     bar = body[body.index('<header class="tb-appbar"') : body.index("</header>")]
-    assert bar.index('id="metaGen"') < bar.index('id="themeBtn"') < bar.index('id="aboutBtn"')
+    assert bar.index('id="metaGen"') < bar.index('id="aboutBtn"') and 'id="themeBtn"' not in bar
 
 
 def test_each_script_file_has_its_own_number():

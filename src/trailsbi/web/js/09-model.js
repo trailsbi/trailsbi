@@ -54,10 +54,10 @@ function mColor(it) {
   return "var(--page)";
 }
 state.mdPick = new Set();
-state.mdShowAuto = false;                               // Power BI's hidden date tables
-state.mdShowRel = false;
-state.mdShowRoles = false;
-state.mdHoverActions = true;
+state.mdShowAuto = savedSetting("mdShowAuto", false);   // Power BI's hidden date tables
+state.mdShowRel = savedSetting("mdShowRel", false);
+state.mdShowRoles = savedSetting("mdShowRoles", false);
+state.mdHoverActions = savedSetting("rowHover", true);
 state.mdSort = "";                                      // the model's own order
 state.mdSortDir = "desc";                               // most first; picking the same option again flips it
 function mHiddenKind(g) { return (g === "relationship" && !state.mdShowRel) || (g === "role" && !state.mdShowRoles); }
@@ -191,7 +191,7 @@ function issueButtons(it) {
   if (!e) return null;
   var meta = function (kind, count, label, ic) {
     return h("button", {"class": "mhealth", "data-issue": kind, "data-id": it.id, "data-label": it.n, "data-kind": it.k,
-                        "data-table": it.tb || "", title: label}, [String(count), icon(ic, 14)]);
+                        "data-table": it.tb || "", title: label}, [icon(ic, 14), String(count)]);   // icon first, as board M01 (2 Jan 2027)
   };
   return [e.h ? meta("health", e.h, plural(e.h, "health finding", "health findings"), "nav_health") : null,
           e.a ? meta("ai", e.a, plural(e.a, "AI readiness finding", "AI readiness findings"), "nav_ai") : null];
@@ -373,31 +373,18 @@ function syncMdView() {
   var listOnly = state.mdMode !== "diagram";
   $("mdSortBox").hidden = !listOnly || openTab() !== "model";
   syncSortMenu();
-  $("mdViewPop").querySelectorAll("label.mdlist").forEach(function (l) { l.hidden = !listOnly; });
   $("mdShowRel").checked = state.mdShowRel;
   $("mdShowRoles").checked = state.mdShowRoles;
-  $("mdHoverActions").checked = $("hvHoverActions").checked = state.mdHoverActions;   // one setting, on both views
-  fill($("hvViewBtn"), viewButtonKids(state.mdHoverActions ? 0 : 1));
+  $("mdHoverActions").checked = state.mdHoverActions;   // Settings > Row actions: one setting for Model, Health and AI readiness
   document.body.classList.toggle("show-actions", !state.mdHoverActions);
-  var changed = (state.mdShowAuto ? 1 : 0) + (listOnly ? (state.mdShowRel ? 1 : 0) +
-                (state.mdShowRoles ? 1 : 0) + (state.mdHoverActions ? 0 : 1) : 0);
-  fill($("mdViewBtn"), viewButtonKids(changed));
 }
-$("mdViewBtn").addEventListener("click", function (e) {
-  e.stopPropagation();
-  var open = $("mdViewPop").hidden;
-  closeMenus("mdViewPop");
-  $("mdViewPop").hidden = !open;
-  $("mdViewBtn").setAttribute("aria-expanded", String(open));
-});
-$("mdViewPop").addEventListener("click", function (e) { e.stopPropagation(); });
 /* Auto date tables change the outline itself, so the page is rebuilt rather
    than just re-filtered: the header counts and the tree have to follow. */
 $("mdShowAuto").addEventListener("change", function (e) {
   state.mdShowAuto = e.target.checked; syncMdView(); buildModel(); buildDiagram();
 });
 /* Sorting rebuilds the list; what was open or collapsed stays so. */
-/* Sort by: a menu like View options. The picked option shows its direction where a tick would be: most first
+/* Sort by: a menu in the toolbar. The picked option shows its direction where a tick would be: most first
    when picked, and picking it again flips it to fewest first, and back. */
 var MSORT_OPTS = [["", "Model order"], ["steps", "Applied M steps"], ["columns", "Columns"],
                   ["calculated", "Calculated columns"], ["measures", "Measures"]];
@@ -441,22 +428,12 @@ function setModelSort(by) {
     s.classList.add("collapsed");
     s.querySelector(".rep-h").setAttribute("aria-expanded", "false");
   });
-  if (WORKSPACE) applyScopeToDocs();
+  applyScopeToDocs();
   applyModelView();
 }
 $("mdShowRel").addEventListener("change", function (e) { state.mdShowRel = e.target.checked; syncMdView(); syncMdTypes(); applyModelView(); });
 $("mdShowRoles").addEventListener("change", function (e) { state.mdShowRoles = e.target.checked; syncMdView(); syncMdTypes(); applyModelView(); });
-["mdHoverActions", "hvHoverActions"].forEach(function (id) {
-  $(id).addEventListener("change", function (e) { state.mdHoverActions = e.target.checked; syncMdView(); });
-});
-$("hvViewBtn").addEventListener("click", function (e) {
-  e.stopPropagation();
-  var open = $("hvViewPop").hidden;
-  closeMenus("hvViewPop");
-  $("hvViewPop").hidden = !open;
-  $("hvViewBtn").setAttribute("aria-expanded", String(open));
-});
-$("hvViewPop").addEventListener("click", function (e) { e.stopPropagation(); });
+$("mdHoverActions").addEventListener("change", function (e) { state.mdHoverActions = e.target.checked; syncMdView(); });
 syncMdView();
 syncMdTypes();
 $("modelDoc").addEventListener("click", function (e) {

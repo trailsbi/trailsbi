@@ -64,28 +64,15 @@
   <button class="tb-btn tb-btn--icon tb-appbar__searchbtn" id="qOpen" type="button" aria-label="Search" aria-expanded="false" aria-controls="q" title="Search"><span class="appear-ic" data-icon="ui_search" data-size="17"></span></button>
   <div class="tb-appbar__end">
     <span class="tb-appbar__meta" id="metaGen"></span>
-    <div class="appear">
-      <button class="tb-btn tb-btn--quiet" id="themeBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="appearPop" title="Appearance"><span class="appear-ic" data-icon="ui_appearance" data-size="16"></span><span id="appearLabel">Appearance</span></button>
-      <div class="tb-popover appear-pop" id="appearPop" role="dialog" aria-labelledby="appearTitle" hidden>
-        <div class="tb-popover__head"><span id="appearTitle">Appearance</span><button class="tb-btn tb-btn--icon tb-popover__close appear-x" id="appearClose" aria-label="Close"><span class="appear-ic" data-icon="ui_close" data-size="14"></span></button></div>
-        <div class="appear-group"><div class="tb-label--s" id="appearTheme">Theme</div>
-          <div class="tb-segment tb-segment--fill" role="group" aria-labelledby="appearTheme">
-            <button id="thLight" aria-pressed="false"><span class="appear-ic" data-icon="ui_sun" data-size="14"></span>Light</button>
-            <button id="thDark" aria-pressed="false"><span class="appear-ic" data-icon="ui_moon" data-size="14"></span>Dark</button>
-          </div></div>
-        <div class="appear-group"><div class="tb-labelrow"><div class="tb-label--s" id="appearIcons">Icons</div>
-            <button class="tb-hint" id="appearHint" type="button" aria-expanded="false" aria-controls="appearHintText" aria-label="About Icons" title="About Icons"><span class="appear-ic" data-icon="ui_info" data-size="14"></span></button></div>
-          <div class="tb-segment tb-segment--fill" role="group" aria-labelledby="appearIcons">
-            <button id="icColour" aria-pressed="true"><span class="appear-sw appear-sw--colour" aria-hidden="true"></span>Color</button>
-            <button id="icMono" aria-pressed="false"><span class="appear-sw" aria-hidden="true"></span>Mono</button>
-          </div></div>
-        <p class="tb-hint__text" id="appearHintText" hidden>Mono turns entity icons grey and removes the color stripe on cards.</p>
-      </div>
-    </div>
     <button class="tb-btn tb-btn--icon" id="aboutBtn" title="About TrailsBI Lineage" aria-label="About TrailsBI Lineage" aria-haspopup="dialog"><span class="appear-ic" data-icon="ui_info" data-size="17"></span></button>
   </div>
 </header>
 <aside class="tb-sidebar rail">
+  <!-- Scope (view headers, approved 1 Jan 2027): a page-wide setting at the top of the sidebar, on every run. -->
+  <div class="menu scope side-scope" id="scopeBox">
+    <button class="tbtn" id="scopeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="scopePop"></button>
+    <div class="pop scope-pop" id="scopePop" role="dialog" aria-label="Choose semantic models and reports" hidden></div>
+  </div>
   <nav class="tb-nav" aria-label="Views">
     <button class="tb-nav__item" data-tab="ws" title="Workspace" hidden><span class="rail-ic" data-icon="nav_workspace"></span>Workspace</button>
     <button class="tb-nav__item on" data-tab="graph" title="Lineage" aria-current="page"><span class="rail-ic" data-icon="nav_lineage"></span>Lineage</button>
@@ -97,85 +84,59 @@
   <div class="tb-sidebar__spacer"></div>
   <nav class="tb-nav" aria-label="More">
     <button class="tb-nav__item tb-nav__item--s" data-tab="sum" title="Summary"><span class="rail-ic" data-icon="nav_summary" data-size="16"></span>Summary</button>
+    <button class="tb-nav__item tb-nav__item--s" id="setOpen" data-set="overview" title="Settings"><span class="rail-ic" data-icon="ui_gear" data-size="16"></span>Settings</button>
+  </nav>
+  <!-- Settings (the design system's Settings, 30 Dec): while it is open the sidebar is its nav. -->
+  <nav class="tb-nav tb-setnav" id="setNav" aria-label="Settings" hidden>
+    <button class="tb-nav__item tb-nav__item--s setnav-back" id="setBackTo"><span class="rail-ic" data-icon="ui_back" data-size="16"></span><span id="setBackName">Back to Lineage</span></button>
+    <button class="tb-nav__item" data-set="overview"><span class="rail-ic" data-icon="ui_grid" data-size="16"></span>Overview</button>
+    <div class="tb-setnav__group"><span class="rail-ic" data-icon="ui_gear" data-size="16"></span>General</div>
+    <button class="tb-nav__item tb-setnav__item" data-set="appearance">Appearance</button>
+    <button class="tb-nav__item tb-setnav__item" data-set="rows">Row actions</button>
+    <div class="tb-setnav__group"><span class="rail-ic" data-icon="ui_eye" data-size="16"></span>Views</div>
+    <button class="tb-nav__item tb-setnav__item" data-set="lineage">Lineage</button>
+    <button class="tb-nav__item tb-setnav__item" data-set="model">Model</button>
+    <button class="tb-nav__item tb-setnav__item" data-set="reports">Reports</button>
   </nav>
   <div class="rail-foot" id="railFoot" hidden></div>
 </aside>
 <main class="tb-main tb-main--ribbon views">
-  <h2 id="viewTitle" class="view-title">Lineage</h2>
-  <div class="toolbar tb-toolbar tb-ribbon" id="toolbar">
-    <div class="menu scope" id="scopeBox" hidden>
-      <button class="tbtn" id="scopeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="scopePop"></button>
-      <div class="pop scope-pop" id="scopePop" role="dialog" aria-label="Choose semantic models and reports" hidden></div>
+  <div class="tb-viewhead vh-row" id="viewHead"><button class="setback" id="setBack" type="button" hidden><span class="appear-ic" data-icon="ui_back" data-size="14"></span>Settings</button>
+    <div class="vh-text"><h2 id="viewTitle" class="tb-viewhead__title">Lineage</h2>
+      <button class="vh-info" id="viewInfo" type="button" aria-expanded="false" aria-controls="viewDesc" aria-label="About this view" title="About this view"><span class="appear-ic" data-icon="ui_info" data-size="16"></span></button>
+      <p id="viewDesc" class="tb-viewhead__desc">Where each number comes from, and everything that uses it.</p></div>
+    <!-- View headers (approved 1 Jan 2027): every action in the title row: View options, Filters, then the view's own. -->
+    <div class="toolbar vh-actions" id="toolbar">
+      <div class="hfilter" id="filterBar" hidden></div>
+      <button class="tb-btn viewopts" id="setBtn" type="button" title="View options, opens Lineage in Settings" aria-label="View options, opens Lineage in Settings"><span class="seg-ic" data-icon="ui_eye" data-size="16"></span></button>
+      <button class="tb-btn fltbtn" id="fltBtn" type="button" aria-expanded="false" aria-controls="filterLine" title="Show or hide the filter line"><span class="seg-ic" data-icon="ui_filters" data-size="16"></span><span class="tb-btn__label">Filters</span><span class="flt-count" id="fltCount" hidden></span></button>
+      <button class="tbtn" id="cleanBtn" aria-pressed="false" aria-controls="cleanBar" title="Mark the reports, pages and visuals to leave out of the analysis, and save them as a filter file" hidden></button>
+      <!-- A filtered build's button after Cleanup, at the right end on Reports (board R04, 2 Jan 2027). -->
+      <button id="filterChip" class="filter-chip tb-filterchip" aria-haspopup="dialog" hidden></button>
+      <div class="seg" id="lnModeSeg" role="group" aria-label="Lineage view">
+        <button id="lnMap" aria-pressed="true" title="Map: columns from data source to page"><span class="seg-ic" data-icon="seg_map" data-size="16"></span><span class="tb-segment__label">Map</span></button>
+        <button id="lnGraph" aria-pressed="false" title="Graph: everything as one network"><span class="seg-ic" data-icon="seg_graph" data-size="16"></span><span class="tb-segment__label">Graph</span></button>
+      </div>
+      <div class="menu sortby tb-sort" id="mdSortBox" hidden>
+        <button class="tbtn tb-sort__btn" id="mdSortBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mdSortPop" title="Which tables come first"></button>
+        <div class="pop tb-sortmenu" id="mdSortPop" role="menu" aria-label="Sort by" hidden></div>
+      </div>
+      <div class="seg" id="mdModeSeg" role="group" aria-label="Model view" hidden>
+        <button id="mdList" aria-pressed="true" title="List"><span class="seg-ic" data-icon="seg_list" data-size="16"></span><span class="tb-segment__label">List</span></button>
+        <button id="mdDiag" aria-pressed="false" title="Diagram"><span class="seg-ic" data-icon="seg_diagram" data-size="16"></span><span class="tb-segment__label">Diagram</span></button>
+      </div>
+      <div class="seg" id="ruleModeSeg" role="group" aria-label="Group findings" hidden>
+        <button id="rvRule" class="on" aria-pressed="true" title="By rule: each rule, with what breaks it"><span class="seg-ic" data-icon="seg_byrule" data-size="16"></span><span class="tb-segment__label">By rule</span></button>
+        <button id="rvItem" aria-pressed="false" title="By item: each table and what is in it, with the rules it breaks"><span class="seg-ic" data-icon="seg_byitem" data-size="16"></span><span class="tb-segment__label">By item</span></button>
+      </div>
+      <div class="sum-acts" id="sumActs" hidden></div>
     </div>
+  </div>
+  <!-- The filter line: the kind toggles, shown or hidden by Filters. -->
+  <div class="fline" id="filterLine" hidden>
     <div class="types" id="types" role="group" aria-label="Show types"></div>
     <div class="types" id="mdTypes" role="group" aria-label="Show object kinds" hidden></div>
     <div class="types" id="wsTypes" role="group" aria-label="Show item kinds" hidden></div>
-    <button class="tbtn" id="cleanBtn" aria-pressed="false" aria-controls="cleanBar" title="Mark the reports, pages and visuals to leave out of the analysis, and save them as a filter file" hidden></button>
-    <button id="filterChip" class="filter-chip tb-filterchip" aria-haspopup="dialog" hidden></button>
-    <span class="spacer"></span>
-    <div class="menu" id="viewBox">
-      <button class="tbtn" id="viewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="viewPop"></button>
-      <div class="pop" id="viewPop" role="dialog" aria-label="View options" hidden>
-        <h5>View options</h5>
-        <label><input type="checkbox" id="optAuto" checked> Hide auto date tables</label>
-        <label><input type="checkbox" id="optUnused"> Hide unused data columns</label>
-        <label><input type="checkbox" id="optHidden"> Hide hidden objects</label>
-        <label><input type="checkbox" id="optHome"> Show measures under their home table</label>
-      </div>
-    </div>
-    <div class="hfilter" id="filterBar" hidden></div>
-    <div class="menu sortby tb-sort" id="mdSortBox" hidden><span class="sortby-l tb-sort__label">Sort by</span>
-      <button class="tbtn tb-sort__btn" id="mdSortBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mdSortPop" title="Which tables come first"></button>
-      <div class="pop tb-sortmenu" id="mdSortPop" role="menu" aria-label="Sort by" hidden></div>
-    </div>
-    <div class="menu" id="rpViewBox" hidden>
-      <button class="tbtn" id="rpViewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="rpViewPop"></button>
-      <div class="pop" id="rpViewPop" role="dialog" aria-label="Report view options" hidden>
-        <h5>View options</h5>
-        <label title="Shapes, images, buttons and text boxes"><input type="checkbox" id="rpOther" checked> Show non-data visuals</label>
-      </div>
-    </div>
-    <div class="menu" id="mdViewBox" hidden>
-      <button class="tbtn" id="mdViewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="mdViewPop"></button>
-      <div class="pop" id="mdViewPop" role="dialog" aria-label="Model view options" hidden>
-        <h5>View options</h5>
-        <label><input type="checkbox" id="mdShowAuto"> Show auto date tables</label>
-        <label class="mdlist"><input type="checkbox" id="mdShowRel"> Show relationships</label>
-        <label class="mdlist"><input type="checkbox" id="mdShowRoles"> Show roles &amp; permissions</label>
-        <label><input type="checkbox" id="mdHoverActions" checked> Show actions on hover only</label>
-      </div>
-    </div>
-    <div class="glocal" id="gLocalBox" role="group" aria-label="Local graph" hidden>
-      <label title="Show only what is around the selected item"><input type="checkbox" id="gLocal"> Local</label>
-      <div class="seg" id="gDepthSeg" role="group" aria-label="Steps from the selected item">
-        <button data-depth="1" aria-pressed="false" title="Direct neighbours">1</button>
-        <button data-depth="2" aria-pressed="true" title="Up to 2 steps away">2</button>
-        <button data-depth="3" aria-pressed="false" title="Up to 3 steps away">3</button>
-      </div>
-    </div>
-    <div class="seg" id="lnModeSeg" role="group" aria-label="Lineage view">
-      <button id="lnMap" aria-pressed="true" title="Map: columns from data source to page"><span class="seg-ic" data-icon="seg_map" data-size="16"></span><span class="tb-segment__label">Map</span></button>
-      <button id="lnGraph" aria-pressed="false" title="Graph: everything as one network"><span class="seg-ic" data-icon="seg_graph" data-size="16"></span><span class="tb-segment__label">Graph</span></button>
-    </div>
-    <div class="seg" id="mdModeSeg" role="group" aria-label="Model view" hidden>
-      <button id="mdList" aria-pressed="true" title="Details"><span class="seg-ic" data-icon="seg_list" data-size="16"></span><span class="tb-segment__label">Details</span></button>
-      <button id="mdDiag" aria-pressed="false" title="Diagram"><span class="seg-ic" data-icon="seg_diagram" data-size="16"></span><span class="tb-segment__label">Diagram</span></button>
-    </div>
-    <div class="menu" id="hvViewBox" hidden>
-      <button class="tbtn" id="hvViewBtn" aria-haspopup="true" aria-expanded="false" aria-controls="hvViewPop"></button>
-      <div class="pop" id="hvViewPop" role="dialog" aria-label="View options" hidden>
-        <h5>View options</h5>
-        <label><input type="checkbox" id="hvHoverActions" checked> Show actions on hover only</label>
-      </div>
-    </div>
-    <div class="seg" id="ruleModeSeg" role="group" aria-label="Group findings" hidden>
-      <button id="rvRule" class="on" aria-pressed="true" title="By rule: each rule, with what breaks it"><span class="seg-ic" data-icon="seg_byrule" data-size="16"></span><span class="tb-segment__label">By rule</span></button>
-      <button id="rvItem" aria-pressed="false" title="By item: each table and what is in it, with the rules it breaks"><span class="seg-ic" data-icon="seg_byitem" data-size="16"></span><span class="tb-segment__label">By item</span></button>
-    </div>
-    <div class="seg" id="densitySeg" role="group" aria-label="Card detail">
-      <button id="dCompact" aria-pressed="true" title="Compact"><span class="seg-ic" data-icon="seg_compact" data-size="16"></span><span class="tb-segment__label">Compact</span></button>
-      <button id="dDetailed" aria-pressed="false" title="Detailed"><span class="seg-ic" data-icon="seg_detailed" data-size="16"></span><span class="tb-segment__label">Detailed</span></button>
-    </div>
   </div>
 
 <div class="tb-panel">
@@ -187,14 +148,36 @@
         <canvas id="gcanvas" tabindex="0" aria-label="Lineage graph. Click an item to trace it; the details pane lists it. Use search to find an item."></canvas>
         <p class="ghint" id="ghint">Scroll to zoom · drag to move · click an item to trace it</p>
         <p class="gempty" id="gempty" hidden></p>
-        <button class="gset-btn" id="gSetBtn" aria-expanded="false" aria-controls="gSet" title="Graph settings"></button>
-        <div class="gset tb-mapmenu" id="gSet" role="dialog" aria-label="Display options" hidden></div>
       </div>
-      <div class="zoom" role="group" aria-label="Zoom">
-        <button id="zFit" class="zfit" aria-label="Fit to screen" title="Fit to screen"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"/></svg></button>
-        <button id="zOut" aria-label="Zoom out" title="Zoom out">−</button>
-        <button id="zLevel" title="Reset zoom to 100%">100%</button>
-        <button id="zIn" aria-label="Zoom in" title="Zoom in">+</button>
+      <div class="maptools" id="mapTools" role="toolbar" aria-orientation="vertical" aria-label="Map tools">
+        <div class="seg seg-v" id="densitySeg" role="group" aria-label="Card detail">
+          <button id="dCompact" data-dense="compact" aria-pressed="true" title="Compact" aria-label="Compact"><span class="seg-ic" data-icon="seg_compact" data-size="16"></span></button>
+          <button id="dDetailed" data-dense="detailed" aria-pressed="false" title="Detailed" aria-label="Detailed"><span class="seg-ic" data-icon="seg_detailed" data-size="16"></span></button>
+        </div>
+        <!-- The Graph's Arrows toggle (the Graph boards, 1 Jan 2027): where Compact and Detailed sit on the map. -->
+        <div class="seg seg-v" id="arrowSeg" role="group" aria-label="Arrows" hidden>
+          <button id="gArrows" aria-pressed="false" title="Arrows: off" aria-label="Arrows"><span class="seg-ic" data-icon="ui_arrow" data-size="16"></span></button>
+        </div>
+        <!-- Local and its 1, 2 and 3 steps (the Graph boards, 2 Jan 2027): in the Graph toolbar, between Arrows and the
+             zoom controls. The steps stay dimmed until Local is on, and Local sits only in the laptop Graph toolbar. -->
+        <span class="mt-div mt-local" id="gLocalDiv" aria-hidden="true" hidden></span>
+        <div class="seg seg-v mt-local" id="gLocalBox" role="group" aria-label="Local" hidden>
+          <button id="gLocal" aria-pressed="false" aria-label="Local" title="Local: show only what is around the selected item"><span class="seg-ic" data-icon="ui_local" data-size="16"></span></button>
+          <div class="mt-steps" id="gDepthSeg" role="group" aria-label="Steps from the selected item">
+            <button data-depth="1" aria-pressed="false" aria-label="1 step from the selected item" title="1 step from the selected item">1</button>
+            <button data-depth="2" aria-pressed="true" aria-label="2 steps from the selected item" title="2 steps from the selected item">2</button>
+            <button data-depth="3" aria-pressed="false" aria-label="3 steps from the selected item" title="3 steps from the selected item">3</button>
+          </div>
+        </div>
+        <span class="mt-div" aria-hidden="true"></span>
+        <div class="mt-zoom" role="group" aria-label="Zoom">
+          <button id="zIn" class="mt-btn" aria-label="Zoom in" title="Zoom in"><span class="seg-ic" data-icon="ui_plus" data-size="16"></span></button>
+          <input type="range" class="mt-slider" id="zSlider" min="20" max="200" step="5" value="100" aria-label="Zoom level" aria-orientation="vertical" title="Zoom level, 100%">
+          <button id="zOut" class="mt-btn" aria-label="Zoom out" title="Zoom out"><span class="seg-ic" data-icon="ui_minus" data-size="16"></span></button>
+        </div>
+        <button id="zFit" class="mt-btn zfit" aria-label="Fit to screen" title="Fit to screen"><span class="seg-ic" data-icon="ui_fit" data-size="16"></span></button>
+        <span class="mt-div" aria-hidden="true"></span>
+        <span class="mt-dockwrap"><button class="mt-dock" aria-haspopup="menu" aria-expanded="false" aria-controls="mapDockPop" aria-label="Dock the toolbar, now right" title="Dock: top, right or bottom"><span class="seg-ic" data-icon="ui_dock" data-size="16"></span></button><div class="dock-pop" aria-orientation="vertical" id="mapDockPop" role="menu" aria-label="Dock the toolbar" hidden></div></span>
       </div>
     </div>
     <aside class="side" id="side">
@@ -215,11 +198,20 @@
 <section class="tab" id="tab-ws">
   <div class="split">
     <div class="canvas-wrap"><div id="wsCanvas"><svg id="wsSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
-      <div class="zoom" id="wsZoom" role="group" aria-label="Zoom">
-        <button id="wsZFit" class="zfit" aria-label="Fit to screen" title="Fit to screen"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"/></svg></button>
-        <button id="wsZOut" aria-label="Zoom out" title="Zoom out">−</button>
-        <button id="wsZLevel" title="Reset zoom to 100%">100%</button>
-        <button id="wsZIn" aria-label="Zoom in" title="Zoom in">+</button>
+      <div class="maptools" id="wsMapTools" role="toolbar" aria-orientation="vertical" aria-label="Map tools">
+        <div class="seg seg-v" id="wsDensitySeg" role="group" aria-label="Card detail">
+          <button id="wsDCompact" data-dense="compact" aria-pressed="true" title="Compact" aria-label="Compact"><span class="seg-ic" data-icon="seg_compact" data-size="16"></span></button>
+          <button id="wsDDetailed" data-dense="detailed" aria-pressed="false" title="Detailed" aria-label="Detailed"><span class="seg-ic" data-icon="seg_detailed" data-size="16"></span></button>
+        </div>
+        <span class="mt-div" aria-hidden="true"></span>
+        <div class="mt-zoom" role="group" aria-label="Zoom">
+          <button id="wsZIn" class="mt-btn" aria-label="Zoom in" title="Zoom in"><span class="seg-ic" data-icon="ui_plus" data-size="16"></span></button>
+          <input type="range" class="mt-slider" id="wsZSlider" min="20" max="200" step="5" value="100" aria-label="Zoom level" aria-orientation="vertical" title="Zoom level, 100%">
+          <button id="wsZOut" class="mt-btn" aria-label="Zoom out" title="Zoom out"><span class="seg-ic" data-icon="ui_minus" data-size="16"></span></button>
+        </div>
+        <button id="wsZFit" class="mt-btn zfit" aria-label="Fit to screen" title="Fit to screen"><span class="seg-ic" data-icon="ui_fit" data-size="16"></span></button>
+        <span class="mt-div" aria-hidden="true"></span>
+        <span class="mt-dockwrap"><button class="mt-dock" aria-haspopup="menu" aria-expanded="false" aria-controls="wsDockPop" aria-label="Dock the toolbar, now right" title="Dock: top, right or bottom"><span class="seg-ic" data-icon="ui_dock" data-size="16"></span></button><div class="dock-pop" aria-orientation="vertical" id="wsDockPop" role="menu" aria-label="Dock the toolbar" hidden></div></span>
       </div>
     </div>
     <aside class="side" id="wsSide">
@@ -245,10 +237,10 @@
     </div>
     <span class="cb-count" id="cleanCount" aria-live="polite"></span>
     <span class="spacer"></span>
-    <button class="tbtn" id="cleanList" aria-haspopup="dialog">List view</button>
-    <button class="tbtn" id="cleanClear">Clear marks</button>
-    <button class="tbtn primary" id="cleanSave">Save filters</button>
-    <button class="tbtn" id="cleanDone">Close cleanup view</button>
+    <button class="tbtn cb-act" id="cleanList" aria-haspopup="dialog" aria-label="List view" title="List view"><span class="seg-ic" data-icon="seg_list" data-size="16"></span><span class="cb-l">List view</span></button>
+    <button class="tbtn cb-act" id="cleanClear" aria-label="Clear marks" title="Clear marks"><span class="seg-ic" data-icon="ui_reset" data-size="16"></span><span class="cb-l">Clear marks</span></button>
+    <button class="tbtn primary cb-act" id="cleanSave" aria-label="Save filters" title="Save filters"><span class="seg-ic" data-icon="ui_download" data-size="16"></span><span class="cb-l">Save filters</span></button>
+    <button class="tbtn cb-act" id="cleanDone" aria-label="Close cleanup view" title="Close cleanup view"><span class="seg-ic" data-icon="ui_close" data-size="16"></span><span class="cb-l">Close cleanup view</span></button>
   </div>
   <div class="cb-saved" id="cleanSaved" role="status" hidden></div>
   <div id="reportDoc"></div>
@@ -256,11 +248,15 @@
 <section class="tab" id="tab-model"><div class="split">
   <div class="canvas-wrap">
     <div class="doc" id="modelScroll"><div id="modelDoc"></div><div id="mdDiagram" hidden></div></div>
-    <div class="zoom" id="mdZoom" role="group" aria-label="Zoom" hidden>
-      <button id="mdZFit" class="zfit" aria-label="Fit to screen" title="Fit to screen"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"/></svg></button>
-      <button id="mdZOut" aria-label="Zoom out" title="Zoom out">−</button>
-      <button id="mdZLevel" title="Reset zoom to 100%">100%</button>
-      <button id="mdZIn" aria-label="Zoom in" title="Zoom in">+</button>
+    <div class="maptools no-density" id="mdZoom" role="toolbar" aria-orientation="vertical" aria-label="Diagram tools" hidden>
+      <div class="mt-zoom" role="group" aria-label="Zoom">
+        <button id="mdZIn" class="mt-btn" aria-label="Zoom in" title="Zoom in"><span class="seg-ic" data-icon="ui_plus" data-size="16"></span></button>
+        <input type="range" class="mt-slider" id="mdZSlider" min="30" max="200" step="5" value="100" aria-label="Zoom level" aria-orientation="vertical" title="Zoom level, 100%">
+        <button id="mdZOut" class="mt-btn" aria-label="Zoom out" title="Zoom out"><span class="seg-ic" data-icon="ui_minus" data-size="16"></span></button>
+      </div>
+      <button id="mdZFit" class="mt-btn zfit" aria-label="Fit to screen" title="Fit to screen"><span class="seg-ic" data-icon="ui_fit" data-size="16"></span></button>
+      <span class="mt-div" aria-hidden="true"></span>
+      <span class="mt-dockwrap"><button class="mt-dock" aria-haspopup="menu" aria-expanded="false" aria-controls="mdDockPop" aria-label="Dock the toolbar, now right" title="Dock: top, right or bottom"><span class="seg-ic" data-icon="ui_dock" data-size="16"></span></button><div class="dock-pop" aria-orientation="vertical" id="mdDockPop" role="menu" aria-label="Dock the toolbar" hidden></div></span>
     </div>
   </div>
   <aside class="side" id="mdSide" hidden>
@@ -280,6 +276,7 @@
 <section class="tab" id="tab-health"><div class="doc"><div id="healthDoc"></div></div></section>
 <section class="tab" id="tab-ai"><div class="doc"><div id="aiDoc"></div></div></section>
 <section class="tab" id="tab-sum"><div class="doc"><div id="sumDoc"></div></div></section>
+<section class="tab" id="tab-set"><div class="tb-settings"><div class="tb-settings__inner setpage" data-page="overview"><section class="tb-setgroup"><h3>General</h3><div class="tb-setgrid"><button class="tb-settile" type="button" data-set="appearance"><span class="tb-settile__icon"><span class="appear-ic" data-icon="ui_appearance" data-size="18"></span></span><span><span class="tb-settile__title">Appearance</span><span class="tb-settile__desc">Theme and icon colors for this report.</span></span></button><button class="tb-settile" type="button" data-set="rows"><span class="tb-settile__icon"><span class="appear-ic" data-icon="ui_pointer" data-size="18"></span></span><span><span class="tb-settile__title">Row actions</span><span class="tb-settile__desc">When the buttons on a row show.</span></span></button></div></section><section class="tb-setgroup"><h3>Views</h3><div class="tb-setgrid"><button class="tb-settile" type="button" data-set="lineage"><span class="tb-settile__icon"><span class="appear-ic" data-icon="nav_lineage" data-size="18"></span></span><span><span class="tb-settile__title">Lineage</span><span class="tb-settile__desc">What the map hides, and where measures sit.</span></span></button><button class="tb-settile" type="button" data-set="model"><span class="tb-settile__icon"><span class="appear-ic" data-icon="nav_model" data-size="18"></span></span><span><span class="tb-settile__title">Model</span><span class="tb-settile__desc">What the model list shows.</span></span></button><button class="tb-settile" type="button" data-set="reports"><span class="tb-settile__icon"><span class="appear-ic" data-icon="nav_report" data-size="18"></span></span><span><span class="tb-settile__title">Reports</span><span class="tb-settile__desc">Which visuals the page layouts show.</span></span></button></div></section><p class="setnote">Settings are saved in this browser and apply as soon as you change them.</p></div><div class="tb-settings__inner setpage" data-page="appearance" hidden><section class="tb-setpanel"><div class="tb-setpanel__head"><h3>Theme</h3><p>Choose light, dark, or the theme your computer uses. System follows it as it changes.</p></div><div class="tb-setpanel__body"><div class="tb-pick" role="radiogroup" aria-label="Theme"><label class="tb-pick__item"><input type="radio" name="setTheme" value="system" checked class="pv-radio"><span class="tb-pick__preview pv-theme pv-system"><span class="pv-th pv-th--light"><span class="pv-side"><i></i><i></i><i></i></span><span class="pv-main"><i></i><i></i><i></i><i></i></span></span><span class="pv-th pv-th--dark"><span class="pv-side"><i></i><i></i><i></i></span><span class="pv-main"><i></i><i></i><i></i><i></i></span></span></span><span class="tb-pick__label"><span class="pv-dot" aria-hidden="true"></span>System</span></label><label class="tb-pick__item"><input type="radio" name="setTheme" value="light" class="pv-radio"><span class="tb-pick__preview pv-theme"><span class="pv-th pv-th--light"><span class="pv-side"><i></i><i></i><i></i></span><span class="pv-main"><i></i><i></i><i></i><i></i></span></span></span><span class="tb-pick__label"><span class="pv-dot" aria-hidden="true"></span>Light</span></label><label class="tb-pick__item"><input type="radio" name="setTheme" value="dark" class="pv-radio"><span class="tb-pick__preview pv-theme"><span class="pv-th pv-th--dark"><span class="pv-side"><i></i><i></i><i></i></span><span class="pv-main"><i></i><i></i><i></i><i></i></span></span></span><span class="tb-pick__label"><span class="pv-dot" aria-hidden="true"></span>Dark</span></label></div></div></section><section class="tb-setpanel"><div class="tb-setpanel__head"><h3>Icons</h3><p>Color gives each kind of object its own icon color. Mono makes every icon gray.</p></div><div class="tb-setpanel__body"><div class="tb-pick tb-pick--2" role="radiogroup" aria-label="Icons"><label class="tb-pick__item"><input type="radio" name="setIcons" value="colour" checked class="pv-radio"><span class="tb-pick__preview pv-icons pv-icons--colour"><span class="pv-card"><span class="appear-ic pv-ic pv-source" data-icon="db" data-size="14"></span>Shop source</span><span class="pv-card"><span class="appear-ic pv-ic pv-table" data-icon="table" data-size="14"></span>Sales</span><span class="pv-card"><span class="appear-ic pv-ic pv-measure" data-icon="measure" data-size="14"></span>Total Sales</span></span><span class="tb-pick__label"><span class="pv-dot" aria-hidden="true"></span>Color</span></label><label class="tb-pick__item"><input type="radio" name="setIcons" value="mono" class="pv-radio"><span class="tb-pick__preview pv-icons pv-icons--mono"><span class="pv-card"><span class="appear-ic pv-ic pv-source" data-icon="db" data-size="14"></span>Shop source</span><span class="pv-card"><span class="appear-ic pv-ic pv-table" data-icon="table" data-size="14"></span>Sales</span><span class="pv-card"><span class="appear-ic pv-ic pv-measure" data-icon="measure" data-size="14"></span>Total Sales</span></span><span class="tb-pick__label"><span class="pv-dot" aria-hidden="true"></span>Mono</span></label></div></div></section></div><div class="tb-settings__inner setpage" data-page="rows" hidden><section class="tb-setpanel"><div class="tb-setpanel__head"><h3>Row actions</h3><p>Applies to Model, Health and AI readiness.</p></div><div class="tb-setpanel__body"><label class="tb-setrow"><span class="tb-setrow__text"><span class="tb-setrow__name">Show actions on hover only</span><span class="tb-setrow__desc">Rows show their buttons when you point at them or move to them with Tab. Touch screens always show them.</span></span><input type="checkbox" role="switch" class="setsw" id="mdHoverActions" checked><span class="tb-switch" aria-hidden="true"></span></label></div></section></div><div class="tb-settings__inner setpage" data-page="lineage" hidden><section class="tb-setpanel"><div class="tb-setpanel__head"><h3>What the map shows</h3><p>Hidden objects stay in search and in Details.</p></div><div class="tb-setpanel__body"><label class="tb-setrow"><span class="tb-setrow__text"><span class="tb-setrow__name">Hide auto date tables</span><span class="tb-setrow__desc">Leaves out the date tables Power BI makes for each date column.</span></span><input type="checkbox" role="switch" class="setsw" id="optAuto" checked><span class="tb-switch" aria-hidden="true"></span></label><label class="tb-setrow"><span class="tb-setrow__text"><span class="tb-setrow__name">Hide unused data columns</span><span class="tb-setrow__desc">Leaves out columns that no measure, relationship or visual uses.</span></span><input type="checkbox" role="switch" class="setsw" id="optUnused"><span class="tb-switch" aria-hidden="true"></span></label><label class="tb-setrow"><span class="tb-setrow__text"><span class="tb-setrow__name">Hide hidden objects</span><span class="tb-setrow__desc">Leaves out tables, columns and measures that are hidden in the model.</span></span><input type="checkbox" role="switch" class="setsw" id="optHidden"><span class="tb-switch" aria-hidden="true"></span></label><label class="tb-setrow"><span class="tb-setrow__text"><span class="tb-setrow__name">Show measures under their home table</span><span class="tb-setrow__desc">Puts each measure with its home table, not in the Measures column.</span></span><input type="checkbox" role="switch" class="setsw" id="optHome"><span class="tb-switch" aria-hidden="true"></span></label></div></section></div><div class="tb-settings__inner setpage" data-page="model" hidden><section class="tb-setpanel"><div class="tb-setpanel__head"><h3>What the list shows</h3><p>The diagram follows the same settings.</p></div><div class="tb-setpanel__body"><label class="tb-setrow"><span class="tb-setrow__text"><span class="tb-setrow__name">Show auto date tables</span><span class="tb-setrow__desc">Lists the date tables Power BI makes for each date column.</span></span><input type="checkbox" role="switch" class="setsw" id="mdShowAuto"><span class="tb-switch" aria-hidden="true"></span></label><label class="tb-setrow"><span class="tb-setrow__text"><span class="tb-setrow__name">Show relationships</span><span class="tb-setrow__desc">Lists each table's relationships under it.</span></span><input type="checkbox" role="switch" class="setsw" id="mdShowRel"><span class="tb-switch" aria-hidden="true"></span></label><label class="tb-setrow"><span class="tb-setrow__text"><span class="tb-setrow__name">Show roles and permissions</span><span class="tb-setrow__desc">Lists the model's roles and what each can see.</span></span><input type="checkbox" role="switch" class="setsw" id="mdShowRoles"><span class="tb-switch" aria-hidden="true"></span></label></div></section></div><div class="tb-settings__inner setpage" data-page="reports" hidden><section class="tb-setpanel"><div class="tb-setpanel__head"><h3>Page layouts</h3><p>Data visuals always show.</p></div><div class="tb-setpanel__body"><label class="tb-setrow"><span class="tb-setrow__text"><span class="tb-setrow__name">Show non-data visuals</span><span class="tb-setrow__desc">Draws shapes, images, buttons and text boxes on the page layout too.</span></span><input type="checkbox" role="switch" class="setsw" id="rpOther" checked><span class="tb-switch" aria-hidden="true"></span></label></div></section></div></div></section>
 </div>
 </main>
 </div>

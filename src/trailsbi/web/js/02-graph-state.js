@@ -1,16 +1,31 @@
 /* ---------- graph state ---------- */
 var DENSITY_KEY = "trailsbi.cardDensity";
+/* Settings (the design system's Settings, 30 Dec): what each view shows is saved in this browser, one object
+   under SETTINGS_KEY, and applies to every report opened here. A setting nobody changed keeps its default. */
+var SETTINGS_KEY = "trailsbi.settings";
+var SAVED_SETTINGS = (function () {
+  try { var o = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); return o && typeof o === "object" ? o : {}; }
+  catch (e) { return {}; }
+})();
+function savedSetting(key, fallback) { return typeof SAVED_SETTINGS[key] === "boolean" ? SAVED_SETTINGS[key] : fallback; }
+function saveSetting(key, value) {
+  SAVED_SETTINGS[key] = !!value;
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SAVED_SETTINGS)); } catch (e) { /* not kept */ }
+}
 var state = {types: new Set(),          // filled by applyTypePick() below
-             hideUnused: false, hideAuto: true, hideHidden: false,
+             hideUnused: savedSetting("hideUnused", false), hideAuto: savedSetting("hideAuto", true),
+             hideHidden: savedSetting("hideHidden", false), showHome: savedSetting("showHome", false),
              dense: (function () {
                try { return localStorage.getItem(DENSITY_KEY) === "detailed" ? "detailed" : "compact"; }
                catch (e) { return "compact"; }
              })(),
              focus: null, zoom: 1, query: "", hitIdx: -1, scopeFind: ""};
+if (state.showHome) wireEdges(true);
 
-/* ----- workspace scope: the semantic models and reports every view shows -----
+/* ----- scope: the semantic models and reports every view shows -----
    A folder of several reports and models opens on all of them, or on the
-   busiest model when the whole folder is too big to draw at once. */
+   busiest model when the whole folder is too big to draw at once. Since the view headers of 1 Jan 2027 every
+   run has Scope, a single model's run too: one model can have several reports. */
 var WORKSPACE = !!D.meta.workspace;
 var REPORT_BY_KEY = new Map((D.meta.reports || []).map(function (r) { return [r.key, r]; }));
 (function () {
@@ -27,7 +42,7 @@ function extInScope(label) {
   return (D.meta.reports || []).some(function (r) { return !r.model && r.external === label && state.scopeReports.has(r.key); });
 }
 function inScope(n) {
-  if (!WORKSPACE || !n) return true;
+  if (!n) return true;
   if (n.rkey) return state.scopeReports.has(n.rkey);
   if (n.mkey) return state.scopeModels.has(n.mkey);
   if (n.mkeys && n.mkeys.length) return someIn(n.mkeys, state.scopeModels);
@@ -37,7 +52,7 @@ function inScope(n) {
 }
 /* A Health or AI Readiness finding: kept when what it points at is in scope. */
 function scopeKeepsItem(it) {
-  if (!WORKSPACE) return true;
+  if (scopeIsAll()) return true;
   if (it.id && byId.has(it.id)) return inScope(byId.get(it.id));
   if (it.rkey) return state.scopeReports.has(it.rkey);
   if (it.mkey) return state.scopeModels.has(it.mkey);
@@ -92,7 +107,7 @@ function isVisible(n) {
 var NODE_W = 200, NODE_TOP = 54, NODE_FOOT = 28, NODE_H = NODE_TOP + NODE_FOOT, GAP = 14, COL_GAP = 60, TOP = 50, PAD = 24;
 var CARD_TEXT_X = 37;
 var CARD_R = 10;
-/* The card's outline, rounded at every corner. Its colour stripe is clipped to it (#cardClip). */
+/* The card's outline, rounded at every corner. */
 function cardOutline(h) {
   var w = NODE_W, r = CARD_R;
   return "M" + r + ",0H" + (w - r) + "A" + r + "," + r + " 0 0 1 " + w + "," + r +

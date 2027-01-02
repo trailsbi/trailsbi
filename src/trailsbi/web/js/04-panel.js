@@ -41,7 +41,7 @@ function lineageList(title, set, hint, headIcon) {
     var arr = groups[t.k]; if (!arr) return;
     arr.sort(function (a, b) { return a.label.localeCompare(b.label); });
     out.push(h("details", {open: arr.length <= 15}, [
-      h("summary", null, t.label + " (" + arr.length + ")"),
+      h("summary", null, [t.label + " ", h("span", {"class": "pcount"}, String(arr.length))]),   // "Data sources 1", as the boards
       h("div", {"class": "pcards"}, arr.map(function (m) {
         return panelCard(m.id, isVisible(m) ? "" : h("span", {title: "Hidden by the current view options"}, "not on the map"));
       }))
@@ -138,8 +138,8 @@ function emptyPanel() {
     legend.push(h("span", null, x[2]));
   });
   var out = [
-    WORKSPACE && !scopeIsAll() ? h("div", {"class": "note"}, ["Showing " + scopeLabel() + ". Use ", h("b", null, "Scope"),
-      " above the map to add or remove semantic models and reports."]) : null,
+    !scopeIsAll() ? h("div", {"class": "note scope-note"}, [icon("ui_info", 14, "is-muted"),
+      h("span", null, ["Showing " + scopeLabel() + ". Use ", h("b", null, "Scope"), " above to add or remove them."])]) : null,
     h("div", {"class": "empty"}, [h("b", null, "Select any item to trace it."),
       "Its upstream chain lights up in navy and everything that depends on it in teal. The side panel lists the full chain, the M steps and the DAX."]),
     h("div", {"class": "legend"}, legend),

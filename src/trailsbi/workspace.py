@@ -210,6 +210,20 @@ def default_scope(G, models: list, reports: list, chosen: bool, limit: int = SCO
 # ---------------------------------------------------------------- the overview
 
 
+def _folder_row(rel: str, space) -> list:
+    """The Folder row: the folder an item sits in inside its workspace, left out when it sits at the
+    top (1 Jan 2027: "show folder row only if folder is setup"). A folder named like the item it
+    holds is the item's own, not one set up for it, so it is left out too (1 Jan 2027: "Hide it")."""
+    parts = [x for x in str(rel or "").split("/") if x and x != "."]
+    if space and parts and parts[0] == space:
+        parts = parts[1:]
+    folders = parts[:-1]
+    if folders and parts and folders[-1].lower() == parts[-1].rsplit(".", 1)[0].lower():
+        folders = folders[:-1]
+    folder = "/".join(folders)
+    return [["Folder", folder]] if folder else []
+
+
 def _put_space(it: dict, space) -> None:
     """Notes which workspace an item is in, when the run covers several."""
     if space:
@@ -319,8 +333,8 @@ def build_items(G, models: list, reports: list) -> tuple:
                 ["calccolumn", "column s-calculated", st["calc"], _plural(st["calc"], "calculated column")],
                 ["measure", "measure", st["measures"], _plural(st["measures"], "measure")],
             ],
-            "props": [
-                ["Folder", m["rel"]],
+            "props": _folder_row(m["rel"], m.get("space"))
+            + [
                 ["Format", m.get("format") or "not readable"],
                 ["Tables", str(st["tables"])],
                 ["Columns", f"{st['columns']} ({st['calc']} calculated)"],
@@ -336,7 +350,8 @@ def build_items(G, models: list, reports: list) -> tuple:
             it["counts"] = []
             it["live"] = live["label"]
             it["props"] = (
-                [["Folder", m["rel"]], ["Definition", "Live connection only"]]
+                _folder_row(m["rel"], m.get("space"))
+                + [["Definition", "Live connection only"]]
                 + [["Connection", live["typeLabel"]], ["Server", live["server"] or "—"]]
                 + ([["Database", live["database"]]] if live["database"] else [])
                 + ([["Perspective", live["cube"]]] if live["cube"] else [])
@@ -376,8 +391,8 @@ def build_items(G, models: list, reports: list) -> tuple:
                 ]
                 + ([["rmeasure", "measure", n_rm, _plural(n_rm, "report measure")]] if n_rm else []),
                 "missing": broken_by_report.get(r["key"], 0),
-                "props": [
-                    ["Folder", r["rel"]],
+                "props": _folder_row(r["rel"], r.get("space"))
+                + [
                     ["Format", r.get("format") or ""],
                     ["Semantic model", uses + ("" if r["model"] else " (published)")],
                     ["Pages", str(len(r["pages"]))],

@@ -20,15 +20,15 @@ function appearanceChanged() { appearanceHooks.forEach(function (f) { f(); }); }
 function systemDark() { return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); }
 function themeNow() { return document.documentElement.getAttribute("data-theme") || (systemDark() ? "dark" : "light"); }
 function iconsNow() { return document.documentElement.getAttribute("data-icons") === "mono" ? "mono" : "colour"; }
+/* Settings > Appearance holds the choices (System, Light or Dark; Color or Mono): its radios follow them. */
 function syncAppearance() {
-  var dark = themeNow() === "dark", mono = iconsNow() === "mono";
-  $("thLight").setAttribute("aria-pressed", String(!dark));
-  $("thDark").setAttribute("aria-pressed", String(dark));
-  $("icColour").setAttribute("aria-pressed", String(!mono));
-  $("icMono").setAttribute("aria-pressed", String(mono));
-  $("appearLabel").textContent = (dark ? "Dark" : "Light") + " · " + (mono ? "Mono" : "Color");
+  var t = document.documentElement.getAttribute("data-theme") || "system", mono = iconsNow() === "mono";
+  document.querySelectorAll('input[name="setTheme"]').forEach(function (r) { r.checked = r.value === t; });
+  document.querySelectorAll('input[name="setIcons"]').forEach(function (r) { r.checked = r.value === (mono ? "mono" : "colour"); });
 }
-function remember(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+function remember(key, value) {
+  try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch (e) {}
+}
 function setTheme(t, keep) {
   if (t) document.documentElement.setAttribute("data-theme", t);
   else document.documentElement.removeAttribute("data-theme");
@@ -54,56 +54,21 @@ document.querySelectorAll(".appear-ic, .rail .rail-ic, .seg-ic").forEach(functio
     if (mq.addEventListener) mq.addEventListener("change", function () { syncAppearance(); appearanceChanged(); });
   }
 })();
-/* When the sidebar shows icons only, Appearance and About move to its foot, below Summary; on wider screens
-   they go back to the app bar. The same buttons move, so their handlers and the menu stay as they are. */
+/* When the sidebar shows icons only, About moves to its foot, below Settings; on wider screens it goes back to
+   the app bar. Appearance is in Settings (30 Dec), which the sidebar opens. */
 (function () {
   var foot = $("railFoot"), end = document.querySelector(".tb-appbar__end");
   if (!foot || !end || !window.matchMedia) return;
-  var appear = $("themeBtn").parentNode, about = $("aboutBtn");
+  var about = $("aboutBtn");
   var mq = window.matchMedia("(max-width: 860px)");
   function place() {
     var rail = mq.matches;
-    if (!$("appearPop").hidden) openAppearance(false);
-    (rail ? foot : end).appendChild(appear);
     (rail ? foot : end).appendChild(about);
     foot.hidden = !rail;
   }
   place();
   if (mq.addEventListener) mq.addEventListener("change", place); else if (mq.addListener) mq.addListener(place);
 })();
-/* The Icons help sits behind the info icon at the right of its heading (the design system's tb-hint). */
-function appearHint(open) {
-  $("appearHint").setAttribute("aria-expanded", String(open));
-  $("appearHintText").hidden = !open;
-}
-function openAppearance(open, focusBack) {
-  if (!open) appearHint(false);
-  $("appearPop").hidden = !open;
-  $("themeBtn").setAttribute("aria-expanded", String(open));
-  if (!open && focusBack) $("themeBtn").focus();
-}
-$("themeBtn").addEventListener("click", function (e) {
-  e.stopPropagation();
-  var open = $("appearPop").hidden;
-  closeMenus("appearPop");
-  openAppearance(open);
-});
-$("appearPop").addEventListener("click", function (e) {
-  e.stopPropagation();
-  var b = e.target.closest && e.target.closest("button");
-  if (!b) return;
-  if (b.id === "appearClose") { openAppearance(false, true); return; }
-  if (b.id === "appearHint") { appearHint(b.getAttribute("aria-expanded") !== "true"); return; }
-  if (b.id === "thLight" || b.id === "thDark") setTheme(b.id === "thDark" ? "dark" : "light", true);
-  else if (b.id === "icColour" || b.id === "icMono") setIcons(b.id === "icMono" ? "mono" : "colour", true);
-  else return;
-  appearanceChanged();
-});
-document.addEventListener("click", function () { if (!$("appearPop").hidden) openAppearance(false); });
-document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape" && !$("appearHintText").hidden) { e.stopImmediatePropagation(); appearHint(false); $("appearHint").focus(); return; }
-  if (e.key === "Escape" && !$("appearPop").hidden) { e.stopImmediatePropagation(); openAppearance(false, true); }
-}, true);
 
 /* Health counts its errors and AI readiness shows its score in the sidebar, for what the scope keeps. */
 function syncNavCount(id, text) {
@@ -116,7 +81,18 @@ document.querySelectorAll(".rail button[data-tab]").forEach(function (b) {
   b.addEventListener("click", function () { switchTab(b.dataset.tab); });
 });
 var VIEW_TITLE = {ws: "Workspace", graph: "Lineage", model: "Model", report: "Reports", health: "Health",
-                  ai: "AI readiness", sum: "Summary"};
+                  ai: "AI readiness", sum: "Summary", set: "Settings"};
+/* Each view opens with its name and one gray line saying what it is for (the design system's tb-viewhead). */
+var VIEW_DESC = {
+  graph: "Where each number comes from, and everything that uses it.",
+  model: "The tables, columns, measures and relationships in the semantic model.",
+  report: "Every page and visual, and the fields each one uses.",
+  health: "Rule checks on the model, to fix before you publish.",
+  ai: "How well Copilot and AI agents can read this model.",
+  sum: "What this project holds, and what needs a look.",
+  ws: "Every model and report in the folder, and which reports use which model.",
+  set: "How this report looks, and what each view shows."
+};
 function switchTab(name) {
   document.querySelectorAll(".rail button[data-tab]").forEach(function (b) {
     var on = b.dataset.tab === name;
@@ -124,6 +100,7 @@ function switchTab(name) {
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   $("viewTitle").textContent = VIEW_TITLE[name] || "";
+  $("viewDesc").textContent = VIEW_DESC[name] || "";
   document.querySelectorAll(".tab").forEach(function (t) {
     t.classList.toggle("on", t.id === "tab-" + name);
   });
@@ -132,23 +109,29 @@ function switchTab(name) {
   var ws = !!D.meta.workspace;
   var onWs = name === "ws";
   var canClean = onRep && typeof cleanAvailable === "function" && cleanAvailable();
-  $("toolbar").hidden = !(onGraph || onModel || onWs || onRules || (ws && onRep) || canClean || !!D.meta.filter || (onRep && D.pages.length));
+  // View headers (approved 1 Jan 2027): the actions sit in the title row; Scope is in the sidebar on every run.
+  $("toolbar").hidden = name === "set";
   if (typeof syncCleanBtn === "function") syncCleanBtn(onRep);
-  $("scopeBox").hidden = !(ws && (onGraph || onWs || onModel || onRules || onRep));
+  $("scopeBox").hidden = name === "set";
+  $("sumActs").hidden = !onSum;
   $("wsTypes").hidden = !onWs;
   $("types").hidden = !onGraph;
-  $("viewBox").hidden = !onGraph;
-  $("mdViewBox").hidden = !onModel;
   $("mdSortBox").hidden = !onModel || state.mdMode === "diagram";
-  $("rpViewBox").hidden = !onRep || !D.pages.length;
+  // View options opens this view's Settings page (the design system's Settings): Summary has none.
+  $("setBtn").hidden = !(onGraph || onModel || onRules || (onRep && D.pages.length));
+  if (typeof SET_FOR_VIEW !== "undefined" && SET_FOR_VIEW[name]) {
+    var setTip = "View options, opens " + SET_PAGES[SET_FOR_VIEW[name]][0] + " in Settings";
+    $("setBtn").title = setTip;
+    $("setBtn").setAttribute("aria-label", setTip);
+  }
   $("mdModeSeg").hidden = !onModel;
-  $("hvViewBox").hidden = $("ruleModeSeg").hidden = !onRules;
+  $("ruleModeSeg").hidden = !onRules;
   if (onRules) { buildHealth(); buildAI(); }
   if (onSum) buildSummary();
   if (name === "ws" && typeof wsFitText === "function") wsFitText();
   if (typeof syncFilterBar === "function") syncFilterBar();
   $("mdTypes").hidden = !onModel || state.mdMode === "diagram";
-  $("densitySeg").hidden = onModel || onRep || onRules || onSum;
+  if (typeof syncFilters === "function") syncFilters();
   if (typeof graphOnShow === "function") graphOnShow();
   // Cards drawn while their view was hidden could not be measured: trim them now.
   if (typeof fitCardLines === "function") {

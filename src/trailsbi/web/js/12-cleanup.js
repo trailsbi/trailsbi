@@ -31,8 +31,10 @@ function cleanMark(kind, rkey, page, visual) {
   var what = kind === "r" ? "report" : kind === "p" ? "page " + page : visual;
   return h("button", {"class": "cmark" + (kind === "r" ? " cmark-r" : ""), type: "button",
                       "data-mk": cleanKey(kind, rkey, page, visual), "aria-pressed": "false", "aria-label": "Mark " + what}, [
-    h("span", {"class": "cm-box", "aria-hidden": "true"}, [icon("ui_check", 12, "cm-tick"), icon("ui_close", 12, "cm-cross")]),
-    kind === "r" ? h("span", {"class": "cm-l"}) : null
+    // The Cleanup boards (2 Jan 2027): a report's mark and a visual's, at its row's right end, read "Leave"
+    // (or "Keep") then the box; a page's is the box alone.
+    kind !== "p" ? h("span", {"class": "cm-l"}) : null,
+    h("span", {"class": "cm-box", "aria-hidden": "true"}, [icon("ui_check", 12, "cm-tick"), icon("ui_close", 12, "cm-cross")])
   ]);
 }
 /* The same checkbox on a visual's box in the page layout, drawn in page units and sized to real
@@ -55,7 +57,7 @@ function cleanAvailable() {
 
 /* Every report, page and visual the page knows of: what was analysed, plus what
    the current filter left out. [{key, name, model, external, gone, pages: [{name,
-   gone, visuals: [{label, gone}]}]}] */
+   gone, visuals: [{label, gone, type}]}]}] */
 function cleanCatalog() {
   if (CLEAN_CAT) return CLEAN_CAT;
   var cat = [], byKey = {};
@@ -66,14 +68,14 @@ function cleanCatalog() {
     cat.push(r);
     return r;
   }
-  function addVisual(page, label, gone) {
-    if (!page.visuals.some(function (v) { return v.label === label; })) page.visuals.push({label: label, gone: gone});
+  function addVisual(page, label, gone, type) {
+    if (!page.visuals.some(function (v) { return v.label === label; })) page.visuals.push({label: label, gone: gone, type: type || ""});
   }
   REPORTS.forEach(function (r) { addReport(r.key, r.name, r.model, r.external, false); });
   D.pages.forEach(function (p) {
     var r = byKey[p.rkey || ""] || addReport(p.rkey || "", D.meta.name, null, null, false);
     var page = {name: p.name, gone: false, visuals: []};
-    (p.layout || []).forEach(function (b) { addVisual(page, b.label, false); });
+    (p.layout || []).forEach(function (b) { addVisual(page, b.label, false, b.type); });
     r.pages.push(page);
   });
   var flt = typeof FILTER !== "undefined" ? FILTER : null;
@@ -83,7 +85,7 @@ function cleanCatalog() {
       var page = null;
       r.pages.forEach(function (p) { if (p.name === op.name) page = p; });
       if (!page) { page = {name: op.name, gone: op.whole, visuals: []}; r.pages.push(page); }
-      op.visuals.forEach(function (v) { addVisual(page, v.label, true); });
+      op.visuals.forEach(function (v) { addVisual(page, v.label, true, v.type); });
     });
   });
   cat.sort(function (a, b) { return a.name.localeCompare(b.name); });
@@ -128,18 +130,6 @@ function cleanLeftOut(kind, rkey, page, visual) {
   if (R || m.has(cleanKey("p", rkey, page))) return true;
   return kind === "v" && m.has(cleanKey("v", rkey, page, visual));
 }
-function cleanTally() {
-  var t = {report: 0, page: 0, visual: 0};
-  cleanCatalog().forEach(function (r) {
-    if (cleanLeftOut("r", r.key)) t.report++;
-    r.pages.forEach(function (p) {
-      if (cleanLeftOut("p", r.key, p.name)) t.page++;
-      p.visuals.forEach(function (v) { if (cleanLeftOut("v", r.key, p.name, v.label)) t.visual++; });
-    });
-  });
-  return t;
-}
-
 /* The page built with a filter opens cleanup on that filter: the items it left
    out (or kept), in its mode. Rules are expanded through what they matched, so
    wildcards become the names they stood for. */
@@ -296,11 +286,16 @@ function cleanPaint() {
       if (el.classList.contains("pv-box")) el.classList.toggle("is-marked", cleanInherited(vk) || CLEAN.marks.has(vk));
     });
   });
-  var t = cleanTally(), n = CLEAN.marks.size;
-  $("cleanCount").textContent = CLEAN.mode === "include" && !n
-    ? "Mark the reports, pages or visuals to keep."
-    : plural(n, "mark", "marks") + " · " + plural(t.report, "report", "reports") + ", " +
-      plural(t.page, "page", "pages") + ", " + plural(t.visual, "visual", "visuals") + " left out";
+  // One count that follows the switch (the design system, 1 Jan 2027): Leave marked says what is left out
+  // ("2 visuals left out"), Keep marked what is kept ("4 visuals and 2 pages kept"), by what was marked.
+  var n = CLEAN.marks.size, by = {v: 0, p: 0, r: 0};
+  CLEAN.marks.forEach(function (k) { if (by[k.charAt(0)] !== undefined) by[k.charAt(0)]++; });
+  var bits = [["v", "visual", "visuals"], ["p", "page", "pages"], ["r", "report", "reports"]]
+    .filter(function (x) { return by[x[0]]; }).map(function (x) { return plural(by[x[0]], x[1], x[2]); });
+  var said = bits.length > 1 ? bits.slice(0, -1).join(", ") + " and " + bits[bits.length - 1] : bits[0];
+  $("cleanCount").textContent = !n
+    ? (CLEAN.mode === "include" ? "Mark the reports, pages or visuals to keep." : "Mark the reports, pages or visuals to leave out.")
+    : said + (CLEAN.mode === "include" ? " kept" : " left out");
   $("cleanSave").disabled = !cleanCanSave();
   $("cleanClear").disabled = !n;
   if ($("cleanPop").open) cleanTree();
@@ -360,7 +355,8 @@ function cleanTree() {
       var pk = r.key + CSEP + p.name, open = !!q || CLEAN.open.has(pk);
       var tw = p.visuals.length ? treeToggle("data-open", pk, open, p.name) : null;
       list.push(row(1, "p", r.key, p.name, null, p.name, plural(p.visuals.length, "visual", "visuals"), tw));
-      if (open) vis.forEach(function (v) { list.push(row(2, "v", r.key, p.name, v.label, v.label, null)); });
+      // each visual with its type on the right, as board R06 (2 Jan 2027)
+      if (open) vis.forEach(function (v) { list.push(row(2, "v", r.key, p.name, v.label, v.label, v.type || null)); });
     });
     if (!rHit && !list.length) return [];
     shown++;
@@ -395,6 +391,10 @@ function treeToggle(attr, key, open, name) {
 function openCleanList() {
   CLEAN.find = "";
   $("cleanFind").value = "";
+  // The page on screen opens with its visuals, as board R06: the first report's shown page.
+  var slot = document.querySelector("#reportDoc .rep .pv-slot:not([hidden])");
+  var sec = slot && slot.closest(".rep");
+  if (sec && sec.dataset.rkey) CLEAN.open.add(sec.dataset.rkey + CSEP + slot.dataset.cpn);
   cleanTree();
   var d = $("cleanPop");
   if (d.showModal) d.showModal(); else d.setAttribute("open", "");

@@ -159,7 +159,7 @@
   --tb-hatch: rgba(11, 18, 32, 0.11);
   --tb-scrollbar: #C4C8CE;
   --tb-scrollbar-hover: #8E959F;
-  --tb-code-surface: #0B1220;
+  --tb-code-surface: #17181B;
   --tb-code-text: #E5E7EB;
   --tb-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
   --tb-shadow-selected: 0 6px 16px rgba(0, 0, 0, 0.08);
@@ -222,7 +222,7 @@
   --tb-hatch: rgba(245, 246, 247, 0.16);
   --tb-scrollbar: #3A3C42;
   --tb-scrollbar-hover: #5B5F68;
-  --tb-code-surface: #0B1220;
+  --tb-code-surface: #202125;
   --tb-code-text: #E5E7EB;
   --tb-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
   --tb-shadow-selected: 0 6px 16px rgba(0, 0, 0, 0.4);
@@ -286,7 +286,7 @@
   --tb-hatch: rgba(245, 246, 247, 0.16);
   --tb-scrollbar: #3A3C42;
   --tb-scrollbar-hover: #5B5F68;
-  --tb-code-surface: #0B1220;
+  --tb-code-surface: #202125;
   --tb-code-text: #E5E7EB;
   --tb-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
   --tb-shadow-selected: 0 6px 16px rgba(0, 0, 0, 0.4);
@@ -609,7 +609,7 @@
   .tb-report__body > :last-child{ margin-bottom: 0 }
 }
 
-/* Model view list: a semantic model is one card, like a table card (tb-row with the model's stripe, chevron, icon,
+/* Model view list: a semantic model is one card, like a table card (tb-row with the chevron, icon,
    name and counts). Its tables follow it as cards of their own, indented one step, and a table's columns follow it
    the same way. Nothing wraps a model's contents in an outer card.
      <div class="tb-modellist"><div class="tb-row tb-modellist__model" style="--k: var(--tb-entity-model)">..</div>
@@ -833,25 +833,41 @@
 .tb-page-header__actions{ display: flex; gap: 8px; margin-left: auto }
 .tb-toolbar{ position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--tb-border-subtle) }
 .tb-toolbar__gap{ flex: 1 }
-/* Ribbon layout. The toolbar sits above the view and draws nothing of its own: the controls sit on the
-   page with their own backgrounds. The --tb-ribbon-* variables are kept (transparent, 0) so a theme can bring a strip back. Under it, 8px apart, the view:
-     <main class="tb-main tb-main--ribbon"><div class="tb-toolbar tb-ribbon"/>
+/* View container (30 Dec, after Cal.com: "every view has a main container on the right and everything is inside
+   it"). Every Lineage view (Lineage, Model, Reports, Health, AI readiness, Summary, Workspace) puts its header,
+   toolbar and content in one container beside the sidebar: the surface, a 1px border and the 2xl radius, on the
+   shell's ground, so the sidebar and the app bar stay apart from the work. Scan and Diff pages already work this way.
+     <main class="tb-main tb-main--view">
+       <div class="tb-viewhead"/>                         title and one line of purpose
+       <div class="tb-toolbar tb-ribbon"/>                the view's controls, with a hairline under them
        <div class="tb-view"><div class="tb-canvas"/><aside class="tb-pane"/></div></main>
-   - A view that draws a map or graph (Lineage, Workspace) puts it in .tb-canvas, which is a card of its own.
-     The Details pane beside it is a separate card, 8px away, like the Filters panel in Reports; collapsed, it
-     is a narrow card of its own too.
-   - A view that lists things (Model, Reports, Health, AI readiness, Summary) puts .tb-content straight in the
-     view, with no card and no background of its own: its cards sit on the page ground, lined up with the toolbar.
-   A .tb-panel wrapper around .tb-view, from the first ribbon version, is kept but draws nothing. */
-.tb-main--ribbon{ gap: 8px; overflow: visible; background: transparent; border: 0; border-radius: 0 }
-.tb-toolbar.tb-ribbon{ flex: none; padding: var(--tb-ribbon-pad, 0); border: 1px solid var(--tb-ribbon-border, transparent); border-radius: var(--tb-radius-xl); background: var(--tb-ribbon-bg, transparent) }
-.tb-main--ribbon > .tb-panel{ flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: visible; background: transparent; border: 0; border-radius: 0 }
-.tb-main--ribbon .tb-view{ gap: 8px; overflow: visible }
-.tb-main--ribbon .tb-view > .tb-canvas{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); background: var(--tb-surface-muted) }
-.tb-main--ribbon .tb-view > .tb-pane{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); overflow: hidden }
-.tb-main--ribbon .tb-view > .tb-pane--collapsed{ flex-basis: 44px }
-.tb-main--ribbon .tb-view > .tb-content{ background: transparent }
-.tb-main--ribbon .tb-view > .tb-content > .tb-content__inner{ padding: 0 0 48px }
+   - Lineage and Workspace: the map fills the view edge to edge on surface-muted, so its white nodes read. It has
+     no border or radius of its own: the container is the frame, and the Lineage card size rule now reads as the
+     container's size.
+   - Model, Reports, Health, AI readiness, Summary: .tb-content sits on the container's surface, and its cards keep
+     their own borders.
+   - The Details pane (and Filters in Reports) sits inside the container, against its right edge, with a hairline
+     on its left. Collapsed, it is the 44px side tab.
+   tb-main--ribbon, the name from the first 2.0 version, means the same thing, so old markup gets the container. */
+.tb-main--view, .tb-main--ribbon{ gap: 0; overflow: hidden; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl) }
+:is(.tb-main--view, .tb-main--ribbon) > .tb-viewhead{ padding: 14px 16px 6px }
+:is(.tb-main--view, .tb-main--ribbon) .tb-toolbar.tb-ribbon,
+:is(.tb-main--view, .tb-main--ribbon) > .tb-toolbar{ flex: none; padding: 4px 16px 12px; border: 0; border-bottom: 1px solid var(--tb-border); border-radius: 0; background: transparent }
+:is(.tb-main--view, .tb-main--ribbon) > .tb-panel{ flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: transparent; border: 0; border-radius: 0 }
+:is(.tb-main--view, .tb-main--ribbon) .tb-view{ gap: 0; overflow: hidden }
+:is(.tb-main--view, .tb-main--ribbon) .tb-view > .tb-canvas{ border: 0; border-radius: 0; background: var(--tb-surface-muted) }
+:is(.tb-main--view, .tb-main--ribbon) .tb-view > .tb-pane{ border: 0; border-left: 1px solid var(--tb-border); border-radius: 0; overflow: hidden; background: var(--tb-surface) }
+:is(.tb-main--view, .tb-main--ribbon) .tb-view > .tb-pane--collapsed{ flex-basis: 44px }
+:is(.tb-main--view, .tb-main--ribbon) .tb-view > .tb-content{ background: var(--tb-surface) }
+:is(.tb-main--view, .tb-main--ribbon) .tb-view > .tb-content > .tb-content__inner{ padding: 20px 20px 48px }
+:is(.tb-main--view, .tb-main--ribbon).tb-view--diagram .tb-content__inner,
+:is(.tb-main--view, .tb-main--ribbon) .tb-view--diagram > .tb-content > .tb-content__inner{ padding: 16px 16px 48px }
+@media (max-width: 600px){
+  .tb-main--view, .tb-main--ribbon{ margin: 0 6px 6px 0; border-radius: var(--tb-radius-xl) }
+  :is(.tb-main--view, .tb-main--ribbon) > .tb-viewhead{ padding: 12px 12px 4px }
+  :is(.tb-main--view, .tb-main--ribbon) .tb-toolbar.tb-ribbon, :is(.tb-main--view, .tb-main--ribbon) > .tb-toolbar{ padding: 4px 12px 10px }
+  :is(.tb-main--view, .tb-main--ribbon) .tb-view > .tb-content > .tb-content__inner{ padding: 12px 10px 32px }
+}
 .tb-view{ flex: 1 1 0; display: flex; min-height: 0; overflow: hidden }
 .tb-content{ flex: 1 1 600px; min-width: 0; min-height: 0; overflow: auto; background: var(--tb-surface-muted) }
 .tb-content__inner{ max-width: var(--tb-content-max); margin: 0 auto; padding: 24px 28px 48px }
@@ -899,22 +915,23 @@
 .tb-inline-code{ padding: 1px 6px; border-radius: var(--tb-radius-sm); background: var(--tb-surface-subtle); color: var(--tb-text-emphasis); font: .88em var(--tb-font-mono) }
 
 /* ---------- Lineage nodes (cards on the map) and list rows ----------
-   The 3px stripe is the only entity color on a node. Mono has no stripe: the side is the same 1px border as the rest. */
+   Cards carry no colored side bar (30 Dec): every side is the same 1px border, and the entity icon alone
+   names the kind. Color, Mono only changes the icon's color. */
 .tb-node{
   position: relative; display: flex; flex-direction: column; width: var(--tb-card-width); padding: 0; text-align: left; cursor: pointer;
-  background: var(--tb-surface); border: 1px solid var(--tb-border); border-left: var(--tb-stripe-width, 3px) solid var(--tb-stripe, var(--k)); border-radius: var(--tb-radius-lg);
+  background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-lg);
   box-shadow: var(--tb-shadow-card); font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis);
   transition: opacity var(--tb-duration-base) var(--tb-ease-standard);
 }
-.tb-node:hover{ border-color: var(--tb-border-control); border-left-color: var(--tb-stripe-hover, var(--tb-stripe, var(--k))) }
+.tb-node:hover{ border-color: var(--tb-border-control) }
 /* Connected: a card on the selected card's path. Its stroke is a step stronger than hover (text-subtle against
    border-control), so the path reads at a glance without competing with the selection ring. */
-.tb-node--connected, .tb-node--connected:hover{ border-color: var(--tb-text-subtle); border-left-color: var(--tb-stripe-connected, var(--tb-stripe, var(--k))) }
-.tb-node:is(.tb-node--selected, [aria-pressed="true"]){ border-color: var(--tb-text-emphasis); border-left-color: var(--tb-stripe-selected, var(--k)); box-shadow: 0 0 0 1px var(--tb-text-emphasis), var(--tb-shadow-selected) }
+.tb-node--connected, .tb-node--connected:hover{ border-color: var(--tb-text-subtle) }
+.tb-node:is(.tb-node--selected, [aria-pressed="true"]){ border-color: var(--tb-text-emphasis); box-shadow: 0 0 0 1px var(--tb-text-emphasis), var(--tb-shadow-selected) }
 .tb-node--dimmed{ opacity: .38 }
 .tb-node--hidden .tb-node__name{ font-style: italic }
-.tb-node--unused{ border-style: dashed; border-color: var(--tb-warning-border); border-left-style: solid }
-.tb-node--external{ border-style: dashed; border-left-style: solid }
+.tb-node--unused{ border-style: dashed; border-color: var(--tb-warning-border) }
+.tb-node--external{ border-style: dashed }
 .tb-node__head{ display: flex; align-items: center; gap: 8px; padding: 9px 10px 0 }
 .tb-node__name{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 }
 .tb-node__sub{ padding: 1px 10px 0 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tb-caption-size); color: var(--tb-text-subtle) }
@@ -932,7 +949,7 @@
 
 .tb-row{
   display: flex; align-items: center; gap: 8px; min-height: var(--tb-row-height); padding: 0 10px;
-  background: var(--tb-surface); border: 1px solid var(--tb-border); border-left: var(--tb-stripe-width, 3px) solid var(--tb-stripe, var(--k, var(--tb-border))); border-radius: var(--tb-radius-md);
+  background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-md);
   font-size: var(--tb-ui-s-size); color: var(--tb-text-emphasis); text-decoration: none;
 }
 :is(a, button).tb-row{ cursor: pointer } :is(a, button).tb-row:hover{ background-color: var(--tb-surface-muted); color: var(--tb-text-emphasis) }
@@ -1257,3 +1274,126 @@
 /* Canvas views on a phone (Lineage, Workspace, Model diagram) open with the Details pane closed to its side tab,
    so the map and the zoom control show first. The pane opens over the map when an item is picked. */
 @media (max-width: 600px){ .tb-zoom{ max-width: calc(100% - 16px) } }
+
+/* Model diagram, 30 Dec. Diagram mode spans the full width but keeps the height of its content:
+     <div class="tb-view tb-view--diagram"><div class="tb-content"><div class="tb-content__inner">
+       <section class="tb-diagramcard"><header class="tb-diagramcard__head">name, counts, Export</header>
+         <div class="tb-diagramcard__body">tables and lines .. <div class="tb-zoom"/></div></section>
+     </div></div><aside class="tb-pane"/></div>
+   - The model's card spans the view's whole width up to Details: no content max-width.
+   - Its height follows the diagram: the body is as tall as the diagram at the current zoom, plus 16px, never
+     stretched to fill the view. Several models stack, 16px apart, and the view scrolls.
+   - On first open, and on Fit, the zoom fits the diagram's width in the body (at most 100%), so every table
+     shows and none is cut at the right edge. Tables and lines are clipped at the body's rounded edge.
+   - The zoom control sits inside the body, 12px from its bottom right corner, as on the Lineage map. */
+.tb-view--diagram > .tb-content > .tb-content__inner{ max-width: none; display: flex; flex-direction: column; gap: 16px }
+.tb-diagramcard{ display: flex; flex-direction: column; box-sizing: border-box; padding: 16px 18px; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl) }
+.tb-diagramcard__head{ flex: none; display: flex; align-items: center; gap: 10px; padding: 0 0 12px }
+.tb-diagramcard__body{ position: relative; min-height: 120px; padding: 8px 8px 56px; overflow: hidden; border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-lg); background: var(--tb-surface-muted) }
+.tb-diagramcard__body > .tb-zoom{ position: absolute; right: 12px; bottom: 12px; z-index: 2 }
+
+/* From the 30 Dec Cal.com comparison.
+   View header: every Lineage view (Lineage, Model, Reports, Health, AI readiness, Summary, Workspace) opens with
+   its title and one gray line saying what it is for, above the toolbar, on the shell background.
+     <div class="tb-viewhead"><h2 class="tb-viewhead__title">Health</h2>
+       <p class="tb-viewhead__desc">Rule checks on the model, to fix before you publish.</p>
+       <div class="tb-viewhead__actions">at most one primary button</div></div>
+   Scan and Diff keep their result line as the page's opening line. */
+.tb-viewhead{ flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 2px 4px 0 }
+.tb-viewhead__title{ margin: 0; font-size: var(--tb-heading-size); line-height: var(--tb-heading-line); font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-viewhead__desc{ margin: 0; min-width: 0; font-size: var(--tb-ui-s-size); line-height: 20px; color: var(--tb-text-subtle) }
+.tb-viewhead__actions{ margin-left: auto; align-self: center; display: flex; gap: 8px }
+@media (max-width: 600px){
+  .tb-viewhead{ flex-direction: column; align-items: stretch; padding: 0 2px }
+  .tb-viewhead__desc{ display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+  .tb-viewhead__actions{ margin-left: 0 }
+}
+/* Change since the last saved run, under a tile's label, on the Health and AI readiness tiles only (not Summary). Problem counts (errors, warnings) that went up use
+   warning, down use success; every other count stays gray. Left out on the first run and with --no-save.
+     <p class="tb-kpi__change tb-kpi__change--better" title="Since run 13, 28 Dec 18:20">2 fewer than last run</p> */
+.tb-kpi__change{ margin: 4px 0 0; font-size: var(--tb-caption-size); line-height: var(--tb-caption-line); color: var(--tb-text-subtle); font-variant-numeric: tabular-nums }
+.tb-kpi__change--worse{ color: var(--tb-warning) }
+.tb-kpi__change--better{ color: var(--tb-success) }
+@media (max-width: 600px){ .tb-kpis > .tb-kpi:has(> .tb-kpi__label > .tb-icon) > .tb-kpi__change{ display: none } }
+/* A display headline's closing full stop. Plus Jakarta's full stop sits a little away from its word at display
+   sizes, so the site wraps a headline's last "." in tb-stop at build time and pulls it in. 32px and up only. */
+.tb-stop{ margin-left: -0.06em }
+
+/* ---------- Settings (30 Dec, design for review; after Cal.com's settings) ----------
+   Settings is a view of its own. It opens from the Settings item (gear) at the bottom of the sidebar, under
+   Summary. While it is open, the sidebar becomes the settings nav; the page sits in the view container.
+     <aside class="tb-sidebar tb-setnav">
+       <a class="tb-nav__item tb-nav__item--s">Back to Lineage</a>
+       <a class="tb-nav__item" aria-current="page">Overview</a>
+       <div class="tb-setnav__group">General</div><a class="tb-nav__item tb-setnav__item">Appearance</a> ...
+     <main class="tb-main tb-main--view"><div class="tb-viewhead"/><div class="tb-settings">
+       <section class="tb-setgroup"><h3>General</h3><div class="tb-setgrid"><a class="tb-settile"/>...</div></section>
+       or <section class="tb-setpanel"><div class="tb-setpanel__head"/><div class="tb-setpanel__body"/></section>
+   Changes apply at once and are saved in this browser, so there is no Save button. */
+.tb-setnav__group{ display: flex; align-items: center; gap: 10px; height: 32px; margin-top: 12px; padding: 0 10px; font-size: var(--tb-ui-s-size); font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-setnav__item{ height: 32px; padding-left: 36px }
+:is(.tb-main--view, .tb-main--ribbon) > .tb-viewhead:has(+ .tb-settings){ padding-bottom: 12px; border-bottom: 1px solid var(--tb-border) }
+.tb-settings{ flex: 1 1 0; min-height: 0; overflow: auto }
+.tb-settings__inner{ max-width: 760px; margin: 0 auto; padding: 28px 24px 48px; display: flex; flex-direction: column; gap: 20px }
+.tb-setgroup > h3{ margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-setgrid{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px }
+.tb-settile{ display: flex; align-items: flex-start; gap: 12px; padding: 10px; border-radius: var(--tb-radius-xl); color: inherit; text-decoration: none }
+.tb-settile:hover{ background: var(--tb-surface-subtle) }
+.tb-settile__icon{ flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--tb-border); border-radius: 10px; background: var(--tb-surface); color: var(--tb-text-emphasis) }
+.tb-settile__title{ font-size: var(--tb-ui-size); font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-settile__desc{ margin-top: 2px; font-size: var(--tb-ui-s-size); line-height: 1.45; color: var(--tb-text-subtle) }
+.tb-setpanel{ border: 1px solid var(--tb-border); border-radius: var(--tb-radius-2xl); background: var(--tb-surface); overflow: hidden }
+.tb-setpanel__head{ padding: 18px 20px 14px }
+.tb-setpanel__head h3{ margin: 0; font-size: 15px; font-weight: 600; color: var(--tb-text-emphasis) }
+.tb-setpanel__head p{ margin: 4px 0 0; font-size: var(--tb-ui-s-size); line-height: 1.5; color: var(--tb-text-subtle) }
+.tb-setpanel__body{ padding: 18px 20px; border-top: 1px solid var(--tb-border); background: var(--tb-surface-muted) }
+/* A setting: name, one line saying what it does, and a switch at the right. Rows are 1px apart. */
+.tb-setrow{ display: flex; align-items: center; gap: 16px; padding: 12px 0 }
+.tb-setrow + .tb-setrow{ border-top: 1px solid var(--tb-border) }
+.tb-setrow:first-child{ padding-top: 0 } .tb-setrow:last-child{ padding-bottom: 0 }
+.tb-setrow__name{ font-size: var(--tb-ui-size); font-weight: 500; color: var(--tb-text-emphasis) }
+.tb-setrow__desc{ margin-top: 2px; font-size: var(--tb-ui-s-size); line-height: 1.45; color: var(--tb-text-subtle) }
+.tb-switch{ flex: none; position: relative; width: 36px; height: 20px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--tb-text-subtle) 45%, transparent); cursor: pointer }
+.tb-switch::after{ content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--tb-surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: left var(--tb-duration-fast, .12s) }
+.tb-switch[aria-checked="true"]{ background: var(--tb-text-emphasis) }
+.tb-switch[aria-checked="true"]::after{ left: 18px; box-shadow: none }
+.tb-switch:focus-visible{ outline: 2px solid var(--tb-focus-ring); outline-offset: 2px }
+/* Theme and icon pickers: a preview with a radio and label under it; the picked one has a 2px emphasis ring.
+   Theme previews are drawn in fixed light and dark colors, since each shows a theme that may not be the current one. */
+.tb-pick{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
+.tb-pick--2{ grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 480px }
+.tb-pick__item{ display: flex; flex-direction: column; gap: 10px; min-width: 0; cursor: pointer }
+.tb-pick__preview{ height: 128px; border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); overflow: hidden }
+.tb-pick__item:has(input:checked) .tb-pick__preview{ box-shadow: 0 0 0 2px var(--tb-text-emphasis) }
+.tb-pick__label{ display: flex; align-items: center; gap: 8px; font-size: var(--tb-ui-size); font-weight: 500; color: var(--tb-text) }
+.tb-pick__item:has(input:checked) .tb-pick__label{ font-weight: 600; color: var(--tb-text-emphasis) }
+@media (max-width: 600px){
+  .tb-settings__inner{ padding: 16px 12px 32px }
+  .tb-setgrid{ grid-template-columns: 1fr }
+  .tb-setpanel__head{ padding: 14px 14px 12px } .tb-setpanel__body{ padding: 14px }
+  .tb-pick{ gap: 10px } .tb-pick__preview{ height: 92px }
+}
+
+/* Command picker (31 Dec): a segmented control above one command box, for a step that has several commands
+   (pip or uv; Scan, Lineage or Diff). Only the picked command shows, with its copy button.
+     <div class="tb-cmdpick"><div class="tb-segment" role="group" aria-label="Tool">…</div>
+       <div class="tb-cmdbox"><code class="tb-cmdbox__code">trailsbi scan "Sales.pbip"</code><button class="tb-cmdbox__copy" aria-label="Copy command"/></div></div>
+   The command never wraps: a long one (Diff's two paths) scrolls sideways inside the box, and the copy button stays put. */
+.tb-cmdpick{ display: flex; flex-direction: column; align-items: flex-start; gap: 10px }
+.tb-cmdbox{ align-self: stretch; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl) }
+.tb-cmdbox__code{ flex: 1 1 0; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font: var(--tb-code-size)/1.5 var(--tb-font-mono); color: var(--tb-text-emphasis) }
+.tb-cmdbox__code::-webkit-scrollbar{ display: none }
+.tb-cmdbox__copy{ flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--tb-radius-md); background: transparent; color: var(--tb-text-subtle); cursor: pointer }
+.tb-cmdbox__copy:hover{ background: var(--tb-surface-subtle); color: var(--tb-text-emphasis) }
+
+/* Agent prompt (31 Dec): the Install step's AI agent option. The start of the prompt fades out,
+   Copy prompt copies all of it, and the whole prompt sits on Installation.
+     <div class="tb-promptbox"><pre class="tb-promptbox__text">Set up TrailsBI ...</pre>
+       <div class="tb-promptbox__foot"><button class="tb-btn tb-btn--primary">Copy prompt</button><a>Read it all</a></div></div>
+     <p class="tb-promptbox__note">Paste it into ... another agent that can run commands on your computer.</p> */
+.tb-promptbox{ align-self: stretch; background: var(--tb-surface); border: 1px solid var(--tb-border); border-radius: var(--tb-radius-xl); overflow: hidden }
+.tb-promptbox__text{ margin: 0; padding: 12px 14px 0; max-height: 104px; overflow: hidden; white-space: pre-wrap; font: var(--tb-code-size)/1.6 var(--tb-font-mono); color: var(--tb-text-emphasis); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent) }
+.tb-promptbox__text code{ white-space: nowrap; font: inherit }
+.tb-promptbox__foot{ display: flex; align-items: center; gap: 12px; padding: 8px; border-top: 1px solid var(--tb-border-subtle) }
+.tb-promptbox__foot a{ font-size: 13px; font-weight: 500; color: var(--tb-text-subtle) }
+.tb-promptbox__note{ margin: 0; font-size: 14px; line-height: 1.5; color: var(--tb-text-subtle) }

@@ -38,6 +38,10 @@ A folder with several reports gets a [Workspace](workspaces.md) view as well.
 
 Select an item in one view to see it in the others. Press `/` to search every name in the project.
 
+The Lineage, Workspace and Model diagram canvases have a toolbar on their right edge with the zoom and the view's own options. It stays see-through until you point at it or tap it. **Dock**, at its end, moves it to the top, the middle or the bottom of the edge. In the Lineage graph on a wider screen, **Local** shows only what is around the selected item, **1**, **2** or **3** steps out.
+
+**Settings**, at the foot of the sidebar, holds Appearance and each view's options, and each view's **View options** button opens its page there.
+
 ## What the run says
 
 ```
